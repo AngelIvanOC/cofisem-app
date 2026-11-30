@@ -40,6 +40,11 @@ import {
   pagadoConSugerido,
 } from "../pagos/cuotasCofisem";
 import {
+  oficinasDelCorte,
+  filtrarOficinas,
+  esSoloLecturaCofisem,
+} from "../../services/oficinasCorte";
+import {
   subirComprobante,
   verComprobante,
   MAX_COMPROBANTE_BYTES,
@@ -182,6 +187,7 @@ export default function Comisiones({ usuario }) {
   const cargar = useCallback(async () => {
     setLoading(true);
     try {
+      const ids = (await oficinasDelCorte(usuario?.oficina_id)).map((o) => o.id);
       const construir = () => {
         let query = supabase
           .from("polizas_cofisem")
@@ -192,10 +198,9 @@ export default function Comisiones({ usuario }) {
           )
           .not("vendedor_id", "is", null)
           .neq("vendedor_id", 1);
-        // Comisiones de toda la oficina (las lleva la encargada).
-        if (usuario?.oficina_id)
-          query = query.eq("oficina_id", usuario.oficina_id);
-        return query;
+        // Comisiones de toda la oficina (las lleva la encargada), más las de
+        // las oficinas que le delegan su corte.
+        return filtrarOficinas(query, "oficina_id", ids);
       };
       const [data, contexto] = await Promise.all([
         traerTodo(construir),
@@ -464,12 +469,12 @@ export default function Comisiones({ usuario }) {
                           type="button"
                           onClick={() => setModalPolizaId(p.id)}
                           className={`px-3 py-1.5 rounded-lg text-[11px] font-bold whitespace-nowrap ${
-                            pendientes > 0
+                            pendientes > 0 && !esSoloLecturaCofisem(usuario)
                               ? "bg-amber-500 hover:bg-amber-600 text-white"
                               : "border border-[#1447e6]/20 text-[#1447e6] hover:bg-[#1447e6]/5"
                           }`}
                         >
-                          {pendientes > 0
+                          {pendientes > 0 && !esSoloLecturaCofisem(usuario)
                             ? `Capturar vale${pendientes > 1 ? ` (${pendientes})` : ""}`
                             : "Ver pagos"}
                         </button>
@@ -508,7 +513,10 @@ export default function Comisiones({ usuario }) {
 // guardar vuelve a la lista.
 function ModalVales({ grupo, usuario, onClose, onGuardado, onEliminar, onSolicitud }) {
   const [vista, setVista] = useState(() =>
-    grupo && grupo.porCapturar.length === 1 && grupo.cobradas.length === 1
+    grupo &&
+    !esSoloLecturaCofisem(usuario) &&
+    grupo.porCapturar.length === 1 &&
+    grupo.cobradas.length === 1
       ? { cuota: grupo.porCapturar[0].numCuota, paso: "vale" }
       : null,
   );
@@ -597,6 +605,7 @@ function ModalVales({ grupo, usuario, onClose, onGuardado, onEliminar, onSolicit
           />
         ) : (
           <ListaCuotas
+            soloLectura={esSoloLecturaCofisem(usuario)}
             grupo={grupo}
             onVale={(c) => setVista({ cuota: c.numCuota, paso: "vale" })}
             onSolicitar={(c) => setVista({ cuota: c.numCuota, paso: "solicitud" })}
@@ -608,7 +617,7 @@ function ModalVales({ grupo, usuario, onClose, onGuardado, onEliminar, onSolicit
   );
 }
 
-function ListaCuotas({ grupo, onVale, onSolicitar, onEliminar }) {
+function ListaCuotas({ grupo, soloLectura = false, onVale, onSolicitar, onEliminar }) {
   return (
     <div className="p-5 space-y-3">
       {/* Resumen en una línea */}
@@ -674,7 +683,7 @@ function ListaCuotas({ grupo, onVale, onSolicitar, onEliminar }) {
                     <Paperclip className="w-3.5 h-3.5" />
                   </button>
                 )}
-                {v ? (
+                {soloLectura ? null : v ? (
                   <>
                     <button
                       type="button"

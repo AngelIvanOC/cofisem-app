@@ -46,6 +46,7 @@ const OperadorVendedores = lazy(() =>
 );
 const CorteOperador = lazy(() => import("./features/corte/CorteOperador"));
 const CorteAnalista = lazy(() => import("./features/corte/CorteAnalista"));
+const CorteVistaAdmin = lazy(() => import("./features/corte/CorteVistaAdmin"));
 const CorteHistorial = lazy(() => import("./features/corte/CorteHistorial"));
 const PagosOperador = lazy(() => import("./features/pagos/PagosOperador"));
 const PagosAnalista = lazy(() => import("./features/pagos/PagosAnalista"));
@@ -464,6 +465,17 @@ export default function App() {
             <Route
               path="/corte/analista"
               element={<CorteAnalista usuario={usuario} />}
+            />
+            {/* Corte completo de una oficina, solo lectura (desde Revisión de corte). */}
+            <Route
+              path="/corte/ver"
+              element={
+                ["ADMINISTRACION", "ANALISTA"].includes(rolNombre) ? (
+                  <CorteVistaAdmin />
+                ) : (
+                  <Navigate to="/corte" replace />
+                )
+              }
             />
             <Route
               path="/corte/historial"

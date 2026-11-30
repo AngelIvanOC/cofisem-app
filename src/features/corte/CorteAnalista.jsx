@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams, Link } from "react-router-dom";
 import { Paperclip, Inbox, CheckCircle2, Loader2 } from "lucide-react";
 import { supabase } from "../../supabaseClient";
 import { verComprobante as abrirComprobante } from "../../services/comprobantesPago";
@@ -7,6 +7,7 @@ import { verComprobantePago } from "../../services/comprobantesPagoCofisem";
 import { fetchEndososManualesDia, aplanarAdjuntoGaman } from "../../services/endososCofisem";
 import { hoyISO } from "../../utils/fecha";
 import { valePorMetodo, SELECT_POLIZA_VALE } from "../pagos/cuotasCofisem";
+import { fetchOficinas, oficinaDeCorte } from "../../services/oficinasCorte";
 
 const n = (v) => parseFloat(v) || 0;
 const $ = (v) => `$${n(v).toLocaleString("es-MX", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -123,11 +124,16 @@ export default function CorteAnalista({ usuario }) {
   const [textoNota, setTextoNota] = useState("");
 
   useEffect(() => {
-    supabase.from("oficinas").select("id, nombre").order("nombre").then(({ data, error }) => {
-      if (error) { setErrorMsg(error.message); return; }
-      setOficinas(data ?? []);
-      if (data?.length && oficinaSel == null) setOficinaSel(data[0].id);
-    });
+    // Una oficina cuyo corte lo hace otra (oficinas.corte_oficina_id) no
+    // tiene corte propio: se revisa dentro del de la oficina que lo hace.
+    fetchOficinas().then((data) => {
+      setOficinas(data);
+      setOficinaSel((sel) =>
+        sel != null
+          ? oficinaDeCorte(data, sel)
+          : (data.find((o) => !o.corte_oficina_id)?.id ?? null),
+      );
+    }, (e) => setErrorMsg(e.message));
     supabase
       .from("usuarios")
       .select("id, nombre, apellido, oficina_id, encargado_oficina")
@@ -156,13 +162,17 @@ export default function CorteAnalista({ usuario }) {
         .order("fecha_corte", { ascending: false })
         .limit(30);
       if (error) throw error;
+      const todas = await fetchOficinas();
       const conConteo = await Promise.all(
         (data ?? []).map(async (row) => {
+          const ids = todas
+            .filter((o) => o.id === row.oficina_id || o.corte_oficina_id === row.oficina_id)
+            .map((o) => o.id);
           const { count } = await supabase
             .from("polizas_cofisem")
             .select("id", { count: "exact", head: true })
             .eq("fecha_corte", row.fecha_corte)
-            .eq("oficina_id", row.oficina_id)
+            .in("oficina_id", ids.length ? ids : [row.oficina_id])
             .eq("completado", false);
           return { ...row, incompletas: count ?? 0 };
         }),
@@ -179,7 +189,7 @@ export default function CorteAnalista({ usuario }) {
   useEffect(() => { cargarLiberaciones(); }, [cargarLiberaciones]);
 
   function irACorte(row) {
-    setOficinaSel(row.oficina_id);
+    setOficinaSel(corteDe(row.oficina_id));
     setFecha(row.fecha_corte);
     detalleRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
@@ -278,8 +288,21 @@ export default function CorteAnalista({ usuario }) {
 
   useEffect(() => { cargar(); }, [cargar]);
 
+  // Oficina cuyo corte incluye a oficinaId (ella misma si hace el suyo).
+  const corteDe = (oficinaId) => oficinaDeCorte(oficinas, oficinaId);
+  // Rótulo de las pólizas de otra oficina dentro de este corte.
+  const nombreOtraOficina = (oficinaId) =>
+    oficinaId != null && oficinaId !== oficinaSel
+      ? (oficinas.find((o) => o.id === oficinaId)?.nombre ?? "OTRA OFICINA").replace(/^COFISEM\s+/i, "")
+      : null;
+  const OficinaBadge = ({ oficinaId }) =>
+    nombreOtraOficina(oficinaId) ? (
+      <span className="ml-1.5 inline-flex items-center text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-violet-600 text-white align-middle whitespace-nowrap font-sans">
+        {nombreOtraOficina(oficinaId)}
+      </span>
+    ) : null;
   const oficina = oficinas.find((o) => o.id === oficinaSel);
-  const registrosOficina = registrosDia.filter((r) => r.oficina_id === oficinaSel);
+  const registrosOficina = registrosDia.filter((r) => corteDe(r.oficina_id) === oficinaSel);
   const entregasOficina = entregasDia.filter((e) => e.oficina_id === oficinaSel);
 
   // Un ÚNICO corte por oficina (lo lleva el operador encargado). La entrega
@@ -288,13 +311,13 @@ export default function CorteAnalista({ usuario }) {
     (u) => u.encargado_oficina && u.oficina_id === oficinaSel,
   );
   const notasOficina = notasEndosoDia.filter(
-    (n) => n.polizas?.oficina_id === oficinaSel,
+    (n) => corteDe(n.polizas?.oficina_id) === oficinaSel,
   );
   const cuotasOficina = cuotasDia
-    .filter((c) => c.polizas_cofisem?.oficina_id === oficinaSel)
+    .filter((c) => corteDe(c.polizas_cofisem?.oficina_id) === oficinaSel)
     .map(cuotaARow);
   const comisionesOficina = comisionesDia.filter(
-    (c) => c.polizas_cofisem?.oficina_id === oficinaSel,
+    (c) => corteDe(c.polizas_cofisem?.oficina_id) === oficinaSel,
   );
   const entregaOficina = entregasOficina[0] ?? null;
   const cortesOficina =
@@ -492,7 +515,14 @@ export default function CorteAnalista({ usuario }) {
               onChange={(e) => setOficinaSel(Number(e.target.value))}
               className="w-full px-3 py-2.5 rounded-xl border border-gray-200 bg-white text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-[#1447e6]/15 focus:border-[#1447e6]"
             >
-              {oficinas.map((o) => <option key={o.id} value={o.id}>{o.nombre}</option>)}
+              {oficinas.filter((o) => !o.corte_oficina_id).map((o) => {
+                const incluye = oficinas.filter((x) => x.corte_oficina_id === o.id);
+                return (
+                  <option key={o.id} value={o.id}>
+                    {o.nombre}{incluye.length ? ` (+ ${incluye.map((x) => x.nombre.replace(/^COFISEM\s+/i, "")).join(", ")})` : ""}
+                  </option>
+                );
+              })}
             </select>
           </div>
           <div>
@@ -564,6 +594,12 @@ export default function CorteAnalista({ usuario }) {
                       )}
                     </div>
                     <div className="flex items-center gap-2 flex-wrap">
+                      <Link
+                        to={`/corte/ver?oficina=${oficinaSel}&fecha=${fecha}`}
+                        className="px-3.5 py-2 rounded-xl border border-[#1447e6]/30 bg-white text-xs font-semibold text-[#1447e6] hover:bg-[#1447e6]/5"
+                      >
+                        Ver corte completo
+                      </Link>
                       {!cerrado && (
                         <span className="text-xs text-gray-400 italic">Esperando a que cierre su corte</span>
                       )}
@@ -635,7 +671,7 @@ export default function CorteAnalista({ usuario }) {
                                 <tr key={r.id} className="hover:bg-gray-50/60 transition-colors">
                                   <td className="px-3 py-2.5 font-bold text-[#1447e6]">{i + 1}</td>
                                   <td className="px-3 py-2.5 font-semibold text-gray-700 whitespace-nowrap">{r.aseguradora || "—"}</td>
-                                  <td className="px-3 py-2.5 font-mono font-bold text-[#1447e6] whitespace-nowrap">{r.numero_poliza || "—"}</td>
+                                  <td className="px-3 py-2.5 font-mono font-bold text-[#1447e6] whitespace-nowrap">{r.numero_poliza || "—"}<OficinaBadge oficinaId={r.oficina_id} /></td>
                                   <td className="px-3 py-2.5 font-mono text-gray-600">{r.folio || "—"}</td>
                                   <td className="px-3 py-2.5 text-gray-700 whitespace-nowrap">{r.asegurado_nombre || "—"}</td>
                                   <td className="px-3 py-2.5 text-gray-700 whitespace-nowrap">{r.vendedor_nombre || "—"}</td>
@@ -688,6 +724,7 @@ export default function CorteAnalista({ usuario }) {
                                 <td className="px-3 py-2.5 font-semibold text-gray-700 whitespace-nowrap">{r.aseguradora || "—"}</td>
                                 <td className="px-3 py-2.5 font-mono font-bold text-[#1447e6] whitespace-nowrap">
                                   {r.numero_poliza || "—"}
+                                  <OficinaBadge oficinaId={r.oficina_id} />
                                   <span className="ml-1.5 inline-flex items-center text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-700 align-middle whitespace-nowrap">
                                     {r._esPagoTardio ? "pago tardío" : "pago subsecuente"}
                                   </span>
@@ -735,6 +772,7 @@ export default function CorteAnalista({ usuario }) {
                                   <td className="px-3 py-2.5 font-semibold text-red-500/80 whitespace-nowrap">{pc.aseguradora || "—"}</td>
                                   <td className="px-3 py-2.5 font-mono font-bold text-red-500/80 whitespace-nowrap">
                                     {pc.numero_poliza || "—"}
+                                    <OficinaBadge oficinaId={pc.oficina_id} />
                                     <span className="ml-1.5 inline-flex items-center text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-red-200/50 text-red-600 align-middle whitespace-nowrap">{c.num_cuota ? `comisión · cuota ${c.num_cuota}` : "comisión"}</span>
                                   </td>
                                   <td className="px-3 py-2.5 font-mono text-red-400/80">{c.folio || "—"}</td>
@@ -861,8 +899,15 @@ export default function CorteAnalista({ usuario }) {
                     );
                     const to = totalesDeCorte(regs, cuotasOf, comisOf);
                     return (
-                      <tr key={o.id} className={`hover:bg-gray-50/60 transition-colors cursor-pointer ${o.id === oficinaSel ? "bg-blue-50/40" : ""}`} onClick={() => setOficinaSel(o.id)}>
-                        <td className="px-5 py-3.5 text-sm font-semibold text-[#1447e6]">{o.nombre}</td>
+                      <tr key={o.id} className={`hover:bg-gray-50/60 transition-colors cursor-pointer ${corteDe(o.id) === oficinaSel ? "bg-blue-50/40" : ""}`} onClick={() => setOficinaSel(corteDe(o.id))}>
+                        <td className="px-5 py-3.5 text-sm font-semibold text-[#1447e6]">
+                          {o.nombre}
+                          {o.corte_oficina_id && (
+                            <span className="block text-[10px] font-semibold text-violet-600">
+                              Su corte lo hace {oficinas.find((x) => x.id === o.corte_oficina_id)?.nombre ?? "otra oficina"}
+                            </span>
+                          )}
+                        </td>
                         <td className="px-5 py-3.5 text-xs font-bold text-[#1447e6]">{opsOf.size}</td>
                         <td className="px-5 py-3.5 text-xs font-bold text-[#1447e6]">{regs.length}</td>
                         <td className="px-5 py-3.5 text-xs font-bold text-emerald-700 tabular-nums">{$(to.primerPago)}</td>

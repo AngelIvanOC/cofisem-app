@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { History, Banknote, Search, Calendar } from "lucide-react";
 import { supabase } from "../../supabaseClient";
 import { traerTodo } from "../../utils/supabasePaginado";
+import { oficinasDelCorte, filtrarOficinas } from "../../services/oficinasCorte";
 import { usePagination } from "../../hooks/usePagination";
 import Paginator from "../../components/Paginator";
 
@@ -44,12 +45,15 @@ export default function CorteHistorial({ usuario }) {
   const cargar = useCallback(async () => {
     setLoading(true);
     try {
-      const dPolizas = await traerTodo(() => {
-        const qp = supabase
-          .from("polizas_cofisem")
-          .select("fecha_corte, prima_primer_pago");
-        return usuario?.oficina_id ? qp.eq("oficina_id", usuario.oficina_id) : qp;
-      });
+      // Pólizas de la oficina y de las que le delegan su corte.
+      const ids = (await oficinasDelCorte(usuario?.oficina_id)).map((o) => o.id);
+      const dPolizas = await traerTodo(() =>
+        filtrarOficinas(
+          supabase.from("polizas_cofisem").select("fecha_corte, prima_primer_pago"),
+          "oficina_id",
+          ids,
+        ),
+      );
 
       let qe = supabase.from("corte_efectivo_entrega").select("*");
       qe = usuario?.oficina_id ? qe.eq("oficina_id", usuario.oficina_id) : qe.is("oficina_id", null);

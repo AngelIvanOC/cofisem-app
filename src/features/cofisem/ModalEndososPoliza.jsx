@@ -108,7 +108,9 @@ function ModalEndososManuales({ poliza, usuario, corteCerrado, onClose }) {
         fechaEndoso: fecha || hoyISO(),
         descripcion: descripcion.trim(),
         archivoUrl: archivoPath,
-        oficinaId: usuario?.oficina_id ?? null,
+        // La oficina de la póliza (en un corte compartido puede no ser la
+        // de quien captura).
+        oficinaId: poliza.oficina_id ?? usuario?.oficina_id ?? null,
         creadoPor: usuario?.id ?? null,
       });
       setDescripcion("");

@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
 import { useSearchParams, Link } from "react-router-dom";
 import {
   Paperclip,
@@ -31,6 +31,12 @@ import CompletarPolizaModal, {
   FotosCarrusel,
 } from "./CompletarPolizaModal";
 import RegistrarCobroModal from "../pagos/RegistrarCobroModal";
+import {
+  fetchOficinas,
+  oficinasDelCorte,
+  filtrarOficinas,
+  esSoloLecturaCofisem,
+} from "../../services/oficinasCorte";
 import {
   cobradoEnGaman,
   recibidoEnGaman,
@@ -103,7 +109,15 @@ function cuotaARow(c) {
   };
 }
 
-export default function CorteOperador({ usuario }) {
+// soloLectura: sin ninguna acción (administración vía /corte/ver, o una
+// oficina cuyo corte lo hace otra — ver services/oficinasCorte.js).
+// vistaAdmin: la abre administración (oculta el Historial del operador).
+export default function CorteOperador({
+  usuario,
+  soloLectura: soloLecturaProp = false,
+  vistaAdmin = false,
+}) {
+  const soloLectura = soloLecturaProp || esSoloLecturaCofisem(usuario);
   const [searchParams] = useSearchParams();
   const fechaCorte = searchParams.get("fecha") || HOY_ISO;
   const esHoy = fechaCorte === HOY_ISO;
@@ -145,6 +159,17 @@ export default function CorteOperador({ usuario }) {
   const [notaIncompleto, setNotaIncompleto] = useState("");
 
   const oficina = usuario?.oficinas?.nombre ?? "OFICINA";
+  // Oficinas que entran en este corte (la propia + las que le delegan su
+  // corte) y, si esta oficina delega el suyo, quién lo hace.
+  const [oficinasCorte, setOficinasCorte] = useState([]);
+  const [corteLoHace, setCorteLoHace] = useState(null);
+  const otrasOficinas = oficinasCorte.filter((o) => o.id !== usuario?.oficina_id);
+  const nombreOtraOficina = (oficinaId) =>
+    oficinaId != null && oficinaId !== usuario?.oficina_id
+      ? (oficinasCorte.find((o) => o.id === oficinaId)?.nombre ?? "OTRA OFICINA").replace(/^COFISEM\s+/i, "")
+      : null;
+  const idsCorte = async () =>
+    (await oficinasDelCorte(usuario?.oficina_id)).map((o) => o.id);
 
   // Quién emitió / capturó la póliza. En pólizas jaladas de GAMAN es el
   // operador que la emitió en GAMAN; en las de otras aseguradoras (captura
@@ -224,6 +249,49 @@ export default function CorteOperador({ usuario }) {
   const efectivoBloqueado = totalEfectivo === 0;
   const tabEntregaMostrada = efectivoBloqueado ? "PERSONAL" : tabEntrega;
   const corteCerrado = !!entregaEfectivo?.cerrado;
+  // Ninguna acción: corte cerrado o vista de solo lectura.
+  const bloqueado = corteCerrado || soloLectura;
+
+  // Gastos y billetes se guardan solos un momento después de escribirlos.
+  // cajaGuardada = lo último leído/guardado en BD, para no reescribir al
+  // cargar ni en cada render.
+  const cajaGuardada = useRef(null);
+  useEffect(() => {
+    if (bloqueado || cajaGuardada.current === null) return;
+    const actual = JSON.stringify(datosCaja());
+    if (actual === cajaGuardada.current) return;
+    const t = setTimeout(() => {
+      cajaGuardada.current = actual;
+      guardarObservaciones();
+    }, 800);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [gastos, billetes, bloqueado]);
+
+  useEffect(() => {
+    let activo = true;
+    (async () => {
+      try {
+        const [delCorte, todas] = await Promise.all([
+          oficinasDelCorte(usuario?.oficina_id),
+          fetchOficinas(),
+        ]);
+        if (!activo) return;
+        setOficinasCorte(delCorte);
+        const propia = todas.find((o) => o.id === usuario?.oficina_id);
+        setCorteLoHace(
+          propia?.corte_oficina_id
+            ? (todas.find((o) => o.id === propia.corte_oficina_id) ?? null)
+            : null,
+        );
+      } catch (e) {
+        if (activo) setErrorMsg(e.message);
+      }
+    })();
+    return () => {
+      activo = false;
+    };
+  }, [usuario?.oficina_id]);
 
   useEffect(() => {
     setLoading(true);
@@ -280,9 +348,9 @@ export default function CorteOperador({ usuario }) {
         )
         .eq("fecha_corte", fechaCorte)
         .order("created_at", { ascending: true });
-      // El corte es de toda la oficina (lo lleva el operador encargado).
-      if (usuario?.oficina_id)
-        query = query.eq("oficina_id", usuario.oficina_id);
+      // El corte es de toda la oficina (lo lleva el operador encargado), más
+      // las oficinas que le delegan su corte.
+      query = filtrarOficinas(query, "oficina_id", await idsCorte());
       const { data, error } = await query;
       if (error) throw error;
       setRegistros(data ?? []);
@@ -325,17 +393,19 @@ export default function CorteOperador({ usuario }) {
     try {
       // Paginado: la oficina 1 ya pasa de 1000 cuotas y PostgREST corta
       // ahí sin avisar — las de más no llegaban y faltaban en el corte.
-      const data = await traerTodo(() => {
-        let query = supabase
-          .from("pagos_cofisem")
-          .select(
-            "*, polizas_cofisem(*, creador:usuarios!corte_registros_creado_por_fkey(nombre, apellido)), pago_gaman:pagos(fecha_pago, estatus, monto)",
-          )
-          .gte("num_cuota", 1);
-        if (usuario?.oficina_id)
-          query = query.eq("oficina_id", usuario.oficina_id);
-        return query;
-      });
+      const ids = await idsCorte();
+      const data = await traerTodo(() =>
+        filtrarOficinas(
+          supabase
+            .from("pagos_cofisem")
+            .select(
+              "*, polizas_cofisem(*, creador:usuarios!corte_registros_creado_por_fkey(nombre, apellido)), pago_gaman:pagos(fecha_pago, estatus, monto)",
+            )
+            .gte("num_cuota", 1),
+          "oficina_id",
+          ids,
+        ),
+      );
       const relevantes = (data ?? []).filter((c) => {
         // Cobro ya registrado ese día (RECIBIDO o ya APLICADO por el
         // analista — antes la cuota 1 desaparecía del corte al aplicarse).
@@ -383,8 +453,7 @@ export default function CorteOperador({ usuario }) {
           `id, folio, monto, fecha_pago, num_cuota, pagado_con, comprobante_url, poliza_cofisem_id, polizas_cofisem!inner(aseguradora, numero_poliza, vendedor_nombre, asegurado_nombre, creado_por, oficina_id, ${SELECT_POLIZA_VALE})`,
         )
         .eq("fecha_pago", fechaCorte);
-      if (usuario?.oficina_id)
-        query = query.eq("polizas_cofisem.oficina_id", usuario.oficina_id);
+      query = filtrarOficinas(query, "polizas_cofisem.oficina_id", await idsCorte());
       const { data, error } = await query;
       if (error) throw error;
       setComisionesDia(data ?? []);
@@ -405,8 +474,8 @@ export default function CorteOperador({ usuario }) {
           "id, poliza_id, notas, cambiado_at, polizas!inner(numero_poliza, constancia, oficina_id), endosos_gaman_cofisem(folio, archivo_url)",
         )
         .in("tipo_endoso", ["A", "C"]);
-      if (usuario?.oficina_id)
-        query = query.eq("polizas.oficina_id", usuario.oficina_id);
+      const ids = await idsCorte();
+      query = filtrarOficinas(query, "polizas.oficina_id", ids);
       const { data, error } = await query;
       if (error) throw error;
       const delDia = (data ?? []).map(aplanarAdjuntoGaman).filter(
@@ -417,7 +486,7 @@ export default function CorteOperador({ usuario }) {
       // Endosos manuales (endosos_cofisem) de esa fecha/oficina — ya vienen
       // con la forma de una nota de endoso, así se mezclan directo aquí y
       // el badge/tabla/Excel/PDF los toman sin cambios.
-      const manuales = await fetchEndososManualesDia(fechaCorte, usuario?.oficina_id).catch(() => []);
+      const manuales = await fetchEndososManualesDia(fechaCorte, ids).catch(() => []);
       setNotasEndoso([...delDia, ...manuales]);
     } catch (e) {
       setErrorMsg(e.message);
@@ -426,16 +495,36 @@ export default function CorteOperador({ usuario }) {
 
   async function cargarEntregaEfectivo() {
     try {
+      // Si el corte de esta oficina lo hace otra, la entrega es la de esa
+      // otra — aquí solo importa si ya cerró (su dinero no es de esta vista).
+      const todas = await fetchOficinas();
+      const delegaEn = todas.find((o) => o.id === usuario?.oficina_id)
+        ?.corte_oficina_id;
       let query = supabase
         .from("corte_efectivo_entrega")
         .select("*")
         .eq("fecha_corte", fechaCorte);
       // Una sola entrega por (fecha, oficina) — ya no se filtra por operador.
-      query = usuario?.oficina_id
-        ? query.eq("oficina_id", usuario.oficina_id)
+      const oficinaEntrega = delegaEn ?? usuario?.oficina_id;
+      query = oficinaEntrega
+        ? query.eq("oficina_id", oficinaEntrega)
         : query.is("oficina_id", null);
       const { data } = await query.maybeSingle();
+      if (delegaEn) {
+        setEntregaEfectivo(
+          data ? { cerrado: data.cerrado, cerrado_at: data.cerrado_at } : null,
+        );
+        return !!data?.cerrado;
+      }
       setEntregaEfectivo(data ?? null);
+      // Gastos y conteo de billetes guardados (antes solo vivían en pantalla).
+      const gastosBD = n(data?.gastos);
+      const billetesBD = Object.fromEntries(
+        DENOMINACIONES.map((d) => [d, data?.billetes?.[d] ?? ""]),
+      );
+      setGastos(gastosBD);
+      setBilletes(billetesBD);
+      cajaGuardada.current = JSON.stringify(datosCaja(gastosBD, billetesBD));
       // "Observaciones del corte" (lo que escribe el operador) vive en
       // nota_operador_cierre — ese campo ya existía justo para esto,
       // originalmente pensado solo para el cierre incompleto, pero es el
@@ -498,6 +587,18 @@ export default function CorteOperador({ usuario }) {
     setErrorMsg(null);
   }
 
+  // Gastos y conteo de billetes — se guardan con el corte para que no se
+  // pierdan al recargar y administración los vea.
+  function datosCaja(g = gastos, b = billetes) {
+    const conteo = Object.fromEntries(
+      Object.entries(b).filter(([, v]) => n(v) > 0).map(([d, v]) => [d, n(v)]),
+    );
+    return {
+      gastos: n(g),
+      billetes: Object.keys(conteo).length ? conteo : null,
+    };
+  }
+
   async function guardarEntrega({ entrega, comprobante_url }) {
     try {
       const payload = {
@@ -508,6 +609,7 @@ export default function CorteOperador({ usuario }) {
         comprobante_url,
         decidido_por: usuario?.id ?? null,
         nota_operador_cierre: observaciones || null,
+        ...datosCaja(),
         updated_at: new Date().toISOString(),
       };
       const { data, error } = await supabase
@@ -525,7 +627,7 @@ export default function CorteOperador({ usuario }) {
   // Se guardan al perder el foco (no hasta cerrar el corte) para que no se
   // pierdan si el operador navega a otra pestaña antes de cerrar.
   async function guardarObservaciones() {
-    if (corteCerrado) return;
+    if (bloqueado) return;
     try {
       const payload = {
         fecha_corte: fechaCorte,
@@ -535,6 +637,7 @@ export default function CorteOperador({ usuario }) {
         comprobante_url: entregaEfectivo?.comprobante_url ?? null,
         decidido_por: entregaEfectivo?.decidido_por ?? usuario?.id ?? null,
         nota_operador_cierre: observaciones || null,
+        ...datosCaja(),
         updated_at: new Date().toISOString(),
       };
       const { data, error } = await supabase
@@ -545,7 +648,7 @@ export default function CorteOperador({ usuario }) {
       if (error) throw error;
       setEntregaEfectivo(data);
     } catch (e) {
-      setErrorMsg("No se pudieron guardar las observaciones: " + e.message);
+      setErrorMsg("No se pudo guardar el corte: " + e.message);
     }
   }
 
@@ -587,6 +690,7 @@ export default function CorteOperador({ usuario }) {
         // regresado o aprobado antes, no debe quedar pegado a ese estatus
         // viejo ahora que se vuelve a cerrar.
         estatus_revision: "PENDIENTE",
+        ...datosCaja(),
         updated_at: new Date().toISOString(),
       };
       const { data, error } = await supabase
@@ -748,11 +852,11 @@ export default function CorteOperador({ usuario }) {
   const iResumen =
     "w-full px-2 py-1.5 rounded-lg border border-gray-200 bg-white text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-[#1447e6]/15 focus:border-[#1447e6] tabular-nums";
 
-  const FilaBillete = ({ d }) => {
+  const filaBillete = (d) => {
     const cant = parseFloat(billetes[d]) || 0;
     const subtot = cant * d;
     return (
-      <div className="grid grid-cols-3 gap-2 items-center">
+      <div key={d} className="grid grid-cols-3 gap-2 items-center">
         <div className="flex items-center gap-2">
           <div className="w-12 h-6 rounded-lg bg-gray-100 flex items-center justify-center text-xs font-bold text-gray-600 border border-gray-200">
             ${d < 1 ? d.toFixed(2) : d}
@@ -765,7 +869,7 @@ export default function CorteOperador({ usuario }) {
           step="1"
           placeholder="0"
           value={billetes[d]}
-          disabled={corteCerrado}
+          disabled={bloqueado}
           onChange={(e) => setBilletes((b) => ({ ...b, [d]: e.target.value }))}
           className={
             iResumen +
@@ -882,6 +986,21 @@ export default function CorteOperador({ usuario }) {
               <strong>Motivo del regreso:</strong> {entregaEfectivo.observaciones}
             </p>
           )}
+          {soloLectura && (
+            <p className="text-xs text-gray-600 mt-2 bg-gray-100 border border-gray-200 rounded-lg px-2.5 py-1.5 inline-block">
+              👁 <strong>Solo lectura</strong>
+              {corteLoHace
+                ? ` — el corte de esta oficina lo hace ${corteLoHace.nombre}.`
+                : " — consulta del corte tal como lo ve la oficina."}
+            </p>
+          )}
+          {otrasOficinas.length > 0 && (
+            <p className="text-xs text-violet-700 mt-2 ml-2 bg-violet-50 border border-violet-200 rounded-lg px-2.5 py-1.5 inline-block">
+              Este corte incluye las pólizas de{" "}
+              <strong>{otrasOficinas.map((o) => o.nombre).join(", ")}</strong>{" "}
+              (en morado).
+            </p>
+          )}
           {entregaEfectivo?.notas_admin && (
             <p className="text-xs text-gray-500 mt-2 bg-gray-50 border border-gray-100 rounded-lg px-2.5 py-1.5 inline-block">
               <strong className="text-gray-600">Nota de administración:</strong>{" "}
@@ -890,6 +1009,7 @@ export default function CorteOperador({ usuario }) {
           )}
         </div>
         <div className="flex items-center gap-2">
+          {!vistaAdmin && (
           <Link
             to="/corte/historial"
             className="flex items-center gap-2 px-4 py-2.5 rounded-xl border border-gray-200 bg-white text-sm font-semibold text-gray-700 hover:bg-gray-50"
@@ -897,7 +1017,8 @@ export default function CorteOperador({ usuario }) {
             <History className="w-4 h-4" />
             Historial
           </Link>
-          {!corteCerrado && (
+          )}
+          {!bloqueado && (
             <button
               type="button"
               onClick={handleCerrarCorte}
@@ -1038,12 +1159,21 @@ export default function CorteOperador({ usuario }) {
                     className={`transition-colors ${
                       r._cuotaPorCobrar
                         ? "bg-blue-100 hover:bg-blue-100/80"
-                        : r._esCuotaSubsecuente
-                          ? "bg-amber-50/20 hover:bg-gray-50/60"
-                          : "hover:bg-gray-50/60"
+                        : nombreOtraOficina(r.oficina_id)
+                          ? "bg-violet-50 hover:bg-violet-100/70"
+                          : r._esCuotaSubsecuente
+                            ? "bg-amber-50/20 hover:bg-gray-50/60"
+                            : "hover:bg-gray-50/60"
                     }`}
                   >
-                    <td className="px-3 py-2.5 text-center font-bold text-[#1447e6]">
+                    <td
+                      className={`px-3 py-2.5 text-center font-bold ${
+                        nombreOtraOficina(r.oficina_id)
+                          ? "text-white bg-violet-500"
+                          : "text-[#1447e6]"
+                      }`}
+                      title={nombreOtraOficina(r.oficina_id) ?? undefined}
+                    >
                       {i + 1}
                     </td>
                     <td className="px-3 py-2.5 text-center font-semibold text-gray-700">
@@ -1051,6 +1181,11 @@ export default function CorteOperador({ usuario }) {
                     </td>
                     <td className="px-3 py-2.5 text-center whitespace-nowrap font-mono font-bold text-[#1447e6]">
                       {r.numero_poliza || "—"}
+                      {nombreOtraOficina(r.oficina_id) && (
+                        <span className="ml-1.5 inline-flex items-center text-[9px] font-bold px-1.5 py-0.5 rounded-full align-middle whitespace-nowrap bg-violet-600 text-white font-sans">
+                          {nombreOtraOficina(r.oficina_id)}
+                        </span>
+                      )}
                       {r._esCuotaSubsecuente && (
                         <span
                           className={`ml-1.5 inline-flex items-center text-[9px] font-bold px-1.5 py-0.5 rounded-full align-middle whitespace-nowrap ${
@@ -1139,6 +1274,11 @@ export default function CorteOperador({ usuario }) {
                       </td>
                       <td className="px-3 py-2.5 text-center whitespace-nowrap font-mono font-bold text-red-500/80">
                         {pc.numero_poliza || "—"}
+                        {nombreOtraOficina(pc.oficina_id) && (
+                          <span className="ml-1.5 inline-flex items-center text-[9px] font-bold px-1.5 py-0.5 rounded-full align-middle whitespace-nowrap bg-violet-600 text-white font-sans">
+                            {nombreOtraOficina(pc.oficina_id)}
+                          </span>
+                        )}
                         <span className="ml-1.5 inline-flex items-center text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-red-200/50 text-red-600 align-middle whitespace-nowrap">
                           {c.num_cuota ? `comisión · cuota ${c.num_cuota}` : "comisión"}
                         </span>
@@ -1318,12 +1458,21 @@ export default function CorteOperador({ usuario }) {
                     className={`transition-colors ${
                       r._cuotaPorCobrar
                         ? "bg-blue-100 hover:bg-blue-100/80"
-                        : r._esCuotaSubsecuente
-                          ? "bg-amber-50/20 hover:bg-gray-50/60"
-                          : "hover:bg-gray-50/60"
+                        : nombreOtraOficina(r.oficina_id)
+                          ? "bg-violet-50 hover:bg-violet-100/70"
+                          : r._esCuotaSubsecuente
+                            ? "bg-amber-50/20 hover:bg-gray-50/60"
+                            : "hover:bg-gray-50/60"
                     }`}
                   >
-                    <td className="px-3 py-2.5 text-center font-bold text-[#1447e6]">
+                    <td
+                      className={`px-3 py-2.5 text-center font-bold ${
+                        nombreOtraOficina(r.oficina_id)
+                          ? "text-white bg-violet-500"
+                          : "text-[#1447e6]"
+                      }`}
+                      title={nombreOtraOficina(r.oficina_id) ?? undefined}
+                    >
                       {i + 1}
                     </td>
                     <td className="px-3 py-2.5 text-center text-gray-600 whitespace-nowrap">
@@ -1445,9 +1594,9 @@ export default function CorteOperador({ usuario }) {
                             <button
                               type="button"
                               onClick={() =>
-                                !corteCerrado && setModalCuota(r._cuotaRaw)
+                                !bloqueado && setModalCuota(r._cuotaRaw)
                               }
-                              disabled={corteCerrado}
+                              disabled={bloqueado}
                               className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-500 text-white text-[11px] font-bold hover:bg-amber-600 disabled:opacity-50 transition-colors"
                             >
                               {r._porCompletarGaman
@@ -1470,13 +1619,15 @@ export default function CorteOperador({ usuario }) {
                           <button
                             type="button"
                             onClick={() =>
-                              !corteCerrado && setModalCuota(r._cuotaRaw)
+                              !bloqueado && setModalCuota(r._cuotaRaw)
                             }
-                            disabled={corteCerrado}
+                            disabled={bloqueado}
                             title={
-                              corteCerrado
-                                ? "Corte cerrado"
-                                : "Editar este cobro"
+                              soloLectura
+                                ? "Solo lectura"
+                                : corteCerrado
+                                  ? "Corte cerrado"
+                                  : "Editar este cobro"
                             }
                             className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-[11px] font-bold hover:bg-emerald-100 disabled:opacity-50 disabled:hover:bg-emerald-50 transition-colors"
                           >
@@ -1490,7 +1641,7 @@ export default function CorteOperador({ usuario }) {
                       ) : (
                         <CompletarBadge
                           completado={r.completado}
-                          onClick={() => !corteCerrado && setModalRow(r)}
+                          onClick={() => !bloqueado && setModalRow(r)}
                         />
                       )}
                     </td>
@@ -1566,7 +1717,7 @@ export default function CorteOperador({ usuario }) {
                     min="0"
                     step="0.01"
                     value={gastos || ""}
-                    disabled={corteCerrado}
+                    disabled={bloqueado}
                     onChange={(e) => setGastos(parseFloat(e.target.value) || 0)}
                     className={
                       iResumen +
@@ -1627,7 +1778,7 @@ export default function CorteOperador({ usuario }) {
               onChange={(e) => setObservaciones(e.target.value)}
               onBlur={guardarObservaciones}
               placeholder="Observaciones generales del día, irregularidades, comentarios…"
-              disabled={corteCerrado}
+              disabled={bloqueado}
               className="flex-1 w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm text-gray-700 placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-[#1447e6]/15 focus:border-[#1447e6] resize-none disabled:opacity-50 disabled:cursor-not-allowed"
             />
           </div>
@@ -1656,10 +1807,10 @@ export default function CorteOperador({ usuario }) {
             <div className="flex items-center gap-1 bg-gray-100 rounded-lg p-1 shrink-0">
               <button
                 type="button"
-                disabled={efectivoBloqueado || corteCerrado}
+                disabled={efectivoBloqueado || bloqueado}
                 onClick={() => handleTabEntrega("PERSONAL")}
                 className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors ${
-                  efectivoBloqueado || corteCerrado ? "cursor-not-allowed" : ""
+                  efectivoBloqueado || bloqueado ? "cursor-not-allowed" : ""
                 } ${
                   tabEntregaMostrada === "PERSONAL"
                     ? "bg-[#1447e6] text-white shadow-sm"
@@ -1670,10 +1821,10 @@ export default function CorteOperador({ usuario }) {
               </button>
               <button
                 type="button"
-                disabled={efectivoBloqueado || corteCerrado}
+                disabled={efectivoBloqueado || bloqueado}
                 onClick={() => handleTabEntrega("DEPOSITO")}
                 className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors ${
-                  efectivoBloqueado || corteCerrado
+                  efectivoBloqueado || bloqueado
                     ? "text-gray-300 cursor-not-allowed"
                     : tabEntregaMostrada === "DEPOSITO"
                       ? "bg-[#1447e6] text-white shadow-sm"
@@ -1717,7 +1868,7 @@ export default function CorteOperador({ usuario }) {
                           Subiendo…
                         </div>
                       )}
-                      {!corteCerrado && (
+                      {!bloqueado && (
                         <label className="absolute bottom-2 right-2 text-xs font-bold px-3 py-1.5 rounded-lg bg-white/95 border border-gray-200 text-gray-600 hover:bg-white cursor-pointer shadow-sm">
                           Cambiar
                           <input
@@ -1734,6 +1885,10 @@ export default function CorteOperador({ usuario }) {
                           />
                         </label>
                       )}
+                    </div>
+                  ) : soloLectura ? (
+                    <div className="h-full flex items-center justify-center rounded-xl border-2 border-dashed border-gray-200 bg-gray-50/60 text-xs font-semibold text-gray-400">
+                      Sin comprobante de depósito
                     </div>
                   ) : (
                     <label
@@ -1773,12 +1928,12 @@ export default function CorteOperador({ usuario }) {
                 <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 mb-3">
                   <div className="space-y-1.5">
                     {DENOMINACIONES.slice(0, 5).map((d) => (
-                      <FilaBillete key={d} d={d} />
+                      filaBillete(d)
                     ))}
                   </div>
                   <div className="space-y-1.5">
                     {DENOMINACIONES.slice(5).map((d) => (
-                      <FilaBillete key={d} d={d} />
+                      filaBillete(d)
                     ))}
                   </div>
                 </div>

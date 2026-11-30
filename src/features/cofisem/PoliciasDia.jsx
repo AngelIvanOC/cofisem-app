@@ -35,6 +35,11 @@ import {
   polizaCancelada,
   etiquetaCancelada,
 } from "../pagos/cuotasCofisem";
+import {
+  oficinasDelCorte,
+  filtrarOficinas,
+  esSoloLecturaCofisem,
+} from "../../services/oficinasCorte";
 import { fetchVendedores, crearVendedor } from "../../services/vendedores";
 import { fetchCoberturasActivas } from "../../services/coberturas";
 import SelectTypeahead from "../../components/SelectTypeahead";
@@ -296,6 +301,23 @@ export default function PoliciasDia({ usuario }) {
 
   const oficina = usuario?.oficinas?.nombre ?? "OFICINA";
   const corteCerrado = !!corteInfo?.cerrado;
+  // Oficina cuyo corte lo hace otra: solo consulta (services/oficinasCorte).
+  const soloLectura = esSoloLecturaCofisem(usuario);
+  // Oficinas cuyas pólizas lleva esta (la propia + las que le delegan su
+  // corte) y de cuál es la venta que se está registrando.
+  const [oficinasCorte, setOficinasCorte] = useState([]);
+  const [oficinaVenta, setOficinaVenta] = useState(usuario?.oficina_id ?? null);
+  const otrasOficinas = oficinasCorte.filter((o) => o.id !== usuario?.oficina_id);
+  const nombreOtraOficina = (oficinaId) =>
+    oficinaId != null && oficinaId !== usuario?.oficina_id
+      ? (oficinasCorte.find((o) => o.id === oficinaId)?.nombre ?? "otra oficina")
+      : null;
+
+  useEffect(() => {
+    oficinasDelCorte(usuario?.oficina_id).then(setOficinasCorte, (e) =>
+      setErrorMsg(e.message),
+    );
+  }, [usuario?.oficina_id]);
 
   useEffect(() => {
     cargarAseguradoras();
@@ -388,15 +410,16 @@ export default function PoliciasDia({ usuario }) {
   async function cargar() {
     setLoading(true);
     try {
+      const ids = (await oficinasDelCorte(usuario?.oficina_id)).map((o) => o.id);
       const data = await traerTodo(() => {
         let query = supabase
           .from("polizas_cofisem")
           .select(
             "*, creador:usuarios!corte_registros_creado_por_fkey(nombre, apellido), cancelador:usuarios!polizas_cofisem_cancelada_por_fkey(nombre, apellido)",
           );
-        // Pólizas de TODA la oficina (las lleva la encargada).
-        if (usuario?.oficina_id)
-          query = query.eq("oficina_id", usuario.oficina_id);
+        // Pólizas de TODA la oficina (las lleva la encargada), más las de
+        // las oficinas que le delegan su corte.
+        query = filtrarOficinas(query, "oficina_id", ids);
         if (modoLista === "DIA") {
           query = query
             .eq("fecha_corte", fechaVista)
@@ -522,6 +545,7 @@ export default function PoliciasDia({ usuario }) {
 
   function handleNueva() {
     setForm({ ...FORM_VACIO });
+    setOficinaVenta(usuario?.oficina_id ?? null);
     setFechaCorteSel(HOY_ISO);
     setConVendedor(false);
     setErrorMsg(null);
@@ -732,7 +756,7 @@ export default function PoliciasDia({ usuario }) {
             autorizacion: form.autorizacion || null,
             observaciones: form.observaciones || null,
             fecha_corte: fechaCorteSel,
-            oficina_id: usuario?.oficina_id ?? null,
+            oficina_id: oficinaVenta ?? usuario?.oficina_id ?? null,
             creado_por: usuario?.id ?? null,
             completado: evaluarCompletado(form, { registroParcial: true }),
             registro_parcial: true,
@@ -790,7 +814,7 @@ export default function PoliciasDia({ usuario }) {
             autorizacion: form.autorizacion || null,
             observaciones: form.observaciones || null,
             fecha_corte: fechaCorteSel,
-            oficina_id: usuario?.oficina_id ?? null,
+            oficina_id: oficinaVenta ?? usuario?.oficina_id ?? null,
             creado_por: usuario?.id ?? null,
             completado: evaluarCompletado(form),
             prima_anual: n(form.prima_anual),
@@ -854,7 +878,7 @@ export default function PoliciasDia({ usuario }) {
             prima_neta: n(form.prima_primer_pago_neta),
             fecha_vencimiento: fechaVenc.toISOString().split("T")[0],
             estatus: "PENDIENTE",
-            oficina_id: usuario?.oficina_id ?? null,
+            oficina_id: oficinaVenta ?? usuario?.oficina_id ?? null,
             operador_id: usuario?.id ?? null,
           });
         if (errCuota) throw errCuota;
@@ -1218,6 +1242,22 @@ export default function PoliciasDia({ usuario }) {
                   ))}
                 </select>
               </div>
+              {otrasOficinas.length > 0 && (
+                <div>
+                  <label className={lblCls}>Oficina de la venta</label>
+                  <select
+                    value={oficinaVenta ?? ""}
+                    onChange={(e) => setOficinaVenta(Number(e.target.value))}
+                    className={`${inpCls} ${oficinaVenta !== usuario?.oficina_id ? "!border-violet-400 !bg-violet-50 !text-violet-800" : ""}`}
+                  >
+                    {oficinasCorte.map((o) => (
+                      <option key={o.id} value={o.id}>
+                        {o.nombre}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
               <div>
                 <label className={lblCls}>Ramo</label>
                 <select
@@ -2052,9 +2092,19 @@ export default function PoliciasDia({ usuario }) {
                 🔒 Corte cerrado
               </span>
             )}
+            {soloLectura && (
+              <span className="text-[11px] font-bold text-gray-600 bg-gray-100 border border-gray-200 px-2.5 py-1 rounded-full">
+                👁 Solo lectura
+              </span>
+            )}
+            {otrasOficinas.length > 0 && (
+              <span className="text-[11px] font-semibold text-violet-700 bg-violet-50 border border-violet-200 px-2.5 py-1 rounded-full">
+                En morado: pólizas de {otrasOficinas.map((o) => o.nombre).join(", ")}
+              </span>
+            )}
           </div>
         </div>
-        {!corteCerrado && (
+        {!corteCerrado && !soloLectura && (
           <button
             onClick={handleNueva}
             className="shrink-0 flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1447e6] text-white text-sm font-semibold hover:bg-[#0f36b3] transition-all shadow-sm shadow-[#1447e6]/15"
@@ -2240,12 +2290,22 @@ export default function PoliciasDia({ usuario }) {
                     className={`h-11 transition-colors ${
                       cancelada
                         ? "opacity-60 bg-gray-50/80"
-                        : "hover:bg-gray-50/60"
+                        : nombreOtraOficina(p.oficina_id)
+                          ? "bg-violet-50 hover:bg-violet-100/70"
+                          : "hover:bg-gray-50/60"
                     }`}
                   >
                     <td
-                      className="px-4 font-mono font-bold text-[#1447e6] truncate"
-                      title={p.numero_poliza || "—"}
+                      className={`px-4 font-mono font-bold text-[#1447e6] truncate ${
+                        nombreOtraOficina(p.oficina_id)
+                          ? "border-l-4 border-violet-500"
+                          : ""
+                      }`}
+                      title={
+                        nombreOtraOficina(p.oficina_id)
+                          ? `${p.numero_poliza || "—"} · ${nombreOtraOficina(p.oficina_id)}`
+                          : p.numero_poliza || "—"
+                      }
                     >
                       {p.numero_poliza || "—"}
                     </td>
@@ -2330,7 +2390,7 @@ export default function PoliciasDia({ usuario }) {
                         >
                           <FileSignature className="w-3.5 h-3.5" />
                         </button>
-                        {!corteCerrado && !cancelada && (
+                        {!corteCerrado && !cancelada && !soloLectura && (
                           <button
                             type="button"
                             title="Editar todos los datos de la póliza"
@@ -2353,7 +2413,7 @@ export default function PoliciasDia({ usuario }) {
                             en cascada sus cuotas, vales y archivos. */}
                         {/* Cancelar: solo COFISEM, y aunque el corte de
                             hoy esté cerrado (no mueve dinero). */}
-                        {!p.poliza_id && !cancelada && (
+                        {!p.poliza_id && !cancelada && !soloLectura && (
                           <button
                             type="button"
                             title="Cancelar póliza"
@@ -2363,7 +2423,7 @@ export default function PoliciasDia({ usuario }) {
                             <Ban className="w-3.5 h-3.5" />
                           </button>
                         )}
-                        {!corteCerrado && !p.poliza_id && !cancelada && (
+                        {!corteCerrado && !p.poliza_id && !cancelada && !soloLectura && (
                           <button
                             type="button"
                             title="Eliminar"
@@ -2465,7 +2525,7 @@ export default function PoliciasDia({ usuario }) {
       <ModalEndososPoliza
         poliza={modalEndososRow}
         usuario={usuario}
-        corteCerrado={corteCerrado}
+        corteCerrado={corteCerrado || soloLectura}
         onClose={() => setModalEndososRow(null)}
       />
     </div>

@@ -12,6 +12,11 @@ import { usePagination } from "../../hooks/usePagination";
 import Paginator from "../../components/Paginator";
 import RegistrarCobroModal from "./RegistrarCobroModal";
 import {
+  oficinasDelCorte,
+  filtrarOficinas,
+  esSoloLecturaCofisem,
+} from "../../services/oficinasCorte";
+import {
   infoFila,
   cuotasDePoliza,
   recibidoEnGaman,
@@ -125,6 +130,7 @@ export default function PagosOperador({ usuario }) {
   const cargar = useCallback(async () => {
     setLoading(true);
     try {
+      const ids = (await oficinasDelCorte(usuario?.oficina_id)).map((o) => o.id);
       const data = await traerTodo(() => {
         let query = supabase
           .from("polizas_cofisem")
@@ -140,10 +146,9 @@ export default function PagosOperador({ usuario }) {
           `,
           )
           .order("fecha_emision", { ascending: true });
-        // Pagos de toda la oficina (los lleva la encargada).
-        if (usuario?.oficina_id)
-          query = query.eq("oficina_id", usuario.oficina_id);
-        return query;
+        // Pagos de toda la oficina (los lleva la encargada), más los de las
+        // oficinas que le delegan su corte.
+        return filtrarOficinas(query, "oficina_id", ids);
       });
       setPolizas(data);
       setErrorMsg(null);
@@ -416,6 +421,7 @@ export default function PagosOperador({ usuario }) {
         grupo={grupoAbierto}
         onClose={() => setModalPolizaId(null)}
         onVerComprobante={verComprobante}
+        soloLectura={esSoloLecturaCofisem(usuario)}
         onMarcarRecibido={(c) => setModalRow(c)}
         onAdjuntarArchivo={(c) => setModalGamanRow(c)}
         onAdelantar={handleAdelantar}
@@ -456,6 +462,7 @@ export default function PagosOperador({ usuario }) {
 // ese dato se edita desde "Completar", no desde aquí.
 function ModalCuotasPoliza({
   grupo,
+  soloLectura = false,
   onClose,
   onVerComprobante,
   onMarcarRecibido,
@@ -613,6 +620,7 @@ function ModalCuotasPoliza({
                         <Paperclip className="w-3.5 h-3.5" />
                       </button>
                     )}
+                    {!soloLectura && (<>
                     {/* Cuota 1 virtual (póliza sin fila real en pagos_cofisem —
                         p. ej. CONTADO de cualquier aseguradora) que quedó como
                         "pól. pend. pago": único caso en que una fila virtual
@@ -752,6 +760,7 @@ function ModalCuotasPoliza({
                           </button>
                         ) : null
                       ))}
+                    </>)}
                   </div>
                 </div>
               );

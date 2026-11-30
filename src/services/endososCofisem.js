@@ -61,15 +61,18 @@ export async function eliminarEndosoCofisem(id, archivoUrl) {
 // endoso (misma que notaAFila en services/corteExport.js y el .map de
 // la fila gris en CorteOperador/CorteAnalista) para poder mezclarlos
 // directo en `notasEndoso` sin tocar Excel/PDF. `_esManual` + `archivo_url`
-// son extras que solo usan las vistas interactivas. `oficinaId` opcional:
-// el operador filtra por su oficina; el analista lo omite (trae todas) y
+// son extras que solo usan las vistas interactivas. `oficinaId` opcional
+// (un id o una lista — corte compartido entre oficinas): el operador
+// filtra por las oficinas de su corte; el analista lo omite (trae todas) y
 // filtra por oficina al render (notasOficina).
 export async function fetchEndososManualesDia(fechaCorte, oficinaId) {
   let query = supabase
     .from("endosos_cofisem")
     .select("id, folio, fecha_endoso, descripcion, archivo_url, polizas_cofisem!inner(numero_poliza, oficina_id)")
     .eq("fecha_endoso", fechaCorte);
-  if (oficinaId) query = query.eq("polizas_cofisem.oficina_id", oficinaId);
+  const ids = Array.isArray(oficinaId) ? oficinaId : oficinaId ? [oficinaId] : [];
+  if (ids.length === 1) query = query.eq("polizas_cofisem.oficina_id", ids[0]);
+  else if (ids.length > 1) query = query.in("polizas_cofisem.oficina_id", ids);
   const { data, error } = await query;
   if (error) throw error;
   return (data ?? []).map((row) => ({

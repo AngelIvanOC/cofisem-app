@@ -37,7 +37,7 @@ async function loadProfile(uid) {
   try {
     const { data: perfil, error: e1 } = await supabase
       .from("usuarios")
-      .select("id, id_muestra, nombre, apellido, rol_id, activo, oficina_id, encargado_oficina, oficinas(id, nombre)")
+      .select("id, id_muestra, nombre, apellido, rol_id, activo, oficina_id, encargado_oficina, oficinas(id, nombre, corte_oficina_id)")
       .eq("id", uid)
       .maybeSingle();
 

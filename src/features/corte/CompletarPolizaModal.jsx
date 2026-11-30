@@ -712,6 +712,14 @@ export default function CompletarPolizaModal({
   // Póliza real de GAMAN (no capturada a mano en COFISEM): las primas se
   // leen de GAMAN y ya no se pueden editar aquí — ver services/primaGaman.js.
   const esGaman = !!row?.poliza_id;
+  // Datos que vienen de GAMAN (vigencia, placas, serie, asegurado,
+  // cobertura…): no se editan aquí — se corrigen en GAMAN y la
+  // sincronización los actualiza (la BD también ignora cambios de la app,
+  // ver migracion_cobro_duplicado_y_datos_gaman.sql).
+  const gamanLock = esGaman
+    ? { disabled: true, title: "Viene de GAMAN — se corrige en GAMAN y aquí se actualiza solo" }
+    : {};
+  const lockCls = esGaman ? " bg-gray-50 text-gray-500 cursor-not-allowed" : "";
   // Registro creado desde "No tengo la póliza" (ver PoliciasDia.jsx) — solo
   // trae folio/cobertura/vendedor/teléfono, nunca vigencia, vehículo,
   // primas ni documentación, porque esos datos no existen para esta venta.
@@ -1384,8 +1392,9 @@ export default function CompletarPolizaModal({
                     <input
                       type="date"
                       value={form.fecha_emision}
+                    {...gamanLock}
                       onChange={(e) => setF("fecha_emision", e.target.value)}
-                      className={inpModal}
+                      className={inpModal + lockCls}
                     />
                   </div>
                 )}
@@ -1395,8 +1404,9 @@ export default function CompletarPolizaModal({
                     <input
                       type="date"
                       value={form.vigencia_inicio}
+                    {...gamanLock}
                       onChange={(e) => setF("vigencia_inicio", e.target.value)}
-                      className={inpModal}
+                      className={inpModal + lockCls}
                     />
                   </div>
                 )}
@@ -1406,13 +1416,14 @@ export default function CompletarPolizaModal({
                   </label>
                   <input
                     value={form.asegurado_nombre_pila}
+                    {...gamanLock}
                     onChange={(e) =>
                       setF(
                         "asegurado_nombre_pila",
                         e.target.value.toUpperCase(),
                       )
                     }
-                    className={inpModal}
+                    className={inpModal + lockCls}
                   />
                 </div>
                 {!esMoral && (
@@ -1421,26 +1432,28 @@ export default function CompletarPolizaModal({
                       <label className={lblModal}>Apellido paterno</label>
                       <input
                         value={form.asegurado_apellido_paterno}
+                    {...gamanLock}
                         onChange={(e) =>
                           setF(
                             "asegurado_apellido_paterno",
                             e.target.value.toUpperCase(),
                           )
                         }
-                        className={inpModal}
+                        className={inpModal + lockCls}
                       />
                     </div>
                     <div>
                       <label className={lblModal}>Apellido materno</label>
                       <input
                         value={form.asegurado_apellido_materno}
+                    {...gamanLock}
                         onChange={(e) =>
                           setF(
                             "asegurado_apellido_materno",
                             e.target.value.toUpperCase(),
                           )
                         }
-                        className={inpModal}
+                        className={inpModal + lockCls}
                       />
                     </div>
                   </>
@@ -1467,10 +1480,11 @@ export default function CompletarPolizaModal({
                     <label className={lblModal}>Uso</label>
                     <input
                       value={form.uso}
+                    {...gamanLock}
                       onChange={(e) =>
                         setF("uso", e.target.value.toUpperCase())
                       }
-                      className={inpModal}
+                      className={inpModal + lockCls}
                     />
                   </div>
                 )}
@@ -1479,10 +1493,11 @@ export default function CompletarPolizaModal({
                     <label className={lblModal}>Servicio</label>
                     <input
                       value={form.servicio}
+                    {...gamanLock}
                       onChange={(e) =>
                         setF("servicio", e.target.value.toUpperCase())
                       }
-                      className={inpModal}
+                      className={inpModal + lockCls}
                     />
                   </div>
                 )}
@@ -1512,8 +1527,9 @@ export default function CompletarPolizaModal({
                 </label>
                 <select
                   value={form.cobertura}
+                    {...gamanLock}
                   onChange={(e) => setF("cobertura", e.target.value)}
-                  className={campoCls("cobertura")}
+                  className={campoCls("cobertura") + lockCls}
                 >
                   <option value="">Selecciona...</option>
                   {coberturaOpts.map((o) => (
@@ -1559,8 +1575,9 @@ export default function CompletarPolizaModal({
                   <input
                     type="date"
                     value={form.vigencia_fin}
+                    {...gamanLock}
                     onChange={(e) => setF("vigencia_fin", e.target.value)}
-                    className={campoCls("vigenciaFin")}
+                    className={campoCls("vigenciaFin") + lockCls}
                   />
                 </div>
               )}
@@ -1571,11 +1588,12 @@ export default function CompletarPolizaModal({
                   </label>
                   <input
                     value={form.placas}
+                    {...gamanLock}
                     onChange={(e) =>
                       setF("placas", e.target.value.toUpperCase())
                     }
                     placeholder="Ej. ABC-123 o TRÁMITE"
-                    className={campoCls("placas")}
+                    className={campoCls("placas") + lockCls}
                   />
                 </div>
               )}
@@ -1584,11 +1602,12 @@ export default function CompletarPolizaModal({
                   <label className={lblModal}>Número de serie</label>
                   <input
                     value={form.num_serie}
+                    {...gamanLock}
                     onChange={(e) =>
                       setF("num_serie", e.target.value.toUpperCase())
                     }
                     placeholder="Opcional — VIN del vehículo"
-                    className={inpModal}
+                    className={inpModal + lockCls}
                   />
                 </div>
               )}
