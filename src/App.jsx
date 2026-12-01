@@ -75,6 +75,9 @@ const AnalistaReportes = lazy(
   () => import("./pages/analista/AnalistaReportes"),
 );
 const OperadorPagos = lazy(() => import("./pages/operador/Pagos"));
+const SeguimientoRenovaciones = lazy(
+  () => import("./pages/operador/SeguimientoRenovaciones"),
+);
 
 // ── ADMINISTRACIÓN ────────────────────────────────────────────
 const AdminDashboard = lazy(
@@ -152,6 +155,7 @@ const RUTAS_POR_ROL = {
     "/gaman/vendedores",
     "/gaman/pagos",
     "/gaman/vencimientos",
+    "/gaman/seguimiento-renovaciones",
   ],
   ANALISTA: [
     "/gaman/dashboard",
@@ -652,6 +656,19 @@ export default function App() {
                       rolNombre={rolNombre}
                       usuario={usuario}
                     />
+                  </RutaProtegida>
+                }
+              />
+
+              {/* Seguimiento de renovaciones (operadora) */}
+              <Route
+                path="/gaman/seguimiento-renovaciones"
+                element={
+                  <RutaProtegida
+                    rolNombre={rolNombre}
+                    path="/gaman/seguimiento-renovaciones"
+                  >
+                    <SeguimientoRenovaciones usuario={usuario} />
                   </RutaProtegida>
                 }
               />

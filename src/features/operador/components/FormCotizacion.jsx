@@ -79,6 +79,20 @@ function fechaLocalISO(d) {
 const normalizarTexto = (s) =>
   String(s ?? "").trim().replace(/\s+/g, " ").toUpperCase();
 
+// "¿Cómo nos conoció?" — se guarda en polizas.canal_origen para medir qué
+// canal trae clientes (ver restricción polizas_canal_origen_check).
+const CANALES_ORIGEN = [
+  { k: "REFERIDO", label: "Recomendación de otro cliente" },
+  { k: "SITIO_TAXI", label: "Sitio / radio taxi" },
+  { k: "FACEBOOK", label: "Facebook / redes sociales" },
+  { k: "WHATSAPP", label: "WhatsApp" },
+  { k: "OFICINA", label: "Pasó por la oficina" },
+  { k: "VENDEDOR", label: "Vendedor / gestor" },
+  { k: "CLIENTE_ACTUAL", label: "Ya es cliente (otro vehículo)" },
+  { k: "RENOVACION", label: "Renovación" },
+  { k: "OTRO", label: "Otro" },
+];
+
 const ANIOS = getAnios();
 const ANIOS_MANUAL = Array.from(
   { length: new Date().getFullYear() - 1989 },
@@ -128,6 +142,9 @@ export default function FormCotizacion({
     concesionario: cotizacionInicial?.concesionario ?? null,
     fechaInicio: cotizacionInicial?.fechaInicio ?? fechaLocalISO(new Date()),
     formaPago: cotizacionInicial?.formaPago ?? "CONTADO",
+    canalOrigen:
+      cotizacionInicial?.canalOrigen ??
+      (cotizacionInicial?.esRenovacion ? "RENOVACION" : ""),
     // Las oficinas con cobertura propia no manejan "Gestor": siempre false.
     esGestor: ocultarTipoCuota ? false : (cotizacionInicial?.esGestor ?? false),
   });
@@ -610,6 +627,7 @@ export default function FormCotizacion({
         ),
     3: !!(
       form.clienteId &&
+      form.canalOrigen &&
       fechaInicioValida &&
       !numManualChecking &&
       !numManualError &&
@@ -735,6 +753,7 @@ export default function FormCotizacion({
         conductorSexo: form.conductorSexo || null,
         conductorEdad: form.conductorEdad || null,
         concesionarioId: form.concesionario || null,
+        canalOrigen: form.canalOrigen || null,
         creadoPor: usuario?.id,
         oficinaId: usuario?.oficinas?.id ?? null,
         esGestor: form.esGestor ?? false,
@@ -1326,6 +1345,23 @@ export default function FormCotizacion({
                   </button>
                 </div>
               )}
+            </div>
+
+            <div>
+              <label className={lblCls}>¿Cómo nos conoció? {req}</label>
+              <select
+                value={form.canalOrigen}
+                onChange={(e) => setF("canalOrigen", e.target.value)}
+                disabled={esRenovacion}
+                className={inpCls + (esRenovacion ? disCls : "")}
+              >
+                <option value="">Selecciona una opción</option>
+                {CANALES_ORIGEN.map((c) => (
+                  <option key={c.k} value={c.k}>
+                    {c.label}
+                  </option>
+                ))}
+              </select>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

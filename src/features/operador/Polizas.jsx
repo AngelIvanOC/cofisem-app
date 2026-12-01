@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo } from "react";
+import { useLocation } from "react-router-dom";
 import { PDFViewer } from "@react-pdf/renderer";
 import {
   fetchPolizas,
@@ -43,12 +44,14 @@ import {
 const OFICINA_EZAPATA_ID = 1;
 
 export default function Polizas({ usuario }) {
+  // Desde Seguimiento de renovaciones se llega con la póliza ya buscada.
+  const buscarInicial = useLocation().state?.buscar ?? "";
   const [tab, setTab] = useState("polizas");
   const [polizas, setPolizas] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [busqueda, setBusqueda] = useState("");
-  const [busquedaFiltro, setBusquedaFiltro] = useState("");
+  const [busqueda, setBusqueda] = useState(buscarInicial);
+  const [busquedaFiltro, setBusquedaFiltro] = useState(buscarInicial);
   const [filtroEst, setFiltroEst] = useState("Todos");
   const [filtroFormaPago, setFiltroFormaPago] = useState("Todas");
   const [filtroCobertura, setFiltroCobertura] = useState("Todas");
@@ -298,6 +301,7 @@ export default function Polizas({ usuario }) {
       clienteId: row.cliente_id,
       vendedorId: row.vendedor_id ?? 1,
       concesionario: row.concesionario_id ?? null,
+      canalOrigen: row.canal_origen ?? "",
       fechaInicio: row.fecha_inicio ?? "",
       formaPago: row.forma_pago ?? "CONTADO",
       esGestor,

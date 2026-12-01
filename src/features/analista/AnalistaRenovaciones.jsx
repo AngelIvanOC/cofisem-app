@@ -8,6 +8,12 @@ import { usePagination } from "../../hooks/usePagination";
 import Paginator from "../../components/Paginator";
 import RenovacionesPDF from "../../components/pdf/RenovacionesPDF";
 import {
+  idsRenovadas,
+  fetchUltimosContactos,
+  textoUltimoContacto,
+} from "../../services/renovaciones";
+import { BotonesContacto, UltimoContacto } from "../renovaciones/ContactoRenovacion";
+import {
   RefreshCw,
   Loader2,
   Search,
@@ -17,6 +23,7 @@ import {
   CreditCard,
   AlertTriangle,
   CheckCircle2,
+  TrendingUp,
 } from "lucide-react";
 
 const MESES = [
@@ -59,33 +66,6 @@ function estatusEfectivoCuota(estatus, fechaVencimiento) {
   return venc < hoy ? "VENCIDO" : "PENDIENTE";
 }
 
-// La constancia sigue el formato BASE-NN; renovar incrementa el sufijo
-// (ver renovarPoliza en services/polizas.js). Si no matchea el formato,
-// no se puede determinar la sucesora y se asume pendiente.
-// Posibles renovaciones posteriores de una constancia (-01 → -02 … -07).
-// Se revisan varias, no solo la +1: si una renovación se cancela, la
-// siguiente toma el número que sigue (-01 → -02 cancelada → -03).
-const MAX_SALTOS_RENOVACION = 6;
-function posterioresConstancia(constancia) {
-  const m = (constancia || "").match(/^(.+)-(\d+)$/);
-  if (!m) return [];
-  const n = parseInt(m[2], 10);
-  return Array.from(
-    { length: MAX_SALTOS_RENOVACION },
-    (_, i) => `${m[1]}-${String(n + 1 + i).padStart(2, "0")}`,
-  );
-}
-
-// Una renovación posterior ya no cuenta si se canceló, anuló o eliminó.
-const SIN_VIGOR = ["CANCELADA", "ANULADA", "ELIMINADA"];
-
-// No. de serie usable para reconocer el mismo vehículo: se descartan vacíos
-// y valores de relleno ("TRAMITE", "S/N", …) que no identifican a nadie.
-function serieValida(serie) {
-  const s = String(serie ?? "").trim().toUpperCase().replace(/\s+/g, "");
-  if (s.length < 8 || !/\d/.test(s)) return null;
-  return s;
-}
 
 function RenovacionBadge({ estado }) {
   if (estado === "RENOVADA") {
@@ -138,8 +118,9 @@ export default function AnalistaRenovaciones() {
       .from("polizas")
       .select(`
         id, numero_poliza, constancia, estatus, fecha_inicio, fecha_fin, oficina_id,
-        num_serie,
+        num_serie, anio, notas,
         oficinas(nombre),
+        vehiculos_amis(marca, tipo),
         vendedores(nombre, apellido, telefono, email),
         clientes(nombre, apellido, telefono, email)
       `)
@@ -153,7 +134,6 @@ export default function AnalistaRenovaciones() {
     const candidatas = (data ?? []).map((p) => ({
       ...p,
       estatus: calcularEstatus(p.estatus, p.fecha_fin),
-      _posteriores: posterioresConstancia(p.constancia || p.numero_poliza),
     }));
 
     if (candidatas.length === 0) {
@@ -162,54 +142,13 @@ export default function AnalistaRenovaciones() {
       return;
     }
 
-    const posterioresUnicas = [...new Set(candidatas.flatMap((p) => p._posteriores))];
     const ids = candidatas.map((p) => p.id);
-
-    // En bloques para no pasarse del largo de la URL.
-    const bloques = [];
-    for (let i = 0; i < posterioresUnicas.length; i += 150) {
-      bloques.push(posterioresUnicas.slice(i, i + 150));
-    }
-    // Renovaciones con otra constancia (p. ej. -05 → una base nueva -01):
-    // se reconocen por el No. de serie del vehículo.
-    const seriesUnicas = [
-      ...new Set(
-        candidatas
-          .filter((p) => serieValida(p.num_serie))
-          .map((p) => String(p.num_serie).trim()),
-      ),
-    ];
-    const bloquesSerie = [];
-    for (let i = 0; i < seriesUnicas.length; i += 100) {
-      bloquesSerie.push(seriesUnicas.slice(i, i + 100));
-    }
-
-    const [pagosRes, ...restoRes] = await Promise.all([
+    const [pagosRes, renovadas, contactos] = await Promise.all([
       supabase.from("pagos").select("poliza_id, estatus, fecha_vencimiento").in("poliza_id", ids),
-      ...bloques.map((b) =>
-        supabase.from("polizas").select("id, constancia, estatus").in("constancia", b),
-      ),
-      ...bloquesSerie.map((b) =>
-        supabase
-          .from("polizas")
-          .select("id, num_serie, fecha_inicio, estatus")
-          .in("num_serie", b),
-      ),
+      idsRenovadas(candidatas),
+      fetchUltimosContactos(ids),
     ]);
-    const sucesorasRes = restoRes.slice(0, bloques.length);
-    const porSerieRes = restoRes.slice(bloques.length);
 
-    const mapaSucesoras = new Map(
-      sucesorasRes.flatMap((r) => r.data ?? []).map((s) => [s.constancia, s]),
-    );
-    const polizasPorSerie = new Map();
-    porSerieRes.flatMap((r) => r.data ?? []).forEach((s) => {
-      const k = serieValida(s.num_serie);
-      if (!k) return;
-      const arr = polizasPorSerie.get(k) ?? [];
-      arr.push(s);
-      polizasPorSerie.set(k, arr);
-    });
     const cuotasPorPoliza = new Map();
     (pagosRes.data ?? []).forEach((c) => {
       const arr = cuotasPorPoliza.get(c.poliza_id) ?? [];
@@ -219,29 +158,17 @@ export default function AnalistaRenovaciones() {
 
     setPolizas(
       candidatas.map((p) => {
-        const porConstancia = p._posteriores.some((c) => {
-          const s = mapaSucesoras.get(c);
-          return !!s && !SIN_VIGOR.includes(s.estatus);
-        });
-        const serie = serieValida(p.num_serie);
-        const porSerie =
-          !!serie &&
-          (polizasPorSerie.get(serie) ?? []).some(
-            (s) =>
-              s.id !== p.id &&
-              !SIN_VIGOR.includes(s.estatus) &&
-              s.estatus !== "GUARDADO" &&
-              !!s.fecha_inicio &&
-              !!p.fecha_inicio &&
-              s.fecha_inicio > p.fecha_inicio,
-          );
-        const renovada = porConstancia || porSerie;
         const cuotas = cuotasPorPoliza.get(p.id) ?? [];
         const tieneAdeudo = cuotas.some((c) => {
           const e = estatusEfectivoCuota(c.estatus, c.fecha_vencimiento);
           return e === "ADEUDO" || e === "VENCIDO";
         });
-        return { ...p, renovacionEstado: renovada ? "RENOVADA" : "PENDIENTE", tieneAdeudo };
+        return {
+          ...p,
+          renovacionEstado: renovadas.has(p.id) ? "RENOVADA" : "PENDIENTE",
+          tieneAdeudo,
+          ultimoContacto: contactos.get(p.id) ?? null,
+        };
       }),
     );
     setCargando(false);
@@ -277,6 +204,22 @@ export default function AnalistaRenovaciones() {
   const nRenovadas = polizas.filter((p) => p.renovacionEstado === "RENOVADA").length;
   const nAdeudo = polizas.filter((p) => p.tieneAdeudo).length;
   const nVencidasSinRenovar = polizas.filter((p) => p.estatus === "VENCIDA" && p.renovacionEstado === "PENDIENTE").length;
+  const tasaRenovacion = polizas.length > 0 ? Math.round((nRenovadas / polizas.length) * 100) : 0;
+
+  // Tasa de renovación del mes por oficina (renovadas / total que vencían).
+  const tasaPorOficina = useMemo(() => {
+    const m = new Map();
+    polizas.forEach((p) => {
+      const k = p.oficinas?.nombre || "Sin oficina";
+      const o = m.get(k) ?? { oficina: k, total: 0, renovadas: 0 };
+      o.total += 1;
+      if (p.renovacionEstado === "RENOVADA") o.renovadas += 1;
+      m.set(k, o);
+    });
+    return [...m.values()]
+      .map((o) => ({ ...o, pct: Math.round((o.renovadas / o.total) * 100) }))
+      .sort((x, y) => y.total - x.total);
+  }, [polizas]);
 
   const filaExport = (p) => ({
     poliza: p.constancia || p.numero_poliza || "—",
@@ -291,6 +234,7 @@ export default function AnalistaRenovaciones() {
     estatus: p.estatus,
     renovacion: p.renovacionEstado === "RENOVADA" ? "Renovada" : "Pendiente",
     adeudo: p.tieneAdeudo ? "Sí" : "No",
+    contacto: textoUltimoContacto(p.ultimoContacto),
   });
 
   const exportarExcel = async () => {
@@ -310,6 +254,7 @@ export default function AnalistaRenovaciones() {
       { header: "Estatus", key: "estatus", width: 13 },
       { header: "Renovación", key: "renovacion", width: 14 },
       { header: "Adeudo", key: "adeudo", width: 9 },
+      { header: "Último contacto", key: "contacto", width: 40 },
     ];
     ws.getRow(1).eachCell((cell) => {
       cell.font = { bold: true, color: { argb: "FFFFFFFF" } };
@@ -373,7 +318,7 @@ export default function AnalistaRenovaciones() {
       </div>
 
       {/* Métricas */}
-      <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
+      <div className="grid grid-cols-2 lg:grid-cols-6 gap-3">
         {[
           {
             label: "Total del mes", value: polizas.length, Icon: Calendar,
@@ -400,6 +345,12 @@ export default function AnalistaRenovaciones() {
             num: "text-red-500", ico: "text-red-400",
             onClick: () => { setFiltroEstatus("VENCIDA"); setFiltroRenovacion("PENDIENTE"); },
           },
+          {
+            label: "Tasa de renovación", value: `${tasaRenovacion}%`, Icon: TrendingUp,
+            num: tasaRenovacion >= 60 ? "text-emerald-600" : tasaRenovacion >= 40 ? "text-amber-500" : "text-red-500",
+            ico: "text-gray-300",
+            onClick: () => { setFiltroRenovacion("Todos"); setFiltroAdeudo("Todos"); setFiltroEstatus("Todos"); },
+          },
         ].map((m) => (
           <button
             key={m.label}
@@ -414,6 +365,36 @@ export default function AnalistaRenovaciones() {
           </button>
         ))}
       </div>
+
+      {/* Tasa de renovación por oficina */}
+      {tasaPorOficina.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2 -mt-2">
+          <span className="text-[10px] font-semibold text-gray-400 uppercase tracking-wide">Por oficina</span>
+          {tasaPorOficina.map((o) => (
+            <button
+              key={o.oficina}
+              onClick={() => setFiltroOficina(o.oficina === filtroOficina ? "Todas" : o.oficina)}
+              className={`flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs transition-all ${
+                filtroOficina === o.oficina
+                  ? "border-[#13193a] bg-[#13193a] text-white"
+                  : "border-gray-100 bg-white text-gray-600 hover:shadow-sm"
+              }`}
+            >
+              <span className="font-semibold truncate max-w-[10rem]">{o.oficina.replace(/^COFISEM\s+/i, "")}</span>
+              <span className="tabular-nums opacity-70">{o.renovadas}/{o.total}</span>
+              <span
+                className={`tabular-nums font-bold ${
+                  filtroOficina === o.oficina
+                    ? "text-white"
+                    : o.pct >= 60 ? "text-emerald-600" : o.pct >= 40 ? "text-amber-500" : "text-red-500"
+                }`}
+              >
+                {o.pct}%
+              </span>
+            </button>
+          ))}
+        </div>
+      )}
 
       <div className="flex-1 min-h-0 flex flex-col bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
         {/* Filtros */}
@@ -521,7 +502,7 @@ export default function AnalistaRenovaciones() {
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-gray-100">
-                  {["No. Póliza", "Cliente", "Oficina", "Vendedor", "Vence", "Estado", "Renovación", "Adeudo"].map((h) => (
+                  {["No. Póliza", "Cliente", "Oficina", "Vendedor", "Vence", "Estado", "Renovación", "Adeudo", "Último contacto", "Contactar"].map((h) => (
                     <th key={h} className="sticky top-0 z-10 bg-gray-50 text-left text-[11px] font-semibold text-gray-400 uppercase tracking-wide px-3 py-2 whitespace-nowrap">
                       {h}
                     </th>
@@ -531,7 +512,7 @@ export default function AnalistaRenovaciones() {
               <tbody className="divide-y divide-gray-50">
                 {filtradas.length === 0 ? (
                   <tr>
-                    <td colSpan={8} className="text-center py-12 text-sm text-gray-400">
+                    <td colSpan={10} className="text-center py-12 text-sm text-gray-400">
                       No hay renovaciones pendientes en este periodo.
                     </td>
                   </tr>
@@ -570,6 +551,16 @@ export default function AnalistaRenovaciones() {
                         </td>
                         <td className="px-3 py-1.5">
                           <AdeudoBadge tieneAdeudo={p.tieneAdeudo} />
+                        </td>
+                        <td className="px-3 py-1.5 max-w-[12rem]">
+                          <UltimoContacto contacto={p.ultimoContacto} />
+                        </td>
+                        <td className="px-3 py-1.5">
+                          {p.renovacionEstado === "PENDIENTE" ? (
+                            <BotonesContacto poliza={p} compacto />
+                          ) : (
+                            <span className="text-gray-300 text-xs">—</span>
+                          )}
                         </td>
                       </tr>
                     );

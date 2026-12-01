@@ -6,6 +6,7 @@ export const NAV_POR_ROL = {
     { label: "Clientes",     path: "/gaman/clientes",      icon: "briefcase"   },
     { label: "Pólizas",     path: "/gaman/polizas",       icon: "file-text"   },
     { label: "Vencimientos", path: "/gaman/vencimientos",  icon: "calendar"    },
+    { label: "Renovaciones", path: "/gaman/seguimiento-renovaciones", icon: "refresh-cw" },
     { label: "Vendedores",   path: "/gaman/vendedores",    icon: "hard-hat"    },
     { label: "Pagos",        path: "/gaman/pagos",         icon: "credit-card" },
   ],

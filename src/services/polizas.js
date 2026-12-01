@@ -223,6 +223,7 @@ export async function guardarCotizacion({ form, total, enLetras, usuario }) {
       conductor_sexo:     form.conductorSexo || null,
       conductor_edad:     form.conductorEdad || null,
       ...(form.concesionario != null ? { concesionario_id: form.concesionario } : {}),
+      canal_origen:       form.canalOrigen || null,
       estatus:            'GUARDADO',
       creado_por:         usuario?.id || null,
       oficina_id:         usuario?.oficinas?.id || null,
@@ -260,6 +261,7 @@ export async function actualizarCotizacion({ polizaId, form, total, enLetras, us
       conductor_sexo:     form.conductorSexo || null,
       conductor_edad:     form.conductorEdad || null,
       ...(form.concesionario != null ? { concesionario_id: form.concesionario } : {}),
+      ...(form.canalOrigen ? { canal_origen: form.canalOrigen } : {}),
       en_letras:          enLetras || null,
       notas:              JSON.stringify({ esGestor: form.esGestor ?? false }),
       actualizado_por:    usuario?.id || null,
@@ -278,7 +280,7 @@ export async function fetchCotizacionesGuardadas(usuarioId) {
       id, forma_pago, fecha_inicio, created_at, notas,
       anio, placas, num_serie, num_motor,
       cliente_id, vendedor_id, concesionario_id, vehiculo_amis_id,
-      conductor_habitual, conductor_sexo, conductor_edad,
+      conductor_habitual, conductor_sexo, conductor_edad, canal_origen,
       clientes(nombre, apellido),
       vendedores(nombre, apellido),
       coberturas(nombre, prima_total),
@@ -456,6 +458,7 @@ export async function emitirPoliza({
   capacidad, uso, tipoServicio, primaNeta, primaTotal,
   formaPago, fechaInicio, enLetras, cpAsegurado, creadoPor,
   conductorHabitual, conductorSexo, conductorEdad, concesionarioId, oficinaId,
+  canalOrigen = null,
   esGestor, coberturaId, coberturaNombre = null, pagos = null, numeroManual = null,
 }) {
   const ahora   = new Date();
@@ -507,6 +510,7 @@ export async function emitirPoliza({
     conductor_sexo:     conductorSexo || null,
     conductor_edad:     conductorEdad || null,
     ...(concesionarioId != null ? { concesionario_id: concesionarioId } : {}),
+    ...(canalOrigen ? { canal_origen: canalOrigen } : {}),
     estatus:            'VIGENTE',
     oficina_id:         oficinaId || null,
   };
@@ -788,6 +792,7 @@ export async function renovarPoliza(polizaId, creadoPor) {
     descuento:          0,
     recargo:            0,
     estatus:            'RENOVACION',
+    canal_origen:       'RENOVACION',
     oficina_id:         original.oficina_id,
     creado_por:         creadoPor || null,
     notas:              JSON.stringify({ ...notasOrig, renovacionDeId: polizaId }),
