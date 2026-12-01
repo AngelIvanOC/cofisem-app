@@ -7,6 +7,11 @@ import Swal from "sweetalert2";
 import { supabase } from "../../supabaseClient";
 import ProduccionPorOficina from "../dashboard/ProduccionPorOficina";
 import Meter from "../dashboard/Meter";
+import {
+  fetchLiberacionesAdeudoPendientes,
+  resolverLiberacionAdeudo,
+  fmtMoneda,
+} from "../../services/adeudos";
 import { FileText, Clock, CreditCard, UserPlus, Loader2, AlertTriangle, CheckCircle2, KeyRound } from "lucide-react";
 
 const HOY = new Date().toLocaleDateString("es-MX", {
@@ -106,6 +111,8 @@ export default function AdminDashboard({ usuario }) {
   const [atencion, setAtencion] = useState({ oficinasSinVentas: [], sinPago: 0, oficinasTopAdeudo: [] });
   const [liberaciones, setLiberaciones] = useState([]);
   const [liberandoId, setLiberandoId] = useState(null);
+  const [liberacionesAdeudo, setLiberacionesAdeudo] = useState([]);
+  const [resolviendoAdeudoId, setResolviendoAdeudoId] = useState(null);
 
   const cargar = useCallback(async () => {
     setCargando(true);
@@ -192,6 +199,9 @@ export default function AdminDashboard({ usuario }) {
       setKpiPorCobrar(cPorCobrar ?? 0);
       setKpiClientes(cClientes ?? 0);
       setLiberaciones(dLiberaciones ?? []);
+      fetchLiberacionesAdeudoPendientes()
+        .then(setLiberacionesAdeudo)
+        .catch((e) => console.error("Error cargando liberaciones por adeudo:", e.message));
 
       const polizasMes = dPolizasMes ?? [];
       setUltimas(polizasMes.slice(0, 6));
@@ -292,6 +302,53 @@ export default function AdminDashboard({ usuario }) {
       Swal.fire({ icon: "error", title: "Error", text: "No se pudo liberar la serie: " + e.message, confirmButtonColor: "#13193a" });
     } finally {
       setLiberandoId(null);
+    }
+  };
+
+  // Solicitudes de liberación por adeudo de pólizas anteriores. Una liberación
+  // permite UNA emisión para ese asegurado / vehículo (ver trg_bloquear_por_adeudo).
+  const resolverAdeudo = async (l) => {
+    const asegurado = [l.clientes?.nombre, l.clientes?.apellido].filter(Boolean).join(" ") || "—";
+    const res = await Swal.fire({
+      icon: "warning",
+      title: "Liberación por adeudo",
+      html: `<div style="text-align:left;font-size:13px;line-height:1.5">
+        <b>${asegurado}</b>${l.num_serie ? `<br/>No. Serie: <span style="font-family:monospace">${l.num_serie}</span>` : ""}
+        <br/>Debe <b style="color:#b91c1c">${fmtMoneda(l.monto_adeudo)}</b> en ${l.polizas_adeudo?.length ?? 0} póliza(s) anterior(es).
+        ${l.oficinas?.nombre ? `<br/>Oficina: ${l.oficinas.nombre}` : ""}
+        ${l.motivo ? `<br/><br/><b>Motivo de la operadora:</b><br/>${String(l.motivo).replace(/</g, "&lt;")}` : ""}
+        <br/><br/>Si la liberas, podrá emitir <b>una</b> póliza.
+      </div>`,
+      input: "textarea",
+      inputPlaceholder: "Nota (opcional)",
+      showDenyButton: true,
+      showCancelButton: true,
+      confirmButtonColor: "#13193a",
+      denyButtonColor: "#b91c1c",
+      confirmButtonText: "Liberar",
+      denyButtonText: "Rechazar",
+      cancelButtonText: "Cerrar",
+    });
+    if (!res.isConfirmed && !res.isDenied) return;
+    setResolviendoAdeudoId(l.id);
+    try {
+      await resolverLiberacionAdeudo({
+        id: l.id,
+        aprobar: res.isConfirmed,
+        nota: typeof res.value === "string" ? res.value : "",
+      });
+      setLiberacionesAdeudo((prev) => prev.filter((x) => x.id !== l.id));
+      Swal.fire({
+        icon: "success",
+        title: res.isConfirmed ? "Emisión liberada" : "Solicitud rechazada",
+        confirmButtonColor: "#13193a",
+        timer: 2500,
+        timerProgressBar: true,
+      });
+    } catch (e) {
+      Swal.fire({ icon: "error", title: "Error", text: e.message, confirmButtonColor: "#13193a" });
+    } finally {
+      setResolviendoAdeudoId(null);
     }
   };
 
@@ -475,10 +532,10 @@ export default function AdminDashboard({ usuario }) {
         <div className="col-span-12 lg:col-span-4 min-h-0 bg-white rounded-2xl border border-gray-100 overflow-hidden flex flex-col">
           <div className="flex items-center gap-2 px-5 py-4 border-b border-gray-50 shrink-0">
             <KeyRound className="w-4 h-4 text-violet-500" />
-            <p className="text-sm font-bold text-[#13193a]">Liberaciones de serie</p>
-            {liberaciones.length > 0 && (
+            <p className="text-sm font-bold text-[#13193a]">Liberaciones</p>
+            {liberaciones.length + liberacionesAdeudo.length > 0 && (
               <span className="ml-auto bg-violet-100 text-violet-700 text-[10px] font-bold px-1.5 py-0.5 rounded-full">
-                {liberaciones.length}
+                {liberaciones.length + liberacionesAdeudo.length}
               </span>
             )}
           </div>
@@ -488,13 +545,35 @@ export default function AdminDashboard({ usuario }) {
                 <Loader2 className="w-4 h-4 animate-spin" />
                 <span className="text-sm">Cargando…</span>
               </div>
-            ) : liberaciones.length === 0 ? (
+            ) : liberaciones.length + liberacionesAdeudo.length === 0 ? (
               <div className="flex items-center justify-center gap-2 py-10 text-emerald-600">
                 <CheckCircle2 className="w-5 h-5" />
                 <span className="text-sm font-semibold">Sin solicitudes pendientes.</span>
               </div>
             ) : (
-              liberaciones.map((p) => {
+              <>
+              {liberacionesAdeudo.map((l) => {
+                const asegurado = [l.clientes?.nombre, l.clientes?.apellido].filter(Boolean).join(" ");
+                return (
+                  <div key={`adeudo-${l.id}`} className="flex items-center gap-3 px-5 py-2">
+                    <div className="flex-1 min-w-0">
+                      <p className="text-xs font-semibold text-[#13193a] truncate">{asegurado || l.num_serie || "—"}</p>
+                      <p className="text-[10px] text-gray-400 truncate">
+                        <span className="font-semibold text-red-600">Adeudo {fmtMoneda(l.monto_adeudo)}</span>
+                        {l.oficinas?.nombre ? ` · ${l.oficinas.nombre}` : ""}
+                      </p>
+                    </div>
+                    <button
+                      onClick={() => resolverAdeudo(l)}
+                      disabled={resolviendoAdeudoId === l.id}
+                      className="shrink-0 flex items-center gap-1 px-2.5 py-1 rounded-lg bg-red-50 text-red-700 text-[11px] font-semibold hover:bg-red-100 disabled:opacity-50 transition-colors"
+                    >
+                      {resolviendoAdeudoId === l.id ? <Loader2 className="w-3 h-3 animate-spin" /> : "Revisar"}
+                    </button>
+                  </div>
+                );
+              })}
+              {liberaciones.map((p) => {
                 const asegurado = [p.clientes?.nombre, p.clientes?.apellido].filter(Boolean).join(" ");
                 return (
                   <div key={p.id} className="flex items-center gap-3 px-5 py-2">
@@ -513,7 +592,8 @@ export default function AdminDashboard({ usuario }) {
                     </button>
                   </div>
                 );
-              })
+              })}
+              </>
             )}
           </div>
         </div>

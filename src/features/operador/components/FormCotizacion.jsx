@@ -52,6 +52,16 @@ import StepBar from "./StepBar";
 import ModalNuevoAsegurado from "./ModalNuevoAsegurado";
 import ModalNuevoConcesionario from "./ModalNuevoConcesionario";
 import ModalNuevoVendedor from "./ModalNuevoVendedor";
+import AlertaAdeudo from "./AlertaAdeudo";
+import {
+  fetchAdeudosPrevios,
+  fetchLiberacionActual,
+  solicitarLiberacionAdeudo,
+  fmtMoneda,
+  totalAdeudo,
+  esErrorAdeudo,
+  mensajeErrorAdeudo,
+} from "../../../services/adeudos";
 
 const inpCls =
   "w-full px-3 py-2 rounded-xl border border-gray-200 bg-white text-sm text-gray-700 placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-[#13193a]/15 focus:border-[#13193a] transition-all";
@@ -175,6 +185,14 @@ export default function FormCotizacion({
   const [serieError, setSerieError] = useState(null);
   const [serieChecking, setSerieChecking] = useState(false);
   const [serieBloqueante, setSerieBloqueante] = useState(null);
+  // Bloqueo por adeudo de pólizas anteriores (asegurado o No. de serie).
+  const [serieRevisada, setSerieRevisada] = useState(
+    () => cotizacionInicial?.serie?.trim().toUpperCase() || "",
+  );
+  const [adeudos, setAdeudos] = useState([]);
+  const [liberacionAdeudo, setLiberacionAdeudo] = useState(null);
+  const [revisandoAdeudo, setRevisandoAdeudo] = useState(false);
+  const [solicitandoAdeudo, setSolicitandoAdeudo] = useState(false);
   const [modoManual, setModoManual] = useState(false);
   const [todasMarcas, setTodasMarcas] = useState([]);
   const [tiposManualDisp, setTiposManualDisp] = useState([]);
@@ -658,8 +676,107 @@ export default function FormCotizacion({
     setModalConc(false);
   };
 
+  // ── Adeudos previos ─────────────────────────────────────────────────────
+  const consultarAdeudo = (serie, clienteId) =>
+    Promise.all([
+      fetchAdeudosPrevios({
+        serie,
+        clienteId,
+        excluirPolizaId: cotizacionInicial?.polizaId ?? null,
+      }),
+      fetchLiberacionActual({ serie, clienteId }),
+    ]);
+
+  useEffect(() => {
+    if (!serieRevisada && !form.clienteId) return;
+    let cancelado = false;
+    consultarAdeudo(serieRevisada, form.clienteId)
+      .then(([lista, lib]) => {
+        if (cancelado) return;
+        setAdeudos(lista);
+        setLiberacionAdeudo(lib);
+      })
+      .catch((e) => console.error("Error revisando adeudos:", e.message));
+    return () => { cancelado = true; };
+    // consultarAdeudo solo depende de cotizacionInicial, que no cambia.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [serieRevisada, form.clienteId]);
+
+  const revisarAdeudo = async () => {
+    setRevisandoAdeudo(true);
+    try {
+      const [lista, lib] = await consultarAdeudo(serieRevisada, form.clienteId);
+      setAdeudos(lista);
+      setLiberacionAdeudo(lib);
+      return { lista, lib };
+    } catch (e) {
+      console.error("Error revisando adeudos:", e.message);
+      return null;
+    } finally {
+      setRevisandoAdeudo(false);
+    }
+  };
+
+  const solicitarLiberacionPorAdeudo = async () => {
+    const { value: motivo, isConfirmed } = await Swal.fire({
+      icon: "question",
+      title: "Solicitar liberación",
+      html: `El cliente debe <b>${fmtMoneda(totalAdeudo(adeudos))}</b> de pólizas anteriores.<br/>¿Por qué se debería autorizar esta emisión?`,
+      input: "textarea",
+      inputPlaceholder: "Ej. ya pagó en efectivo y falta capturarlo, convenio de pago…",
+      inputAttributes: { maxlength: "300" },
+      showCancelButton: true,
+      confirmButtonColor: "#13193a",
+      confirmButtonText: "Enviar solicitud",
+      cancelButtonText: "Cancelar",
+      inputValidator: (v) => (!v?.trim() ? "Escribe el motivo para Administración" : undefined),
+    });
+    if (!isConfirmed) return;
+    setSolicitandoAdeudo(true);
+    try {
+      const lib = await solicitarLiberacionAdeudo({
+        serie: serieRevisada,
+        clienteId: form.clienteId,
+        motivo,
+      });
+      setLiberacionAdeudo(lib);
+      await Swal.fire({
+        icon: "success",
+        title: "Solicitud enviada",
+        text: "Administración debe autorizarla. Cuando la libere, vuelve a revisar para continuar.",
+        confirmButtonColor: "#13193a",
+      });
+    } catch (e) {
+      Swal.fire({
+        icon: "error",
+        title: "No se pudo enviar",
+        text: e.message,
+        confirmButtonColor: "#13193a",
+      });
+    } finally {
+      setSolicitandoAdeudo(false);
+    }
+  };
+
+  const adeudoLiberado = liberacionAdeudo?.estatus === "LIBERADA";
+  const adeudosSerie = adeudos.filter((a) => a.coincide !== "ASEGURADO");
+  const bloqueoAdeudo = adeudos.length > 0 && !adeudoLiberado;
+  const bloqueoAdeudoSerie = adeudosSerie.length > 0 && !adeudoLiberado;
+
+  const avisarBloqueoAdeudo = (lista) =>
+    Swal.fire({
+      icon: "error",
+      title: "Cliente con adeudo",
+      html: `Debe <b>${fmtMoneda(totalAdeudo(lista))}</b> de pólizas anteriores (${lista
+        .map((a) => `<b>${a.constancia}</b>`)
+        .join(", ")}).<br/><br/>No se puede emitir hasta que pague o Administración libere esta póliza.`,
+      confirmButtonColor: "#13193a",
+      confirmButtonText: "Entendido",
+    });
+
   const checkSerie = async (serie) => {
     const val = serie?.trim().toUpperCase();
+    setSerieRevisada(val || "");
     if (!val || val.length < 5) return;
     setSerieChecking(true);
     setSerieError(null);
@@ -760,6 +877,17 @@ export default function FormCotizacion({
       });
       onTramitar(poliza);
     } catch (e) {
+      if (esErrorAdeudo(e)) {
+        await revisarAdeudo();
+        await Swal.fire({
+          icon: "error",
+          title: "Cliente con adeudo",
+          text: mensajeErrorAdeudo(e),
+          confirmButtonColor: "#13193a",
+          confirmButtonText: "Entendido",
+        });
+        return;
+      }
       await Swal.fire({
         icon: "error",
         title: "No se pudo emitir la póliza",
@@ -1263,6 +1391,16 @@ export default function FormCotizacion({
                 obligatorios
               </p>
             </div>
+            {adeudosSerie.length > 0 ? (
+              <AlertaAdeudo
+                adeudos={adeudosSerie}
+                liberacion={liberacionAdeudo}
+                solicitando={solicitandoAdeudo}
+                revisando={revisandoAdeudo}
+                onSolicitar={solicitarLiberacionPorAdeudo}
+                onRevisar={revisarAdeudo}
+              />
+            ) : null}
           </div>
         )}
 
@@ -1277,6 +1415,15 @@ export default function FormCotizacion({
                 Información del asegurado y condiciones de la póliza
               </p>
             </div>
+
+            <AlertaAdeudo
+              adeudos={adeudos}
+              liberacion={liberacionAdeudo}
+              solicitando={solicitandoAdeudo}
+              revisando={revisandoAdeudo}
+              onSolicitar={solicitarLiberacionPorAdeudo}
+              onRevisar={revisarAdeudo}
+            />
 
             <div>
               <div className="flex items-center justify-between mb-1.5">
@@ -1972,6 +2119,17 @@ export default function FormCotizacion({
             </div>
             <button
               onClick={async () => {
+                if ((paso === 2 && bloqueoAdeudoSerie) || (paso === 3 && bloqueoAdeudo)) {
+                  // Revisar de nuevo por si ya pagó o ya lo liberaron.
+                  const r = await revisarAdeudo();
+                  const lista = r?.lista ?? adeudos;
+                  const liberada = r ? r.lib?.estatus === "LIBERADA" : adeudoLiberado;
+                  const pendientes = paso === 2 ? lista.filter((a) => a.coincide !== "ASEGURADO") : lista;
+                  if (pendientes.length > 0 && !liberada) {
+                    await avisarBloqueoAdeudo(pendientes);
+                    return;
+                  }
+                }
                 if (paso === 2 && serieError) {
                   if (serieBloqueante?.estado_serie === "SOLICITADA") {
                     await Swal.fire({
