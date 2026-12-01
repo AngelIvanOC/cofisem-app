@@ -79,6 +79,14 @@ function posterioresConstancia(constancia) {
 // Una renovación posterior ya no cuenta si se canceló, anuló o eliminó.
 const SIN_VIGOR = ["CANCELADA", "ANULADA", "ELIMINADA"];
 
+// No. de serie usable para reconocer el mismo vehículo: se descartan vacíos
+// y valores de relleno ("TRAMITE", "S/N", …) que no identifican a nadie.
+function serieValida(serie) {
+  const s = String(serie ?? "").trim().toUpperCase().replace(/\s+/g, "");
+  if (s.length < 8 || !/\d/.test(s)) return null;
+  return s;
+}
+
 function RenovacionBadge({ estado }) {
   if (estado === "RENOVADA") {
     return (
@@ -129,7 +137,8 @@ export default function AnalistaRenovaciones() {
     const { data, error } = await supabase
       .from("polizas")
       .select(`
-        id, numero_poliza, constancia, estatus, fecha_fin, oficina_id,
+        id, numero_poliza, constancia, estatus, fecha_inicio, fecha_fin, oficina_id,
+        num_serie,
         oficinas(nombre),
         vendedores(nombre, apellido, telefono, email),
         clientes(nombre, apellido, telefono, email)
@@ -161,16 +170,46 @@ export default function AnalistaRenovaciones() {
     for (let i = 0; i < posterioresUnicas.length; i += 150) {
       bloques.push(posterioresUnicas.slice(i, i + 150));
     }
-    const [pagosRes, ...sucesorasRes] = await Promise.all([
+    // Renovaciones con otra constancia (p. ej. -05 → una base nueva -01):
+    // se reconocen por el No. de serie del vehículo.
+    const seriesUnicas = [
+      ...new Set(
+        candidatas
+          .filter((p) => serieValida(p.num_serie))
+          .map((p) => String(p.num_serie).trim()),
+      ),
+    ];
+    const bloquesSerie = [];
+    for (let i = 0; i < seriesUnicas.length; i += 100) {
+      bloquesSerie.push(seriesUnicas.slice(i, i + 100));
+    }
+
+    const [pagosRes, ...restoRes] = await Promise.all([
       supabase.from("pagos").select("poliza_id, estatus, fecha_vencimiento").in("poliza_id", ids),
       ...bloques.map((b) =>
         supabase.from("polizas").select("id, constancia, estatus").in("constancia", b),
       ),
+      ...bloquesSerie.map((b) =>
+        supabase
+          .from("polizas")
+          .select("id, num_serie, fecha_inicio, estatus")
+          .in("num_serie", b),
+      ),
     ]);
+    const sucesorasRes = restoRes.slice(0, bloques.length);
+    const porSerieRes = restoRes.slice(bloques.length);
 
     const mapaSucesoras = new Map(
       sucesorasRes.flatMap((r) => r.data ?? []).map((s) => [s.constancia, s]),
     );
+    const polizasPorSerie = new Map();
+    porSerieRes.flatMap((r) => r.data ?? []).forEach((s) => {
+      const k = serieValida(s.num_serie);
+      if (!k) return;
+      const arr = polizasPorSerie.get(k) ?? [];
+      arr.push(s);
+      polizasPorSerie.set(k, arr);
+    });
     const cuotasPorPoliza = new Map();
     (pagosRes.data ?? []).forEach((c) => {
       const arr = cuotasPorPoliza.get(c.poliza_id) ?? [];
@@ -180,10 +219,23 @@ export default function AnalistaRenovaciones() {
 
     setPolizas(
       candidatas.map((p) => {
-        const renovada = p._posteriores.some((c) => {
+        const porConstancia = p._posteriores.some((c) => {
           const s = mapaSucesoras.get(c);
           return !!s && !SIN_VIGOR.includes(s.estatus);
         });
+        const serie = serieValida(p.num_serie);
+        const porSerie =
+          !!serie &&
+          (polizasPorSerie.get(serie) ?? []).some(
+            (s) =>
+              s.id !== p.id &&
+              !SIN_VIGOR.includes(s.estatus) &&
+              s.estatus !== "GUARDADO" &&
+              !!s.fecha_inicio &&
+              !!p.fecha_inicio &&
+              s.fecha_inicio > p.fecha_inicio,
+          );
+        const renovada = porConstancia || porSerie;
         const cuotas = cuotasPorPoliza.get(p.id) ?? [];
         const tieneAdeudo = cuotas.some((c) => {
           const e = estatusEfectivoCuota(c.estatus, c.fecha_vencimiento);

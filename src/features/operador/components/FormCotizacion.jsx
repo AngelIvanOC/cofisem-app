@@ -72,6 +72,13 @@ function fechaLocalISO(d) {
   return `${y}-${m}-${day}`;
 }
 
+// Registro manual de vehículos: el catálogo compara texto exacto, así que
+// marca / modelo / versión se guardan sin espacios sobrantes y en mayúsculas
+// ("  tiida  sedan " → "TIIDA SEDAN") para no duplicar vehículos.
+// insertar_vehiculo_custom aplica la misma regla en la BD.
+const normalizarTexto = (s) =>
+  String(s ?? "").trim().replace(/\s+/g, " ").toUpperCase();
+
 const ANIOS = getAnios();
 const ANIOS_MANUAL = Array.from(
   { length: new Date().getFullYear() - 1989 },
@@ -321,7 +328,7 @@ export default function FormCotizacion({
     supabase
       .rpc("get_versiones_por_marca_tipo", {
         p_marca: form.marca,
-        p_tipo: form.tipoVehiculo,
+        p_tipo: normalizarTexto(form.tipoVehiculo),
       })
       .then(({ data }) => setVersionesManualDisp(data?.map((r) => r.dc) ?? []));
   }, [form.marca, form.tipoVehiculo]);
@@ -339,9 +346,9 @@ export default function FormCotizacion({
     supabase
       .from("vehiculos_amis")
       .select("cve")
-      .eq("marca", form.marca)
-      .eq("tipo", form.tipoVehiculo)
-      .eq("dc", form.version)
+      .eq("marca", normalizarTexto(form.marca))
+      .eq("tipo", normalizarTexto(form.tipoVehiculo))
+      .eq("dc", normalizarTexto(form.version))
       .order("anio", { ascending: false })
       .limit(1)
       .then(({ data }) => {
@@ -1075,6 +1082,9 @@ export default function FormCotizacion({
                           descripcion: "",
                         }))
                       }
+                      onBlur={(e) =>
+                        setF("tipoVehiculo", normalizarTexto(e.target.value))
+                      }
                       disabled={!form.marca}
                       placeholder={
                         form.marca
@@ -1120,6 +1130,9 @@ export default function FormCotizacion({
                         amisFuente.current = "auto";
                         setF("version", e.target.value.toUpperCase());
                       }}
+                      onBlur={(e) =>
+                        setF("version", normalizarTexto(e.target.value))
+                      }
                       disabled={!form.tipoVehiculo}
                       placeholder={
                         form.tipoVehiculo
@@ -1955,10 +1968,10 @@ export default function FormCotizacion({
                     const { data, error } = await supabase.rpc(
                       "insertar_vehiculo_custom",
                       {
-                        p_mr: mrMarca,
-                        p_marca: form.marca,
-                        p_tipo: form.tipoVehiculo,
-                        p_dc: form.version,
+                        p_mr: normalizarTexto(mrMarca),
+                        p_marca: normalizarTexto(form.marca),
+                        p_tipo: normalizarTexto(form.tipoVehiculo),
+                        p_dc: normalizarTexto(form.version),
                         p_anio: parseInt(form.modelo),
                       },
                     );
@@ -1967,6 +1980,8 @@ export default function FormCotizacion({
                       ...f,
                       vehiculoAmisId: data.id,
                       codAMIS: String(data.cve),
+                      tipoVehiculo: data.tipo ?? f.tipoVehiculo,
+                      version: data.dc ?? f.version,
                       descripcion: data.dl || "",
                     }));
                   } catch (e) {
