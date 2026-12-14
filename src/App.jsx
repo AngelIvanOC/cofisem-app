@@ -339,7 +339,7 @@ function ClientesRoute({ rolNombre, usuario }) {
 
 function VendedoresRoute({ rolNombre, usuario }) {
   if (rolNombre === "OPERADOR" || rolNombre === "ADMINISTRACION")
-    return <OperadorVendedores usuario={usuario} />;
+    return <OperadorVendedores usuario={usuario} verTodos={rolNombre === "ADMINISTRACION"} />;
   return <PaginaEnConstruccion titulo="Vendedores" />;
 }
 

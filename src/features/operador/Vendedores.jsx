@@ -7,7 +7,7 @@ import Paginator from "../../components/Paginator";
 
 const EMPTY_FORM = { nombre: "", apellido1: "", apellido2: "", telefono: "", email: "" };
 
-export function Vendedores({ usuario }) {
+export function Vendedores({ usuario, verTodos = false }) {
   const [vendedores, setVendedores] = useState([]);
   const [loading,    setLoading]    = useState(true);
   const [error,      setError]      = useState(null);
@@ -22,7 +22,7 @@ export function Vendedores({ usuario }) {
   const cargar = async () => {
     try {
       setLoading(true);
-      setVendedores(await fetchVendedores(OFICINA.codigo));
+      setVendedores(await fetchVendedores(verTodos ? undefined : OFICINA.codigo));
       setError(null);
     } catch (e) {
       setError("Error cargando vendedores: " + e.message);
@@ -85,7 +85,7 @@ export function Vendedores({ usuario }) {
         <div>
           <h1 className="text-2xl font-bold text-[#13193a]">Vendedores</h1>
           <p className="text-gray-400 text-sm mt-0.5">
-            {loading ? "Cargando..." : `${filtrados.length} vendedores en esta oficina`}
+            {loading ? "Cargando..." : `${filtrados.length} vendedores ${verTodos ? "en todas las oficinas" : "en esta oficina"}`}
           </p>
         </div>
         <button onClick={abrirNuevo}
@@ -116,19 +116,21 @@ export function Vendedores({ usuario }) {
           <table className="w-full text-sm">
             <thead>
               <tr className="bg-gray-50/80 border-b border-gray-100">
-                {["Nombre","Teléfono","Email","Estatus",""].map(h => (
+                {["Nombre", ...(verTodos ? ["Código","Oficina"] : []), "Teléfono","Email","Estatus",""].map(h => (
                   <th key={h} className="text-left text-[11px] font-semibold text-gray-400 uppercase tracking-wide px-5 py-3">{h}</th>
                 ))}
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-50">
               {loading ? (
-                <tr><td colSpan={5} className="text-center py-12 text-sm text-gray-400">Cargando vendedores...</td></tr>
+                <tr><td colSpan={verTodos ? 7 : 5} className="text-center py-12 text-sm text-gray-400">Cargando vendedores...</td></tr>
               ) : filtrados.length === 0 ? (
-                <tr><td colSpan={5} className="text-center py-12 text-sm text-gray-400">No se encontraron vendedores.</td></tr>
+                <tr><td colSpan={verTodos ? 7 : 5} className="text-center py-12 text-sm text-gray-400">No se encontraron vendedores.</td></tr>
               ) : vendedoresPag.map(v => (
                 <tr key={v.id} className="hover:bg-gray-50/60 transition-colors">
                   <td className="px-5 py-2 text-sm font-semibold text-[#13193a]">{v.nombre} {v.apellido || ""}</td>
+                  {verTodos && <td className="px-5 py-2 text-xs text-gray-600">{v.codigo || "—"}</td>}
+                  {verTodos && <td className="px-5 py-2 text-xs text-gray-500">{v.oficina || "—"}</td>}
                   <td className="px-5 py-2 text-xs text-gray-600">{v.telefono || "—"}</td>
                   <td className="px-5 py-2 text-xs text-gray-500">{v.email || "—"}</td>
                   <td className="px-5 py-2">
