@@ -656,7 +656,9 @@ export function FotosVehiculoField({
                 className="hidden"
                 disabled={subiendo}
                 onChange={(e) => {
-                  const files = e.target.files;
+                  // Copiar a un arreglo ANTES de limpiar el input: el
+                  // FileList es "vivo" y queda vacío al poner value = "".
+                  const files = Array.from(e.target.files || []);
                   e.target.value = "";
                   if (files?.length) onFiles(files);
                 }}
