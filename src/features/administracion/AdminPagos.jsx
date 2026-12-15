@@ -679,7 +679,7 @@ export default function AdminPagos({ usuario }) {
       <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
         {/* Filtros */}
         <div className="flex flex-wrap items-center gap-3 px-5 py-4 border-b border-gray-100">
-          <div className="relative w-full sm:w-64">
+          <div className="relative flex-1 min-w-[180px]">
             <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               value={busqueda}
@@ -714,7 +714,7 @@ export default function AdminPagos({ usuario }) {
             ))}
           </div>
 
-          <div className="flex items-center gap-2 ml-auto">
+          <div className="flex items-center gap-2">
             <button
               onClick={() => exportar("excel")}
               disabled={!puedeExportar}
