@@ -20,8 +20,8 @@ const AUTO_LATERAL = [
   { id: "arco_del", d: "M82 160 A28 28 0 0 1 138 160" },
   { id: "arco_tras", d: "M262 160 A28 28 0 0 1 318 160" },
   { id: "estribo", d: "M138 160 L262 160 M50 150 Q52 160 62 160 L82 160" },
-  { id: "llanta_del", d: "M88 162 A22 22 0 1 0 132 162 A22 22 0 1 0 88 162" },
-  { id: "llanta_tras", d: "M268 162 A22 22 0 1 0 312 162 A22 22 0 1 0 268 162" },
+  { id: "llanta_del", d: "M88 162 A22 22 0 1 0 132 162 A22 22 0 1 0 88 162", interno: true },
+  { id: "llanta_tras", d: "M268 162 A22 22 0 1 0 312 162 A22 22 0 1 0 268 162", interno: true },
 ];
 
 const AUTO_FRONTAL = [
@@ -32,9 +32,9 @@ const AUTO_FRONTAL = [
   { id: "costado_izq", d: "M100 110 Q86 116 84 150" },
   { id: "costado_der", d: "M300 110 Q314 116 316 150" },
   { id: "defensa", d: "M84 150 Q84 166 100 166 L300 166 Q316 166 316 150" },
-  { id: "faro_izq", d: "M100 122 L150 126 L146 140 L98 136 Z" },
-  { id: "faro_der", d: "M300 122 L250 126 L254 140 L302 136 Z" },
-  { id: "parrilla", d: "M162 132 L238 132 L232 150 L168 150 Z" },
+  { id: "faro_izq", d: "M100 122 L150 126 L146 140 L98 136 Z", interno: true },
+  { id: "faro_der", d: "M300 122 L250 126 L254 140 L302 136 Z", interno: true },
+  { id: "parrilla", d: "M162 132 L238 132 L232 150 L168 150 Z", interno: true },
   { id: "llanta_izq", d: "M92 166 L92 186 L122 186 L122 166" },
   { id: "llanta_der", d: "M278 166 L278 186 L308 186 L308 166" },
   { id: "espejos", d: "M104 100 L84 96 L86 108 L100 108 M296 100 L316 96 L314 108 L300 108" },
@@ -42,21 +42,21 @@ const AUTO_FRONTAL = [
 
 const AUTO_TRASERA = [
   { id: "techo", d: "M140 64 L260 64" },
-  { id: "medallon", d: "M140 64 L116 102 L284 102 L260 64" },
+  { interno: true, id: "medallon", d: "M140 64 L116 102 L284 102 L260 64" },
   { id: "cajuela", d: "M108 108 L292 108" },
   { id: "costado_izq", d: "M108 108 Q88 114 86 150" },
   { id: "costado_der", d: "M292 108 Q312 114 314 150" },
   { id: "defensa", d: "M86 150 Q86 168 102 168 L298 168 Q314 168 314 150" },
-  { id: "calavera_izq", d: "M92 118 L138 120 L136 136 L90 134 Z" },
-  { id: "calavera_der", d: "M308 118 L262 120 L264 136 L310 134 Z" },
-  { id: "placa", d: "M172 136 L228 136 L228 154 L172 154 Z" },
+  { id: "calavera_izq", d: "M92 118 L138 120 L136 136 L90 134 Z", interno: true },
+  { id: "calavera_der", d: "M308 118 L262 120 L264 136 L310 134 Z", interno: true },
+  { id: "placa", d: "M172 136 L228 136 L228 154 L172 154 Z", interno: true },
   { id: "llanta_izq", d: "M94 168 L94 186 L124 186 L124 168" },
   { id: "llanta_der", d: "M276 168 L276 186 L306 186 L306 168" },
 ];
 
 const AUTO_TRES_CUARTOS = [
   { id: "frente", d: "M48 124 L52 156 L108 168" },
-  { id: "faro", d: "M54 122 L96 130 L100 142 L56 136 Z" },
+  { id: "faro", d: "M54 122 L96 130 L100 142 L56 136 Z", interno: true },
   { id: "cofre", d: "M48 120 L104 116 L170 104" },
   { id: "parabrisas", d: "M104 116 L140 80 L184 78 L170 104" },
   { id: "techo", d: "M184 78 L280 80" },
@@ -66,8 +66,8 @@ const AUTO_TRES_CUARTOS = [
   { id: "arco_del", d: "M108 168 L120 168 A26 26 0 0 1 172 166" },
   { id: "estribo", d: "M172 166 L270 162" },
   { id: "arco_tras", d: "M270 162 A26 26 0 0 1 320 160 L334 160" },
-  { id: "llanta_del", d: "M126 170 A20 20 0 1 0 166 170 A20 20 0 1 0 126 170" },
-  { id: "llanta_tras", d: "M276 164 A20 20 0 1 0 316 164 A20 20 0 1 0 276 164" },
+  { id: "llanta_del", d: "M126 170 A20 20 0 1 0 166 170 A20 20 0 1 0 126 170", interno: true },
+  { id: "llanta_tras", d: "M276 164 A20 20 0 1 0 316 164 A20 20 0 1 0 276 164", interno: true },
 ];
 
 // ── Camioneta (SUV / pick-up): más alta y de techo largo ───
@@ -82,8 +82,8 @@ const CAMIONETA_LATERAL = [
   { id: "arco_del", d: "M78 162 A31 31 0 0 1 140 162" },
   { id: "arco_tras", d: "M260 162 A31 31 0 0 1 322 162" },
   { id: "estribo", d: "M140 162 L260 162 M44 150 Q46 162 58 162 L78 162" },
-  { id: "llanta_del", d: "M84 164 A25 25 0 1 0 134 164 A25 25 0 1 0 84 164" },
-  { id: "llanta_tras", d: "M266 164 A25 25 0 1 0 316 164 A25 25 0 1 0 266 164" },
+  { id: "llanta_del", d: "M84 164 A25 25 0 1 0 134 164 A25 25 0 1 0 84 164", interno: true },
+  { id: "llanta_tras", d: "M266 164 A25 25 0 1 0 316 164 A25 25 0 1 0 266 164", interno: true },
 ];
 
 const CAMIONETA_FRONTAL = [
@@ -94,9 +94,9 @@ const CAMIONETA_FRONTAL = [
   { id: "costado_izq", d: "M94 100 Q78 106 76 150" },
   { id: "costado_der", d: "M306 100 Q322 106 324 150" },
   { id: "defensa", d: "M76 150 Q76 170 94 170 L306 170 Q324 170 324 150" },
-  { id: "faro_izq", d: "M92 112 L146 116 L142 132 L90 128 Z" },
-  { id: "faro_der", d: "M308 112 L254 116 L258 132 L310 128 Z" },
-  { id: "parrilla", d: "M154 116 L246 116 L240 148 L160 148 Z" },
+  { id: "faro_izq", d: "M92 112 L146 116 L142 132 L90 128 Z", interno: true },
+  { id: "faro_der", d: "M308 112 L254 116 L258 132 L310 128 Z", interno: true },
+  { id: "parrilla", d: "M154 116 L246 116 L240 148 L160 148 Z", interno: true },
   { id: "llanta_izq", d: "M84 170 L84 192 L118 192 L118 170" },
   { id: "llanta_der", d: "M282 170 L282 192 L316 192 L316 170" },
   { id: "espejos", d: "M98 88 L74 84 L76 98 L94 98 M302 88 L326 84 L324 98 L306 98" },
@@ -104,14 +104,14 @@ const CAMIONETA_FRONTAL = [
 
 const CAMIONETA_TRASERA = [
   { id: "techo", d: "M132 48 L268 48" },
-  { id: "medallon", d: "M132 48 L112 94 L288 94 L268 48" },
+  { interno: true, id: "medallon", d: "M132 48 L112 94 L288 94 L268 48" },
   { id: "cajuela", d: "M100 100 L300 100" },
   { id: "costado_izq", d: "M100 100 Q80 106 78 150" },
   { id: "costado_der", d: "M300 100 Q320 106 322 150" },
   { id: "defensa", d: "M78 150 Q78 170 96 170 L304 170 Q322 170 322 150" },
-  { id: "calavera_izq", d: "M84 106 L120 108 L118 138 L82 136 Z" },
-  { id: "calavera_der", d: "M316 106 L280 108 L282 138 L318 136 Z" },
-  { id: "placa", d: "M170 132 L230 132 L230 152 L170 152 Z" },
+  { id: "calavera_izq", d: "M84 106 L120 108 L118 138 L82 136 Z", interno: true },
+  { id: "calavera_der", d: "M316 106 L280 108 L282 138 L318 136 Z", interno: true },
+  { id: "placa", d: "M170 132 L230 132 L230 152 L170 152 Z", interno: true },
   { id: "llanta_izq", d: "M86 170 L86 192 L120 192 L120 170" },
   { id: "llanta_der", d: "M280 170 L280 192 L314 192 L314 170" },
 ];
@@ -161,7 +161,7 @@ const MOTO_FRONTAL = [
   { id: "llanta", d: "M186 140 L186 200 L214 200 L214 140" },
   { id: "salpicadera", d: "M178 132 Q200 120 222 132" },
   { id: "horquilla", d: "M180 128 L172 84 M220 128 L228 84" },
-  { id: "faro", d: "M200 76 A20 20 0 1 0 200.1 76" },
+  { id: "faro", d: "M200 76 A20 20 0 1 0 200.1 76", interno: true },
   { id: "manubrio", d: "M112 62 L168 72 M288 62 L232 72" },
   { id: "espejos", d: "M128 60 L118 34 M272 60 L282 34" },
   { id: "parabrisas", d: "M176 70 L184 30 L216 30 L224 70" },
@@ -170,8 +170,8 @@ const MOTO_FRONTAL = [
 const MOTO_TRASERA = [
   { id: "llanta", d: "M184 140 L184 202 L216 202 L216 140" },
   { id: "salpicadera", d: "M176 132 Q200 118 224 132" },
-  { id: "calavera", d: "M182 98 L218 98 L214 112 L186 112 Z" },
-  { id: "placa", d: "M180 116 L220 116 L220 134 L180 134 Z" },
+  { id: "calavera", d: "M182 98 L218 98 L214 112 L186 112 Z", interno: true },
+  { id: "placa", d: "M180 116 L220 116 L220 134 L180 134 Z", interno: true },
   { id: "asiento", d: "M170 92 Q200 70 230 92" },
   { id: "manubrio", d: "M116 56 L170 74 M284 56 L230 74" },
   { id: "espejos", d: "M130 54 L120 30 M270 54 L280 30" },

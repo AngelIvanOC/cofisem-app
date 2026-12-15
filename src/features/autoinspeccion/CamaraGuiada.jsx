@@ -8,9 +8,21 @@ import { X, RotateCcw, Check, Loader2, Sun, Smartphone, AlertTriangle } from "lu
 import Silueta, { SiluetaMini } from "./siluetas";
 import { ANGULOS_INFO } from "./angulos";
 import { analizarCalidad, evaluarCalidad, medirBrillo, UMBRALES } from "./deteccion/calidad";
+import { cargarSegmentador, segmentarVehiculo } from "./deteccion/segmentador";
+import {
+  ANGULOS_CON_SILUETA,
+  ANGULOS_CON_VEHICULO,
+  crearMapeo,
+  evaluarTramos,
+  evaluarVehiculo,
+  puntosDeSilueta,
+} from "./deteccion/tramos";
 
 const LADO_MAX = 1600;
 const INTENTOS_PARA_FORZAR = 3;
+const FRACCION_TRAMOS = 0.7; // "casi todos los tramos en azul"
+const SEG_PARA_DESBLOQUEAR = 20; // si no se logra, se permite tomar igual
+const MS_ANALISIS = 140; // ~7 análisis por segundo
 
 export default function CamaraGuiada({ tipo, angulo, onCapturada, onCerrar }) {
   const info = ANGULOS_INFO[angulo] ?? { label: angulo, instruccion: "", orientacion: "horizontal" };
@@ -25,6 +37,33 @@ export default function CamaraGuiada({ tipo, angulo, onCapturada, onCerrar }) {
   const [pocaLuz, setPocaLuz] = useState(false);
   const [captura, setCaptura] = useState(null); // { url, blob, calidad, problema }
   const [rechazos, setRechazos] = useState(0);
+  const [det, setDet] = useState(null); // segmentador (null = sin IA)
+  const [cargandoIA, setCargandoIA] = useState(ANGULOS_CON_VEHICULO.has(angulo));
+  const [tramosOk, setTramosOk] = useState(() => new Set());
+  const [fraccion, setFraccion] = useState(0);
+  const [desbloqueado, setDesbloqueado] = useState(false);
+  const siluetaRef = useRef(null);
+
+  const usaIA = !!det && ANGULOS_CON_VEHICULO.has(angulo);
+  const usaTramos = usaIA && ANGULOS_CON_SILUETA.has(angulo);
+  const alineado = !usaTramos || fraccion >= FRACCION_TRAMOS || desbloqueado;
+
+  // Carga del modelo en segundo plano (no bloquea si falla).
+  useEffect(() => {
+    if (!ANGULOS_CON_VEHICULO.has(angulo)) return;
+    let vivo = true;
+    const limite = setTimeout(() => vivo && setCargandoIA(false), 15000);
+    cargarSegmentador().then((d) => {
+      if (!vivo) return;
+      clearTimeout(limite);
+      setDet(d);
+      setCargandoIA(false);
+    });
+    return () => {
+      vivo = false;
+      clearTimeout(limite);
+    };
+  }, [angulo]);
 
   const detener = useCallback(() => {
     streamRef.current?.getTracks().forEach((t) => t.stop());
@@ -100,6 +139,28 @@ export default function CamaraGuiada({ tipo, angulo, onCapturada, onCerrar }) {
     return () => clearInterval(t);
   }, [fase]);
 
+  // Detección en vivo: tramos de la silueta que coinciden con el vehículo.
+  useEffect(() => {
+    if (fase !== "camara" || !usaTramos) return;
+    const tramos = puntosDeSilueta(tipo, angulo);
+    const t = setInterval(() => {
+      const v = videoRef.current;
+      const svg = siluetaRef.current?.querySelector("svg");
+      if (!v || v.readyState < 2 || !svg || !contRef.current) return;
+      const seg = segmentarVehiculo(det, v);
+      if (!seg) return;
+      const mapeo = crearMapeo(svg.getBoundingClientRect(), contRef.current.getBoundingClientRect(), v, seg);
+      const r = evaluarTramos(seg, tramos, mapeo);
+      setTramosOk(r.ok);
+      setFraccion(r.fraccion);
+    }, MS_ANALISIS);
+    const d = setTimeout(() => setDesbloqueado(true), SEG_PARA_DESBLOQUEAR * 1000);
+    return () => {
+      clearInterval(t);
+      clearTimeout(d);
+    };
+  }, [fase, usaTramos, det, tipo, angulo]);
+
   async function empezar() {
     setFase("camara");
     await iniciar();
@@ -114,11 +175,24 @@ export default function CamaraGuiada({ tipo, angulo, onCapturada, onCerrar }) {
     c.height = Math.round(v.videoHeight * escala);
     c.getContext("2d").drawImage(v, 0, 0, c.width, c.height);
     const calidad = analizarCalidad(c);
-    const problema = calidad ? evaluarCalidad(calidad) : null;
+    let problema = calidad ? evaluarCalidad(calidad) : null;
+    let vehiculo = null;
+    if (usaIA) {
+      const seg = segmentarVehiculo(det, c);
+      if (seg) {
+        vehiculo = {
+          area: Number(seg.area.toFixed(3)),
+          toca: seg.toca,
+          bbox: seg.bbox && { ...seg.bbox, w: seg.w, h: seg.h },
+          tramos: usaTramos ? Number(fraccion.toFixed(2)) : null,
+        };
+        problema ??= evaluarVehiculo(seg, angulo, tipo, c.width / c.height);
+      }
+    }
     c.toBlob(
       (blob) => {
         if (!blob) return;
-        setCaptura({ url: URL.createObjectURL(blob), blob, calidad, problema, ancho: c.width, alto: c.height });
+        setCaptura({ url: URL.createObjectURL(blob), blob, calidad, vehiculo, problema, ancho: c.width, alto: c.height });
         if (problema) setRechazos((n) => n + 1);
         setFase("revision");
       },
@@ -146,6 +220,7 @@ export default function CamaraGuiada({ tipo, angulo, onCapturada, onCerrar }) {
         ancho: captura.ancho,
         alto: captura.alto,
         umbrales: UMBRALES,
+        ia: usaIA ? { modelo: "deeplab_v3", ...captura.vehiculo } : null,
       });
       detener();
     } catch (e) {
@@ -206,8 +281,8 @@ export default function CamaraGuiada({ tipo, angulo, onCapturada, onCerrar }) {
       {fase === "camara" && (
         <>
           {!pedirGiro && (
-            <div className="absolute inset-0 flex items-center justify-center p-[3%] pointer-events-none">
-              <Silueta tipo={tipo} angulo={angulo} className="w-full h-full" />
+            <div ref={siluetaRef} className="absolute inset-0 flex items-center justify-center p-[3%] pointer-events-none">
+              <Silueta tipo={tipo} angulo={angulo} tramosOk={usaTramos ? tramosOk : undefined} className="w-full h-full" />
             </div>
           )}
 
@@ -218,6 +293,23 @@ export default function CamaraGuiada({ tipo, angulo, onCapturada, onCerrar }) {
             <p className="text-sm font-bold drop-shadow">{info.label}</p>
             <span className="w-10" />
           </div>
+
+          {!pedirGiro && !errorCam && (cargandoIA || usaTramos) && (
+            <div className="absolute bottom-4 left-1/2 -translate-x-1/2 px-4 py-2 rounded-full bg-black/60 text-xs font-semibold flex items-center gap-2">
+              {cargandoIA ? (
+                <>
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" /> Preparando la guía…
+                </>
+              ) : fraccion >= FRACCION_TRAMOS ? (
+                <span className="text-blue-300">¡Bien! Ya puedes tomar la foto</span>
+              ) : (
+                <>
+                  Acomoda el vehículo dentro de la guía
+                  <span className="tabular-nums text-blue-300">{Math.round(fraccion * 100)}%</span>
+                </>
+              )}
+            </div>
+          )}
 
           {pocaLuz && !pedirGiro && (
             <div className="absolute top-16 left-1/2 -translate-x-1/2 px-4 py-2 rounded-full bg-amber-500 text-black text-xs font-bold flex items-center gap-2 shadow">
@@ -246,8 +338,9 @@ export default function CamaraGuiada({ tipo, angulo, onCapturada, onCerrar }) {
           {!pedirGiro && !errorCam && (
             <button
               onClick={tomar}
+              disabled={!alineado}
               aria-label="Tomar foto"
-              className={`absolute w-[72px] h-[72px] rounded-full border-4 border-white bg-white/25 active:bg-white/60 flex items-center justify-center ${
+              className={`absolute w-[72px] h-[72px] rounded-full border-4 border-white bg-white/25 active:bg-white/60 flex items-center justify-center transition-opacity disabled:opacity-30 ${
                 vertical ? "bottom-8 left-1/2 -translate-x-1/2" : "right-6 top-1/2 -translate-y-1/2"
               }`}
             >

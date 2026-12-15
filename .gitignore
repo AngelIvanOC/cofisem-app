@@ -28,3 +28,6 @@ firmas/
 # Notas locales de pendientes (no subir)
 PENDIENTES_COMISIONES.md
 PENDIENTES_TIPOS_VEHICULO.md
+
+# WASM de MediaPipe (se copia de node_modules al compilar)
+public/mediapipe/

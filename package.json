@@ -4,13 +4,14 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite --host",
-    "build": "vite build",
+    "dev": "node scripts/copiar-mediapipe.mjs && vite --host",
+    "build": "node scripts/copiar-mediapipe.mjs && vite build",
     "lint": "eslint .",
     "preview": "vite preview"
   },
   "dependencies": {
     "@heroicons/react": "^2.2.0",
+    "@mediapipe/tasks-vision": "^1.4.0",
     "@react-pdf/renderer": "^4.5.1",
     "@splinetool/react-spline": "^4.1.0",
     "@supabase/supabase-js": "^2.99.1",
