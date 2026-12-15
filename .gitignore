@@ -29,5 +29,6 @@ firmas/
 PENDIENTES_COMISIONES.md
 PENDIENTES_TIPOS_VEHICULO.md
 
-# WASM de MediaPipe (se copia de node_modules al compilar)
+# Archivos de la autoinspección (se copian de node_modules al compilar)
 public/mediapipe/
+public/tesseract/

@@ -17,6 +17,7 @@ import {
   evaluarVehiculo,
   puntosDeSilueta,
 } from "./deteccion/tramos";
+import { leerOdometro, leerVin } from "./deteccion/ocr";
 
 const LADO_MAX = 1600;
 const INTENTOS_PARA_FORZAR = 3;
@@ -24,7 +25,7 @@ const FRACCION_TRAMOS = 0.7; // "casi todos los tramos en azul"
 const SEG_PARA_DESBLOQUEAR = 20; // si no se logra, se permite tomar igual
 const MS_ANALISIS = 140; // ~7 análisis por segundo
 
-export default function CamaraGuiada({ tipo, angulo, onCapturada, onCerrar }) {
+export default function CamaraGuiada({ tipo, angulo, serie, onCapturada, onCerrar }) {
   const info = ANGULOS_INFO[angulo] ?? { label: angulo, instruccion: "", orientacion: "horizontal" };
   const horizontal = info.orientacion === "horizontal";
 
@@ -192,9 +193,30 @@ export default function CamaraGuiada({ tipo, angulo, onCapturada, onCerrar }) {
     c.toBlob(
       (blob) => {
         if (!blob) return;
-        setCaptura({ url: URL.createObjectURL(blob), blob, calidad, vehiculo, problema, ancho: c.width, alto: c.height });
+        const ocr = !problema && (angulo === "vin" || angulo === "odometro");
+        setCaptura({ url: URL.createObjectURL(blob), blob, calidad, vehiculo, problema, leyendo: ocr, ancho: c.width, alto: c.height });
         if (problema) setRechazos((n) => n + 1);
         setFase("revision");
+        if (ocr) {
+          const lectura = angulo === "vin" ? leerVin(c, serie) : leerOdometro(c);
+          lectura.then((r) => {
+            setCaptura((cap) => {
+              if (!cap || cap.blob !== blob) return cap;
+              const aviso =
+                r && !r.legible
+                  ? {
+                      codigo: angulo === "vin" ? "vin_ilegible" : "odometro_ilegible",
+                      mensaje:
+                        angulo === "vin"
+                          ? "No se alcanza a leer el número de serie o no coincide con el registrado. Acércate y evita reflejos."
+                          : "No se alcanza a leer el kilometraje. Acércate al tablero y evita reflejos.",
+                      suave: true,
+                    }
+                  : null;
+              return { ...cap, leyendo: false, ocr: r, problema: aviso };
+            });
+          });
+        }
       },
       "image/jpeg",
       0.86,
@@ -221,6 +243,7 @@ export default function CamaraGuiada({ tipo, angulo, onCapturada, onCerrar }) {
         alto: captura.alto,
         umbrales: UMBRALES,
         ia: usaIA ? { modelo: "deeplab_v3", ...captura.vehiculo } : null,
+        ocr: captura.ocr ?? null,
       });
       detener();
     } catch (e) {
@@ -356,7 +379,11 @@ export default function CamaraGuiada({ tipo, angulo, onCapturada, onCerrar }) {
             <img src={captura.url} alt="Foto tomada" className="max-w-full max-h-full object-contain rounded-lg" />
           </div>
           <div className="p-4 space-y-3 bg-[#13193a]">
-            {captura.problema ? (
+            {captura.leyendo ? (
+              <p className="text-sm text-white/80 text-center flex items-center justify-center gap-2">
+                <Loader2 className="w-4 h-4 animate-spin" /> Leyendo el número…
+              </p>
+            ) : captura.problema ? (
               <div className="rounded-xl bg-red-500/15 border border-red-400/30 px-4 py-3 text-sm flex gap-2">
                 <AlertTriangle className="w-4 h-4 text-red-300 shrink-0 mt-0.5" />
                 <span>{captura.problema.mensaje}</span>
@@ -373,10 +400,10 @@ export default function CamaraGuiada({ tipo, angulo, onCapturada, onCerrar }) {
               >
                 <RotateCcw className="w-4 h-4" /> Repetir
               </button>
-              {(!captura.problema || rechazos >= INTENTOS_PARA_FORZAR) && (
+              {(!captura.problema || captura.problema.suave || rechazos >= INTENTOS_PARA_FORZAR) && (
                 <button
                   onClick={() => usar(!!captura.problema)}
-                  disabled={fase === "subiendo"}
+                  disabled={fase === "subiendo" || captura.leyendo}
                   className="flex-1 py-3 rounded-xl bg-white text-[#13193a] font-bold flex items-center justify-center gap-2 disabled:opacity-60"
                 >
                   {fase === "subiendo" ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}

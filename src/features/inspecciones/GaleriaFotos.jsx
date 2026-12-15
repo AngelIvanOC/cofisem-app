@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Loader2, MapPin, Download, X, ChevronLeft, ChevronRight, ImageOff } from "lucide-react";
+import { Loader2, MapPin, Download, X, ChevronLeft, ChevronRight, ImageOff, FileText } from "lucide-react";
 import { fetchFotosInspeccion, fmtFechaHora } from "../../services/inspecciones";
 import { angulosDe, labelAngulo } from "../autoinspeccion/angulos";
 
@@ -7,6 +7,19 @@ export default function GaleriaFotos({ inspeccion, version = 0 }) {
   const [fotos, setFotos] = useState(null);
   const [error, setError] = useState(null);
   const [abierta, setAbierta] = useState(null);
+  const [generando, setGenerando] = useState(false);
+
+  async function informe() {
+    setGenerando(true);
+    try {
+      const { descargarInformePDF } = await import("../../services/inspeccionPDF");
+      await descargarInformePDF(inspeccion, fotos ?? []);
+    } catch (e) {
+      setError(`No se pudo generar el PDF: ${e.message}`);
+    } finally {
+      setGenerando(false);
+    }
+  }
 
   useEffect(() => {
     let vivo = true;
@@ -55,12 +68,21 @@ export default function GaleriaFotos({ inspeccion, version = 0 }) {
           Fotografías ({conFoto.length} de {orden.length})
         </p>
         {conFoto.length > 0 && (
+          <div className="flex gap-2">
+          <button
+            onClick={informe}
+            disabled={generando}
+            className="px-3 py-1.5 rounded-lg bg-[#1447e6] text-white hover:bg-[#1039b8] text-[11px] font-bold flex items-center gap-1.5 disabled:opacity-60"
+          >
+            {generando ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <FileText className="w-3.5 h-3.5" />} Descargar PDF
+          </button>
           <button
             onClick={descargarTodas}
             className="px-3 py-1.5 rounded-lg border border-[#1447e6]/20 text-[#1447e6] hover:bg-[#1447e6]/5 text-[11px] font-bold flex items-center gap-1.5"
           >
-            <Download className="w-3.5 h-3.5" /> Descargar fotos
+            <Download className="w-3.5 h-3.5" /> Fotos
           </button>
+          </div>
         )}
       </div>
 
@@ -132,6 +154,9 @@ function Visor({ foto, titulo, onClose, onPrev, onNext, onDescargar }) {
               </a>
             )}
             {v?.brillo != null && <span>Luz {Math.round(v.brillo)} · Nitidez {Math.round(v.nitidez ?? 0)}</span>}
+            {v?.ocr?.coincidencia != null && <span>VIN leído {Math.round(v.ocr.coincidencia * 100)}%</span>}
+            {v?.ocr?.km != null && <span>Odómetro {v.ocr.km.toLocaleString("es-MX")} km</span>}
+            {v?.forzada && <span className="text-amber-300">Aceptada con aviso ({v.problema})</span>}
           </p>
         </div>
         <div className="flex items-center gap-2">

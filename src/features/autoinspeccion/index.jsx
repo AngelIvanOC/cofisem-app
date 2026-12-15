@@ -202,6 +202,7 @@ export default function Autoinspeccion() {
         key={angulo}
         tipo={ins.tipo_vehiculo}
         angulo={angulo}
+        serie={ins.serie}
         onCapturada={subirFoto}
         onCerrar={() => setAngulo(null)}
       />
