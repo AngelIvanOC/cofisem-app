@@ -10,13 +10,14 @@ import Paginator from "../../components/Paginator";
 import { mapCuota, construirPolizaRecibo, abrirRecibo } from "../../utils/recibo";
 import { hoyISO } from "../../utils/fecha";
 import StatusBadge from "../operador/components/StatusBadge";
-
-const ESTATUS_BLOQUEADOS = ["CANCELADA", "VENCIDA", "ANULADA"];
+import { ESTATUS_BLOQUEADOS, exportarPagosExcel, exportarPagosPDF } from "./pagosExport";
 import {
   Banknote,
   Check,
   Clock,
   Eye,
+  FileSpreadsheet,
+  FileText,
   Loader2,
   Lock,
   Receipt,
@@ -430,6 +431,8 @@ export default function AdminPagos({ usuario }) {
   const [filtroEst, setFiltroEst] = useState("Todas");
   const [polizaSel, setPolizaSel] = useState(null);
   const [aplicando, setAplicando] = useState(null);
+  const [pagosListos, setPagosListos] = useState(false);
+  const [exportando, setExportando] = useState(null); // "excel" | "pdf" | null
 
   const operador = usuario?.id_muestra ?? "";
 
@@ -465,6 +468,7 @@ export default function AdminPagos({ usuario }) {
       if (data.length < PAGE) break;
       desde += PAGE;
     }
+    setPagosListos(true);
   }, []);
 
   const cargar = useCallback(async () => {
@@ -615,6 +619,29 @@ export default function AdminPagos({ usuario }) {
   const nPagado   = todasCuotas.filter((c) => c.estatus === "PAGADO").length;
   const montoPend = todasCuotasActivas.filter((c) => c.estatus === "ADEUDO").reduce((s, c) => s + c.monto, 0);
 
+  const filtrosLabel = [
+    filtroOf === "Todas" ? "Todas las oficinas" : filtroOf,
+    { Todas: "Todos los estatus", PENDIENTE: "Por recibir", ADEUDO: "Por aplicar", PAGADO: "Al corriente" }[filtroEst],
+    busqueda.trim() && `Búsqueda: "${busqueda.trim()}"`,
+  ].filter(Boolean).join(" · ");
+
+  const exportar = async (tipo) => {
+    if (exportando || !pagosListos) return;
+    setExportando(tipo);
+    try {
+      if (tipo === "excel") await exportarPagosExcel(filtrados, filtrosLabel);
+      else await exportarPagosPDF(filtrados, filtrosLabel);
+    } catch (e) {
+      console.error(e);
+      alert("Error al exportar: " + e.message);
+    } finally {
+      setExportando(null);
+    }
+  };
+
+  const puedeExportar = !loading && pagosListos && filtrados.length > 0 && !exportando;
+  const btnExpCls = "flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-semibold transition-all disabled:opacity-50 disabled:cursor-not-allowed";
+
   const selCls = "px-3 py-2 rounded-xl border border-gray-200 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-[#13193a]/15 focus:border-[#13193a] bg-white";
 
   return (
@@ -652,7 +679,7 @@ export default function AdminPagos({ usuario }) {
       <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
         {/* Filtros */}
         <div className="flex flex-wrap items-center gap-3 px-5 py-4 border-b border-gray-100">
-          <div className="relative flex-1 min-w-[180px]">
+          <div className="relative w-full sm:w-64">
             <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               value={busqueda}
@@ -663,7 +690,9 @@ export default function AdminPagos({ usuario }) {
           </div>
 
           <select value={filtroOf} onChange={(e) => { setFiltroOf(e.target.value); setPage(1); }} className={selCls}>
-            {oficinas.map((o) => <option key={o}>{o}</option>)}
+            {oficinas.map((o) => (
+              <option key={o} value={o}>{o === "Todas" ? "Todas las oficinas" : o}</option>
+            ))}
           </select>
 
           <div className="flex rounded-xl border border-gray-200 overflow-hidden">
@@ -683,6 +712,27 @@ export default function AdminPagos({ usuario }) {
                 {opt.label}
               </button>
             ))}
+          </div>
+
+          <div className="flex items-center gap-2 ml-auto">
+            <button
+              onClick={() => exportar("excel")}
+              disabled={!puedeExportar}
+              title={!pagosListos ? "Cargando pagos..." : "Exportar lo filtrado a Excel"}
+              className={`${btnExpCls} border-emerald-200 text-emerald-700 bg-emerald-50 hover:bg-emerald-100`}
+            >
+              {exportando === "excel" ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <FileSpreadsheet className="w-3.5 h-3.5" />}
+              Excel
+            </button>
+            <button
+              onClick={() => exportar("pdf")}
+              disabled={!puedeExportar}
+              title={!pagosListos ? "Cargando pagos..." : "Exportar lo filtrado a PDF"}
+              className={`${btnExpCls} border-red-200 text-red-700 bg-red-50 hover:bg-red-100`}
+            >
+              {exportando === "pdf" ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <FileText className="w-3.5 h-3.5" />}
+              PDF
+            </button>
           </div>
         </div>
 
