@@ -58,6 +58,7 @@ export const NAV_POR_ROL = {
     { label: "Costos",      path: "/gaman/costos-siniestros",   icon: "credit-card" },
     { label: "Ajustadores", path: "/gaman/ajustadores",         icon: "users"       },
     { label: "Reportes",    path: "/gaman/reportes-siniestros", icon: "bar-chart"   },
+    { label: "Inspecciones", path: "/inspecciones",             icon: "camera"      },
   ],
 
   // ── VENTAS ────────────────────────────────────────────────

@@ -33,6 +33,11 @@ const ComisionesPreview = lazy(() => import("./pages/ComisionesPreview"));
 // ── Verificación pública de pólizas ──────────────────────────
 const VerificarPoliza = lazy(() => import("./pages/VerificarPoliza"));
 
+// ── Autoinspección vehicular remota ──────────────────────────
+const Inspecciones = lazy(() => import("./pages/Inspecciones"));
+const Autoinspeccion = lazy(() => import("./pages/Autoinspeccion"));
+const ROLES_INSPECCIONES = ["OPERADOR", "VENTAS", "ADMINISTRACION", "SUPERVISOR_SINIESTROS"];
+
 // ── OPERADOR ──────────────────────────────────────────────────
 const OperadorDashboard = lazy(
   () => import("./pages/operador/OperadorDashboard"),
@@ -426,6 +431,9 @@ export default function App() {
             element={<VerificarPoliza />}
           />
 
+          {/* ── Autoinspección del cliente: pública, sin login ni sidebar ── */}
+          <Route path="/inspeccion/:token" element={<Autoinspeccion />} />
+
           {/* ── Área COFISEM con sidebar (accesos + pólizas + cortes) ──
               Sin sesión → login (antes seguía mostrando la pantalla con
               usuario null y las consultas salían como anónimo). */}
@@ -507,6 +515,16 @@ export default function App() {
                 <SoloEncargadoCofisem rolNombre={rolNombre} usuario={usuario}>
                   <Comisiones usuario={usuario} />
                 </SoloEncargadoCofisem>
+              }
+            />
+            <Route
+              path="/inspecciones"
+              element={
+                ROLES_INSPECCIONES.includes(rolNombre) ? (
+                  <Inspecciones usuario={usuario} rolNombre={rolNombre} />
+                ) : (
+                  <Navigate to="/accesos" replace />
+                )
               }
             />
             <Route
