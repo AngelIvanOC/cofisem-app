@@ -1,0 +1,332 @@
+// ============================================================
+// Inspecciones — autoinspección vehicular remota (vista del agente)
+// Operador / Ventas / Administración generan; Administración y
+// Supervisor ven todas (la RLS hace el filtro).
+// ============================================================
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import * as XLSX from "xlsx-js-style";
+import { Camera, Plus, Search, Loader2, FileSpreadsheet, Images, Eye } from "lucide-react";
+import {
+  ESTATUS,
+  fetchAseguradorasInspeccion,
+  fetchInspecciones,
+  fmtFechaHora,
+  suscribirInspecciones,
+} from "../../services/inspecciones";
+import { BadgeEstatus, Avance } from "./shared";
+import { nombreAgente, TIPO_LABEL } from "./utils";
+import NuevaInspeccionModal from "./NuevaInspeccionModal";
+import DetalleInspeccion from "./DetalleInspeccion";
+import AccionesInspeccion from "./AccionesInspeccion";
+
+const ROLES_CREAN = ["OPERADOR", "VENTAS", "ADMINISTRACION"];
+const ROLES_VEN_TODAS = ["ADMINISTRACION", "SUPERVISOR_SINIESTROS"];
+
+const isoLocal = (d) => {
+  const z = new Date(d.getTime() - d.getTimezoneOffset() * 60000);
+  return z.toISOString().slice(0, 10);
+};
+
+export default function Inspecciones({ usuario, rolNombre }) {
+  const hoy = new Date();
+  const [filtros, setFiltros] = useState({
+    desde: isoLocal(new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() - 30)),
+    hasta: isoLocal(hoy),
+    estatus: "",
+    aseguradoraId: "",
+    busqueda: "",
+  });
+  const [busquedaTxt, setBusquedaTxt] = useState("");
+  const [lista, setLista] = useState([]);
+  const [cargando, setCargando] = useState(true);
+  const [error, setError] = useState(null);
+  const [aseguradoras, setAseguradoras] = useState([]);
+  const [nueva, setNueva] = useState(false);
+  const [detalleId, setDetalleId] = useState(null);
+
+  const puedeCrear = ROLES_CREAN.includes(rolNombre);
+  const veTodas = ROLES_VEN_TODAS.includes(rolNombre);
+  const puedeGestionar = (i) => i.agente_id === usuario?.id || rolNombre === "ADMINISTRACION";
+
+  const filtrosRef = useRef(filtros);
+  useEffect(() => {
+    filtrosRef.current = filtros;
+  }, [filtros]);
+
+  const cargar = useCallback(async (silencioso = false) => {
+    if (!silencioso) setCargando(true);
+    try {
+      setLista(await fetchInspecciones(filtrosRef.current));
+      setError(null);
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setCargando(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    cargar();
+  }, [filtros, cargar]);
+
+  useEffect(() => {
+    fetchAseguradorasInspeccion().then(setAseguradoras).catch(() => {});
+  }, []);
+
+  // Búsqueda con pausa para no consultar en cada tecla.
+  useEffect(() => {
+    const t = setTimeout(() => setFiltros((f) => (f.busqueda === busquedaTxt ? f : { ...f, busqueda: busquedaTxt })), 350);
+    return () => clearTimeout(t);
+  }, [busquedaTxt]);
+
+  // Avance en vivo: cualquier cambio en inspecciones recarga en silencio.
+  useEffect(() => {
+    let t = null;
+    const off = suscribirInspecciones(() => {
+      clearTimeout(t);
+      t = setTimeout(() => cargar(true), 400);
+    });
+    return () => {
+      clearTimeout(t);
+      off();
+    };
+  }, [cargar]);
+
+  const kpis = useMemo(() => {
+    const c = { total: lista.length };
+    for (const k of Object.keys(ESTATUS)) c[k] = lista.filter((i) => i.estatus === k).length;
+    return c;
+  }, [lista]);
+
+  const detalle = lista.find((i) => i.id === detalleId) ?? null;
+
+  function exportar() {
+    const cols = [
+      ["Ticket", 12], ["Aseguradora", 14], ["Serie", 22], ["Póliza", 16], ["Tipo", 10],
+      ["Cliente", 28], ["Correo", 26], ["Teléfono", 13], ["Agente", 24], ["Oficina", 16],
+      ["Registro", 18], ["Vigencia", 18], ["Estatus", 13], ["Fotos", 8], ["Completada", 18],
+    ];
+    const filas = lista.map((i) => [
+      i.ticket, i.aseguradoras?.nombre ?? "", i.serie, i.poliza_numero ?? "", TIPO_LABEL[i.tipo_vehiculo] ?? "",
+      i.cliente_nombre, i.cliente_email ?? "", i.cliente_telefono ?? "", nombreAgente(i), i.oficinas?.nombre ?? "",
+      fmtFechaHora(i.creado_en), fmtFechaHora(i.expira_en), ESTATUS[i.estatus]?.label ?? i.estatus,
+      `${i.fotos_tomadas}/${i.fotos_requeridas}`, i.completado_en ? fmtFechaHora(i.completado_en) : "",
+    ]);
+    const ws = XLSX.utils.aoa_to_sheet([cols.map((c) => c[0]), ...filas]);
+    ws["!cols"] = cols.map((c) => ({ wch: c[1] }));
+    cols.forEach((_, k) => {
+      const ref = XLSX.utils.encode_cell({ r: 0, c: k });
+      ws[ref].s = {
+        font: { bold: true, color: { rgb: "FFFFFF" } },
+        fill: { fgColor: { rgb: "1447E6" } },
+        alignment: { horizontal: "center" },
+      };
+    });
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "Inspecciones");
+    XLSX.writeFile(wb, `inspecciones_${filtros.desde}_a_${filtros.hasta}.xlsx`);
+  }
+
+  const inputCls =
+    "px-3 py-2 rounded-xl border border-gray-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#1447e6]/20 focus:border-[#1447e6]";
+
+  return (
+    <div className="p-4 sm:p-6 min-h-full bg-gray-50 space-y-5">
+      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold text-[#1447e6] flex items-center gap-2">
+            <Camera className="w-6 h-6" /> Inspecciones
+          </h1>
+          <p className="text-gray-400 text-sm mt-0.5">
+            Autoinspección remota del vehículo: genera el link y revisa las fotos {veTodas ? "de todos los agentes" : "de tus clientes"}
+          </p>
+        </div>
+        <div className="flex gap-2">
+          <button
+            onClick={exportar}
+            disabled={!lista.length}
+            className="px-4 py-2.5 rounded-xl border border-gray-200 bg-white text-sm font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-40 flex items-center gap-2"
+          >
+            <FileSpreadsheet className="w-4 h-4 text-emerald-600" /> Excel
+          </button>
+          {puedeCrear && (
+            <button
+              onClick={() => setNueva(true)}
+              className="px-4 py-2.5 rounded-xl bg-[#1447e6] text-white text-sm font-bold hover:bg-[#1039b8] flex items-center gap-2"
+            >
+              <Plus className="w-4 h-4" /> Nueva inspección
+            </button>
+          )}
+        </div>
+      </div>
+
+      {error && (
+        <div className="bg-red-50 border border-red-200 rounded-xl px-4 py-3 text-sm text-red-700 flex items-center justify-between">
+          <span>{error}</span>
+          <button onClick={() => setError(null)} className="text-red-400 hover:text-red-600 ml-3">✕</button>
+        </div>
+      )}
+
+      <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+        {[
+          ["Total", kpis.total, "text-gray-800", ""],
+          ["Pendientes", kpis.pendiente, "text-amber-600", "pendiente"],
+          ["En proceso", kpis.en_proceso, "text-blue-600", "en_proceso"],
+          ["Inspeccionadas", kpis.inspeccionado, "text-emerald-600", "inspeccionado"],
+          ["Expiradas / canceladas", (kpis.expirado ?? 0) + (kpis.cancelado ?? 0), "text-gray-500", null],
+        ].map(([label, val, cls, est]) => (
+          <button
+            key={label}
+            disabled={est === null}
+            onClick={() => setFiltros((f) => ({ ...f, estatus: f.estatus === est ? "" : est }))}
+            className={`text-left bg-white rounded-2xl border p-4 transition-colors ${
+              est !== null && filtros.estatus === est && est !== "" ? "border-[#1447e6]" : "border-gray-100"
+            }`}
+          >
+            <p className={`text-2xl font-black tabular-nums ${cls}`}>{val ?? 0}</p>
+            <p className="text-xs font-semibold text-gray-600 mt-0.5">{label}</p>
+          </button>
+        ))}
+      </div>
+
+      <div className="bg-white rounded-2xl border border-gray-100 p-3 flex flex-col lg:flex-row gap-2">
+        <div className="relative flex-1">
+          <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+          <input
+            className={`${inputCls} w-full pl-9`}
+            placeholder="Buscar por serie, póliza, ticket o cliente"
+            value={busquedaTxt}
+            onChange={(e) => setBusquedaTxt(e.target.value)}
+          />
+        </div>
+        <div className="grid grid-cols-2 sm:grid-cols-4 lg:flex gap-2">
+          <input type="date" className={inputCls} value={filtros.desde} max={filtros.hasta}
+            onChange={(e) => setFiltros((f) => ({ ...f, desde: e.target.value }))} />
+          <input type="date" className={inputCls} value={filtros.hasta} min={filtros.desde}
+            onChange={(e) => setFiltros((f) => ({ ...f, hasta: e.target.value }))} />
+          <select className={inputCls} value={filtros.estatus} onChange={(e) => setFiltros((f) => ({ ...f, estatus: e.target.value }))}>
+            <option value="">Todos los estatus</option>
+            {Object.entries(ESTATUS).map(([k, v]) => (
+              <option key={k} value={k}>{v.label}</option>
+            ))}
+          </select>
+          <select className={inputCls} value={filtros.aseguradoraId}
+            onChange={(e) => setFiltros((f) => ({ ...f, aseguradoraId: e.target.value }))}>
+            <option value="">Todas las aseguradoras</option>
+            {aseguradoras.map((a) => (
+              <option key={a.id} value={a.id}>{a.nombre}</option>
+            ))}
+          </select>
+        </div>
+      </div>
+
+      <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+        {cargando ? (
+          <div className="flex items-center justify-center py-16 gap-2 text-gray-400 text-sm">
+            <Loader2 className="w-4 h-4 animate-spin" /> Cargando inspecciones…
+          </div>
+        ) : !lista.length ? (
+          <div className="flex flex-col items-center justify-center gap-2 py-16 text-gray-400">
+            <Camera className="w-8 h-8" />
+            <span className="text-sm font-semibold">No hay inspecciones con estos filtros.</span>
+          </div>
+        ) : (
+          <>
+            {/* Desktop: tabla */}
+            <div className="hidden md:block overflow-x-auto">
+              <table className="w-full text-xs">
+                <thead>
+                  <tr className="bg-gray-50 border-b border-gray-100">
+                    {["Ticket", "Aseguradora", "Serie", "Cliente", ...(veTodas ? ["Agente"] : []), "Registro", "Vigencia", "Estatus", "Avance", "Fotografías", "Acciones"].map((h) => (
+                      <th key={h} className="text-left text-[10px] font-bold text-gray-400 uppercase tracking-wide px-4 py-3 whitespace-nowrap">{h}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-50">
+                  {lista.map((i) => (
+                    <tr key={i.id} className="hover:bg-gray-50/60 cursor-pointer" onClick={() => setDetalleId(i.id)}>
+                      <td className="px-4 py-3 font-mono font-bold text-[#1447e6] whitespace-nowrap">{i.ticket}</td>
+                      <td className="px-4 py-3 text-gray-700 whitespace-nowrap">{i.aseguradoras?.nombre}</td>
+                      <td className="px-4 py-3 font-mono text-gray-700 whitespace-nowrap">{i.serie}</td>
+                      <td className="px-4 py-3 text-gray-700 max-w-[180px] truncate">{i.cliente_nombre}</td>
+                      {veTodas && <td className="px-4 py-3 text-gray-600 whitespace-nowrap max-w-[150px] truncate">{nombreAgente(i)}</td>}
+                      <td className="px-4 py-3 text-gray-500 whitespace-nowrap">{fmtFechaHora(i.creado_en)}</td>
+                      <td className="px-4 py-3 text-gray-500 whitespace-nowrap">{fmtFechaHora(i.expira_en)}</td>
+                      <td className="px-4 py-3"><BadgeEstatus estatus={i.estatus} /></td>
+                      <td className="px-4 py-3"><Avance tomadas={i.fotos_tomadas} requeridas={i.fotos_requeridas} /></td>
+                      <td className="px-4 py-3 whitespace-nowrap">
+                        {i.estatus === "inspeccionado" ? (
+                          <button
+                            onClick={(e) => { e.stopPropagation(); setDetalleId(i.id); }}
+                            className="px-3 py-1.5 rounded-lg border border-[#1447e6]/20 text-[#1447e6] hover:bg-[#1447e6]/5 text-[11px] font-bold inline-flex items-center gap-1.5"
+                          >
+                            <Images className="w-3.5 h-3.5" /> Ver informe y fotografías
+                          </button>
+                        ) : (
+                          <span className="text-gray-300">—</span>
+                        )}
+                      </td>
+                      <td className="px-4 py-3">
+                        <div className="flex items-center gap-1">
+                          <button
+                            title="Ver detalle"
+                            onClick={(e) => { e.stopPropagation(); setDetalleId(i.id); }}
+                            className="w-8 h-8 rounded-lg flex items-center justify-center text-gray-500 hover:bg-gray-100 hover:text-[#1447e6]"
+                          >
+                            <Eye className="w-4 h-4" />
+                          </button>
+                          {puedeGestionar(i) && <AccionesInspeccion inspeccion={i} onCambio={() => cargar(true)} />}
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            {/* Mobile: tarjetas */}
+            <div className="md:hidden divide-y divide-gray-100">
+              {lista.map((i) => (
+                <div key={i.id} className="p-4 space-y-2.5" onClick={() => setDetalleId(i.id)}>
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="font-mono font-bold text-[#1447e6] text-sm">{i.ticket}</p>
+                      <p className="text-sm font-semibold text-gray-800 truncate">{i.cliente_nombre}</p>
+                      <p className="text-[11px] text-gray-400 font-mono truncate">{i.aseguradoras?.nombre} · {i.serie}</p>
+                    </div>
+                    <BadgeEstatus estatus={i.estatus} />
+                  </div>
+                  <Avance tomadas={i.fotos_tomadas} requeridas={i.fotos_requeridas} />
+                  <div className="flex items-center justify-between text-[11px] text-gray-400">
+                    <span>Vence {fmtFechaHora(i.expira_en)}</span>
+                    {veTodas && <span className="truncate ml-2">{nombreAgente(i)}</span>}
+                  </div>
+                  {puedeGestionar(i) && (
+                    <div onClick={(e) => e.stopPropagation()}>
+                      <AccionesInspeccion inspeccion={i} onCambio={() => cargar(true)} />
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          </>
+        )}
+      </div>
+
+      {nueva && (
+        <NuevaInspeccionModal
+          onClose={() => setNueva(false)}
+          onCreada={() => cargar(true)}
+        />
+      )}
+      {detalle && (
+        <DetalleInspeccion
+          inspeccion={detalle}
+          puedeGestionar={puedeGestionar(detalle)}
+          onClose={() => setDetalleId(null)}
+          onCambio={() => cargar(true)}
+        />
+      )}
+    </div>
+  );
+}

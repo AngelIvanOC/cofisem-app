@@ -28,3 +28,7 @@ firmas/
 # Notas locales de pendientes (no subir)
 PENDIENTES_COMISIONES.md
 PENDIENTES_TIPOS_VEHICULO.md
+
+# Archivos de la autoinspección (se copian de node_modules al compilar)
+public/mediapipe/
+public/tesseract/

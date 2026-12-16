@@ -39,6 +39,7 @@ import {
   Settings,
   Siren,
   RefreshCw,
+  Camera,
 } from "lucide-react";
 
 // ── Iconos (Lucide React) ────────────────────────────────────
@@ -67,6 +68,7 @@ const ICONS = {
   truck: Truck,
   siren: Siren,
   "refresh-cw": RefreshCw,
+  camera: Camera,
 };
 
 // Renderiza el ícono Lucide correspondiente
