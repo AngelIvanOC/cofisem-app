@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Check, Loader2, UserCheck } from "lucide-react";
+import { Check, Loader2 } from "lucide-react";
 import { actualizarDatosContactoCliente } from "../../../services/clientes";
 
 // Aviso al iniciar una renovación (paso 1): pide revisar RFC, CURP y teléfono
@@ -37,14 +37,6 @@ const CAMPOS = [
     error: "Debe tener 10 dígitos",
   },
 ];
-
-const iniciales = (nombre) =>
-  nombre
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((p) => p[0])
-    .join("");
 
 // Indicador junto a la etiqueta: punto ámbar = falta en la BD y sigue vacío;
 // palomita verde = dato nuevo o corregido con formato válido.
@@ -127,49 +119,34 @@ export default function ModalVerificarCliente({ cliente, serie, onClose, onActua
       style={{ backdropFilter: "blur(8px)", backgroundColor: "rgba(10,15,40,0.5)" }}
     >
       <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
-        {/* Encabezado */}
-        <div className="px-6 pt-6 pb-5">
-          <div className="w-10 h-10 rounded-xl bg-[#13193a]/5 flex items-center justify-center mb-4">
-            <UserCheck className="w-5 h-5 text-[#13193a]" />
-          </div>
-          <h2 className="text-lg font-bold text-[#13193a] leading-tight">
-            Confirma los datos del cliente
-          </h2>
-          <p className="text-sm text-gray-500 mt-1">
-            {faltantes > 0 ? (
-              <>
-                Antes de renovar, revisa sus datos.{" "}
-                <span className="inline-flex items-center gap-1.5">
-                  <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
-                  {faltantes === 1 ? "Falta 1 dato" : `Faltan ${faltantes} datos`}.
-                </span>
-              </>
-            ) : (
-              "Antes de renovar, revisa que sus datos sigan vigentes."
+        {/* Encabezado + referencia (solo lectura) */}
+        <div className="px-6 pt-5 pb-4 border-b border-gray-100">
+          <div className="flex items-baseline justify-between gap-3">
+            <h2 className="text-base font-bold text-[#13193a]">
+              Confirma los datos del cliente
+            </h2>
+            {faltantes > 0 && (
+              <span className="inline-flex items-center gap-1.5 text-xs font-medium text-amber-600 shrink-0">
+                <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
+                {faltantes === 1 ? "Falta 1 dato" : `Faltan ${faltantes} datos`}
+              </span>
             )}
+          </div>
+          <p className="text-sm font-semibold text-gray-700 mt-2 truncate">
+            {nombre || "Cliente sin nombre"}
+          </p>
+          <p className="text-xs text-gray-400">
+            Serie{" "}
+            <span className="font-medium text-gray-500 tracking-wide">
+              {serie || "sin dato"}
+            </span>
           </p>
         </div>
 
-        {/* Referencia (solo lectura) */}
-        <div className="mx-6 flex items-center gap-3 rounded-xl bg-gray-50 px-4 py-3">
-          <div className="w-9 h-9 rounded-full bg-[#13193a] text-white text-xs font-bold flex items-center justify-center shrink-0">
-            {iniciales(nombre) || "—"}
-          </div>
-          <div className="min-w-0">
-            <p className="text-sm font-bold text-[#13193a] truncate">
-              {nombre || "Cliente sin nombre"}
-            </p>
-            <p className="text-xs text-gray-400 truncate">
-              Serie{" "}
-              <span className="font-medium text-gray-500 tracking-wide">{serie || "sin dato"}</span>
-            </p>
-          </div>
-        </div>
-
         {/* Datos editables */}
-        <div className="px-6 pt-5 pb-6 space-y-4">
+        <div className="px-6 py-4 space-y-3">
           {/* CURP (18) a todo lo ancho; RFC y teléfono caben en media fila */}
-          <div className="grid grid-cols-2 gap-x-3 gap-y-4">
+          <div className="grid grid-cols-2 gap-x-3 gap-y-3">
             {[CAMPOS[1], CAMPOS[0], CAMPOS[2]].map((c) => (
               <div key={c.k} className={c.k === "curp" ? "col-span-2" : ""}>
                 <CampoDato
@@ -190,7 +167,7 @@ export default function ModalVerificarCliente({ cliente, serie, onClose, onActua
         </div>
 
         {/* Acciones */}
-        <div className="flex items-center justify-end gap-2 px-6 py-4 bg-gray-50 border-t border-gray-100">
+        <div className="flex items-center justify-end gap-2 px-6 py-3 bg-gray-50 border-t border-gray-100">
           {hayCambios ? (
             <>
               <button
