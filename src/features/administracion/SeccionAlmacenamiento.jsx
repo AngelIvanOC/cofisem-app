@@ -202,7 +202,12 @@ export default function SeccionAlmacenamiento() {
           <tbody>
             {uso.map((b) => (
               <tr key={b.bucket} className="border-b border-gray-50">
-                <td className="py-2 text-[#13193a]">{NOMBRES[b.bucket] ?? b.bucket}</td>
+                <td className="py-2 text-[#13193a]">
+                  {NOMBRES[b.bucket] ?? b.bucket}
+                  {NOMBRES[b.bucket] && (
+                    <span className="ml-2 font-mono text-[10px] text-gray-400">{b.bucket}</span>
+                  )}
+                </td>
                 <td className="py-2 text-right tabular-nums">{Number(b.archivos).toLocaleString("es-MX")}</td>
                 <td className="py-2 text-right tabular-nums">{mb(Number(b.bytes))}</td>
                 <td className="py-2 text-right tabular-nums text-gray-400">
