@@ -21,6 +21,7 @@ export default function BotonAudioSiniestro({
   const [cargando, setCargando] = useState(false);
   const [signedUrl, setSignedUrl] = useState(null);
   const [error, setError] = useState(null);
+  const [progreso, setProgreso] = useState(null);
 
   const abrir = async (e) => {
     e?.stopPropagation();
@@ -50,11 +51,13 @@ export default function BotonAudioSiniestro({
     if (!file) return;
     setSubiendo(true);
     setError(null);
+    setProgreso(0);
     try {
       const path = await subirAudioSiniestro({
         siniestroId,
         numeroSiniestro,
         file,
+        onProgreso: (p) => setProgreso(p),
       });
       onUploaded?.(path);
       setSignedUrl(await getAudioSignedUrl(path));
@@ -62,6 +65,7 @@ export default function BotonAudioSiniestro({
       setError("No se pudo subir el audio: " + err.message);
     } finally {
       setSubiendo(false);
+      setProgreso(null);
     }
   };
 
@@ -128,7 +132,11 @@ export default function BotonAudioSiniestro({
                 {subiendo ? (
                   <>
                     <Loader2 className="w-5 h-5 animate-spin text-[#13193a]" />
-                    <span className="text-xs text-gray-500">Subiendo...</span>
+                    <span className="text-xs text-gray-500">
+                      {progreso > 0 && progreso < 1
+                        ? `Comprimiendo ${Math.round(progreso * 100)}%`
+                        : "Subiendo..."}
+                    </span>
                   </>
                 ) : (
                   <>

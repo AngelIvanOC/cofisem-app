@@ -3,35 +3,27 @@
 // Compresión + subida a Storage de comprobantes de pago del corte
 // (TDC, cheque/transferencia, vale, transferencia de efectivo del día).
 // ============================================================
-import imageCompression from "browser-image-compression";
+import { comprimirImagenWebp, esHeic } from "./compresion";
 import { supabase } from "../supabaseClient";
 
 export const COMPROBANTE_BUCKET = "corte-comprobantes";
 export const MAX_COMPROBANTE_BYTES = 8 * 1024 * 1024;
 
-const COMPRESSION_OPTS = {
-  maxSizeMB:        0.5,
-  maxWidthOrHeight: 1600,
-  useWebWorker:     true,
-  fileType:         "image/webp",
-};
-
-async function comprimirSiEsImagen(file) {
-  if (!file.type?.startsWith("image/")) return file;
-  try {
-    return await imageCompression(file, COMPRESSION_OPTS);
-  } catch {
-    return file;
-  }
-}
+const COMPRESSION_OPTS = { maxSizeMB: 0.5, maxWidthOrHeight: 1600 };
 
 // Sube un comprobante a Storage bajo `${basePath}.<ext>`. Limpia otras
 // extensiones del mismo basePath para no dejar huérfanos si el usuario
 // reemplaza una foto por un PDF (o viceversa).
 export async function subirComprobante(basePath, file) {
-  const esImagen = file.type?.startsWith("image/");
-  const procesado = esImagen ? await comprimirSiEsImagen(file) : file;
-  const ext = esImagen ? "webp" : (file.name.split(".").pop()?.toLowerCase() || "pdf");
+  // HEIC de iPhone a veces llega sin type: también se trata como imagen.
+  const esImagen = file.type?.startsWith("image/") || (await esHeic(file));
+  let procesado = file;
+  let ext = (file.name.split(".").pop()?.toLowerCase() || "pdf");
+  if (esImagen) {
+    const r = await comprimirImagenWebp(file, COMPRESSION_OPTS);
+    procesado = r.file;
+    ext = r.ext;
+  }
   const fullPath = `${basePath}.${ext}`;
   const otrasExt = ["webp", "jpg", "jpeg", "png", "heic", "pdf"].filter((e) => e !== ext);
   await supabase.storage.from(COMPROBANTE_BUCKET).remove(otrasExt.map((e) => `${basePath}.${e}`));

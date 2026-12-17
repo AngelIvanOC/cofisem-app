@@ -2,7 +2,7 @@
 // src/services/evidencias.js
 // Compresión + subida a Supabase Storage + registro en DB
 // ============================================================
-import imageCompression from "browser-image-compression";
+import { comprimirImagenWebp, comprimirAudio } from "./compresion";
 import { supabase } from "../supabaseClient";
 import { getState } from "../auth";
 
@@ -13,8 +13,6 @@ const AUDIO_BUCKET   = "siniestros-audio";
 const COMPRESSION_OPTS = {
   maxSizeMB:        0.4,     // objetivo 400 KB por foto
   maxWidthOrHeight: 1200,    // máximo 1200px en cualquier dimensión
-  useWebWorker:     true,
-  fileType:         "image/webp",
 };
 
 // ── Convierte un dataURL (canvas.toDataURL) a Blob subible ────
@@ -27,13 +25,9 @@ function dataUrlToBlob(dataUrl) {
   return new Blob([array], { type: mime });
 }
 
-// ── Comprime un File — devuelve el File comprimido ────────────
+// ── Comprime un File (HEIC incluido) — devuelve el File comprimido ──
 export async function comprimirImagen(file) {
-  try {
-    return await imageCompression(file, COMPRESSION_OPTS);
-  } catch {
-    return file; // si falla la compresión sube el original
-  }
+  return (await comprimirImagenWebp(file, COMPRESSION_OPTS)).file;
 }
 
 // ── Tiempo relativo desde una fecha ISO ───────────────────────
@@ -184,17 +178,18 @@ export async function fetchSiniestrosAjustador(ajustadorId) {
 export async function subirEvidencia({ siniestroId, numeroSiniestro, participante = "NA", tipo, file }) {
   const uploadedBy = getState().usuario?.id ?? null;
 
-  // 1. Comprimir
-  const compressed = await comprimirImagen(file);
+  // 1. Comprimir (HEIC de iPhone se convierte primero; ver compresion.js)
+  const { file: compressed, tipo: contentType, ext } = await comprimirImagenWebp(file, COMPRESSION_OPTS);
 
   // 2. Path: {numero_siniestro}/{participante}/{tipo}/{uuid}.webp
+  //    (.jpg solo si el navegador no sabe hacer WebP)
   const uuid = crypto.randomUUID();
-  const path = `${numeroSiniestro}/${participante}/${tipo}/${uuid}.webp`;
+  const path = `${numeroSiniestro}/${participante}/${tipo}/${uuid}.${ext}`;
 
   // 3. Subir a Storage
   const { error: storageErr } = await supabase.storage
     .from(BUCKET)
-    .upload(path, compressed, { contentType: "image/webp", upsert: false });
+    .upload(path, compressed, { contentType, upsert: false });
   if (storageErr) throw storageErr;
 
   // 4. Registrar en DB
@@ -313,30 +308,31 @@ export async function registrarArribo(siniestroId, { lat, lng, precision, fotoLa
 // ── Sube el audio adjunto al siniestro (un solo audio por siniestro,
 // se sobrescribe si ya había uno) y guarda su storage_path en
 // siniestros.audio_url ────────────────────────────────────────
-export async function subirAudioSiniestro({ siniestroId, numeroSiniestro, file }) {
+export async function subirAudioSiniestro({ siniestroId, numeroSiniestro, file, onProgreso }) {
   // Materializa los bytes en memoria antes de subir. En Android, un audio
   // elegido desde Google Drive llega como referencia remota (stream perezoso):
   // pasarlo crudo a supabase.upload() hace que el fetch reviente con
   // "Failed to fetch" a mitad de la subida. Leerlo a un Blob propio fuerza a
   // traer todo el archivo ahora, con un error atrapable. En iOS el File ya
   // trae los bytes, así que esto no cambia nada ahí.
-  let cuerpo = file;
+  let cuerpo;
   try {
     const buf = await file.arrayBuffer();
-    cuerpo = new Blob([buf], { type: file.type || "audio/webm" });
+    cuerpo = new File([buf], file.name || "audio", { type: file.type || "audio/webm" });
   } catch {
     throw new Error(
       "No se pudo leer el archivo desde Drive. Descárgalo a tu teléfono y vuelve a intentar."
     );
   }
 
-  const nombre = file.name || "audio";
-  const ext    = nombre.includes(".") ? nombre.split(".").pop() : "webm";
-  const path   = `${numeroSiniestro}/audio.${ext}`;
+  // Comprime a Opus mono 32 kbps (~4 veces más chico). Si el navegador no
+  // puede, se sube el original tal cual.
+  const audio = await comprimirAudio(cuerpo, { onProgreso });
+  const path  = `${numeroSiniestro}/audio.${audio.ext}`;
 
   const { error: storageErr } = await supabase.storage
     .from(AUDIO_BUCKET)
-    .upload(path, cuerpo, { contentType: file.type || "audio/webm", upsert: true });
+    .upload(path, audio.file, { contentType: audio.tipo, upsert: true });
   if (storageErr) throw storageErr;
 
   const { error: dbErr } = await supabase
