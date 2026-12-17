@@ -16,6 +16,17 @@ import { comprimirAudio, comprimirImagenWebp } from "../../services/compresion";
 const LIMITE_BYTES = 1024 ** 3; // plan Free: 1 GB
 const AHORRO_MINIMO = 0.9;      // solo se reemplaza si queda < 90 % del original
 
+// Nombres que entiende cualquier usuario (en vez del nombre del bucket).
+const NOMBRES = {
+  "corte-documentacion":  "Documentos de pólizas",
+  "siniestros-audio":     "Audios de siniestros",
+  "siniestros-evidencia": "Fotos de siniestros",
+  "corte-comprobantes":   "Comprobantes del corte",
+  "pagos-comprobantes":   "Comprobantes de pagos",
+  "siniestros-firmas":    "Firmas y croquis",
+  "inspecciones":         "Fotos de autoinspección",
+};
+
 const mb = (b) => (b / 1024 ** 2).toFixed(1);
 
 function descargarBlob(blob, nombre) {
@@ -57,7 +68,7 @@ export default function SeccionAlmacenamiento() {
     if (err) {
       setError(
         /function|relation|does not exist/i.test(err.message)
-          ? "Falta correr el SQL src/supabase/almacenamiento.sql en Supabase."
+          ? "Esta sección aún no está activada. Contacta a soporte."
           : err.message
       );
     } else {
@@ -90,7 +101,7 @@ export default function SeccionAlmacenamiento() {
     try {
       for (let i = 0; i < pendientes.length; i++) {
         const f = pendientes[i];
-        setTrabajo({ accion: "Descargando respaldo", hechos: i, total: pendientes.length, actual: f.path });
+        setTrabajo({ accion: "Descargando copia", hechos: i, total: pendientes.length, actual: f.path });
         const blob = await bajar(f.bucket, f.path);
         archivos[`${f.bucket}/${f.path}`] = [new Uint8Array(await blob.arrayBuffer()), { level: 0 }];
       }
@@ -99,7 +110,8 @@ export default function SeccionAlmacenamiento() {
       descargarBlob(new Blob([zip], { type: "application/zip" }), `respaldo_originales_storage_${hoy}.zip`);
       setRespaldoListo(true);
     } catch (err) {
-      setError("No se pudo armar el respaldo: " + err.message);
+      console.error("Respaldo de almacenamiento:", err);
+      setError("No se pudo descargar la copia. Revisa tu conexión e inténtalo de nuevo.");
     } finally {
       setTrabajo(null);
     }
@@ -111,7 +123,7 @@ export default function SeccionAlmacenamiento() {
     const fallos = [];
     for (let i = 0; i < pendientes.length; i++) {
       const f = pendientes[i];
-      setTrabajo({ accion: "Optimizando", hechos: i, total: pendientes.length, actual: f.path });
+      setTrabajo({ accion: "Liberando espacio", hechos: i, total: pendientes.length, actual: f.path });
       try {
         const blob = await bajar(f.bucket, f.path);
         const nombre = f.path.split("/").pop();
@@ -154,7 +166,7 @@ export default function SeccionAlmacenamiento() {
   if (cargando) {
     return (
       <div className="p-6 flex items-center gap-2 text-xs text-gray-400">
-        <Loader2 className="w-4 h-4 animate-spin" /> Calculando uso...
+        <Loader2 className="w-4 h-4 animate-spin" /> Cargando...
       </div>
     );
   }
@@ -181,7 +193,7 @@ export default function SeccionAlmacenamiento() {
         <table className="w-full text-xs">
           <thead>
             <tr className="text-left text-[10px] uppercase tracking-wider text-gray-400 border-b border-gray-100">
-              <th className="py-2 font-semibold">Carpeta</th>
+              <th className="py-2 font-semibold">Tipo de archivo</th>
               <th className="py-2 font-semibold text-right">Archivos</th>
               <th className="py-2 font-semibold text-right">MB</th>
               <th className="py-2 font-semibold text-right">% del total</th>
@@ -190,7 +202,7 @@ export default function SeccionAlmacenamiento() {
           <tbody>
             {uso.map((b) => (
               <tr key={b.bucket} className="border-b border-gray-50">
-                <td className="py-2 font-mono text-[#13193a]">{b.bucket}</td>
+                <td className="py-2 text-[#13193a]">{NOMBRES[b.bucket] ?? b.bucket}</td>
                 <td className="py-2 text-right tabular-nums">{Number(b.archivos).toLocaleString("es-MX")}</td>
                 <td className="py-2 text-right tabular-nums">{mb(Number(b.bytes))}</td>
                 <td className="py-2 text-right tabular-nums text-gray-400">
@@ -201,26 +213,24 @@ export default function SeccionAlmacenamiento() {
           </tbody>
         </table>
         <p className="text-[11px] text-gray-400 mt-3 leading-relaxed">
-          Desde el 17 dic 2026 la app comprime al subir: audios a Opus 32 kbps (unas 4 veces más
-          chicos) y fotos, incluidas las HEIF de iPhone, a WebP. La compresión es con pérdida pero no
-          se nota al ver o escuchar; el archivo que se guarda es el mismo que se descarga.
+          Los audios y fotos nuevos ya se guardan en un tamaño más ligero, sin que se note la diferencia.
         </p>
       </div>
 
       {/* Optimizar existentes */}
       <div className="border border-gray-100 rounded-xl p-4 h-fit">
-        <p className="text-sm font-bold text-[#13193a]">Optimizar archivos existentes</p>
+        <p className="text-sm font-bold text-[#13193a]">Liberar espacio</p>
         <dl className="grid grid-cols-2 gap-y-1 text-xs mt-3">
-          <dt className="text-gray-400">Pendientes</dt>
+          <dt className="text-gray-400">Archivos pesados</dt>
           <dd className="text-right tabular-nums">
             {pendientes.length} ({audiosPend.length} audios, {pendientes.length - audiosPend.length} fotos)
           </dd>
-          <dt className="text-gray-400">Pesan</dt>
+          <dt className="text-gray-400">Ocupan</dt>
           <dd className="text-right tabular-nums">{mb(bytesPend)} MB</dd>
-          <dt className="text-gray-400">Ahorro estimado</dt>
+          <dt className="text-gray-400">Se pueden liberar</dt>
           <dd className="text-right tabular-nums font-semibold text-emerald-700">~{mb(ahorroEstimado)} MB</dd>
-          <dt className="text-gray-400">Ya ahorrado</dt>
-          <dd className="text-right tabular-nums">{mb(historial.ahorro)} MB en {historial.archivos}</dd>
+          <dt className="text-gray-400">Ya liberado</dt>
+          <dd className="text-right tabular-nums">{mb(historial.ahorro)} MB</dd>
         </dl>
 
         {trabajo ? (
@@ -229,14 +239,13 @@ export default function SeccionAlmacenamiento() {
               <Loader2 className="w-3.5 h-3.5 animate-spin" />
               {trabajo.accion} {trabajo.hechos + 1} de {trabajo.total}
             </div>
-            <p className="text-[10px] text-gray-400 font-mono truncate mt-1">{trabajo.actual}</p>
             <div className="h-1.5 rounded-full bg-gray-100 overflow-hidden mt-2">
               <div className="h-full bg-[#13193a]" style={{ width: `${(trabajo.hechos / trabajo.total) * 100}%` }} />
             </div>
-            <p className="text-[10px] text-amber-700 mt-2">No cierres esta pestaña.</p>
+            <p className="text-[10px] text-amber-700 mt-2">No cierres esta página hasta que termine.</p>
           </div>
         ) : !pendientes.length ? (
-          <p className="mt-4 text-xs text-emerald-700 font-semibold">No hay archivos pendientes de optimizar.</p>
+          <p className="mt-4 text-xs text-emerald-700 font-semibold">Todo está en orden, no hay nada que liberar.</p>
         ) : (
           <div className="mt-4 space-y-2">
             <button
@@ -244,19 +253,17 @@ export default function SeccionAlmacenamiento() {
               disabled={!pendientes.length}
               className="w-full py-2 rounded-lg border border-[#13193a]/20 text-xs font-semibold text-[#13193a] hover:bg-[#13193a]/5 disabled:opacity-40"
             >
-              1. Descargar respaldo de originales (ZIP, {mb(bytesPend)} MB)
+              1. Descargar copia de seguridad
             </button>
             <button
               onClick={optimizar}
               disabled={!respaldoListo || !pendientes.length}
               className="w-full py-2 rounded-lg bg-[#13193a] text-white text-xs font-semibold hover:bg-[#1e2a5a] disabled:opacity-40"
             >
-              2. Optimizar {pendientes.length} archivos
+              2. Liberar espacio
             </button>
             <p className="text-[10px] text-gray-400 leading-relaxed">
-              Nada se borra: cada archivo se reemplaza por su versión comprimida en la misma ruta, y el
-              paso 2 se habilita hasta que bajes el respaldo. Guarda el ZIP fuera de Supabase (Drive o tu
-              computadora).
+              No se borra ningún archivo. Primero guarda la copia en tu computadora.
             </p>
           </div>
         )}
@@ -264,15 +271,15 @@ export default function SeccionAlmacenamiento() {
         {resultado && (
           <div className="mt-4 text-xs border-t border-gray-100 pt-3">
             <p className="font-semibold text-emerald-700">
-              {resultado.hechos} archivos: {mb(resultado.antes)} MB → {mb(resultado.despues)} MB
+              Listo: se liberaron {mb(resultado.antes - resultado.despues)} MB
             </p>
             {resultado.sinCambio > 0 && (
-              <p className="text-gray-400">{resultado.sinCambio} ya estaban comprimidos y se dejaron igual.</p>
+              <p className="text-gray-400">{resultado.sinCambio} archivos ya estaban ligeros y se dejaron igual.</p>
             )}
             {resultado.fallos.length > 0 && (
-              <ul className="text-red-600 mt-1 space-y-0.5">
-                {resultado.fallos.map((f) => <li key={f} className="truncate">{f}</li>)}
-              </ul>
+              <p className="text-red-600 mt-1" title={resultado.fallos.join("\n")}>
+                {resultado.fallos.length} archivos no se pudieron procesar. Inténtalo de nuevo más tarde.
+              </p>
             )}
           </div>
         )}
