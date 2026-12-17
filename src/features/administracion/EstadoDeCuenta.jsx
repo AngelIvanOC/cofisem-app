@@ -1505,8 +1505,11 @@ function PanelEstadoCuenta({ tab }) {
 
       {/* Tabla de resultados — el mismo cuadro para ambas pestañas; lo único
           que cambia entre pestañas es a qué exportador apuntan los botones. */}
+      {/* El cuadro y, a su derecha, la card de pagos del mes (solo en modo
+          "Mes"). En pantallas angostas la card baja debajo del cuadro. */}
       {datos !== null && (
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+        <div className="flex flex-col lg:flex-row lg:items-start gap-3">
+        <div className="w-full lg:flex-1 min-w-0 bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-xs border-collapse">
               <thead>
@@ -1691,22 +1694,23 @@ function PanelEstadoCuenta({ tab }) {
             </table>
           </div>
         </div>
-      )}
 
-      {/* Abonos del mes — registro de pagos recibidos y cuánto falta para
-          cubrir el TOTAL + IVA. No modifica el cuadro de arriba. */}
-      {datos !== null && !cargando && mesConsultado && (
-        <AbonosEstadoCuenta
-          key={`${mesConsultado.anio}-${mesConsultado.mes}`}
-          anio={mesConsultado.anio}
-          mes={mesConsultado.mes}
-          total={totalConIva}
-          onAbonadoChange={setAbonadoMes}
-        />
+        {/* Pagos del mes — cuánto falta para cubrir el TOTAL + IVA. No
+            modifica el cuadro. */}
+        {!cargando && mesConsultado && (
+          <AbonosEstadoCuenta
+            key={`${mesConsultado.anio}-${mesConsultado.mes}`}
+            anio={mesConsultado.anio}
+            mes={mesConsultado.mes}
+            total={totalConIva}
+            onAbonadoChange={setAbonadoMes}
+          />
+        )}
+        </div>
       )}
       {datos !== null && !cargando && !mesConsultado && (
         <p className="px-1 text-xs text-gray-400">
-          Los pagos recibidos se registran por mes: consulta en modo "Mes" para ver y registrar los abonos.
+          Los pagos se registran por mes: consulta en modo "Mes" para verlos.
         </p>
       )}
 

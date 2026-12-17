@@ -4,7 +4,7 @@
 -- la comisión mensual del sistema ($100 por póliza de carro, $50 por moto,
 -- + IVA). Los abonos se ligan a un mes (anio, mes); NO tocan la tabla de
 -- pólizas ni el cálculo del estado de cuenta, solo se restan del total.
--- Solo el rol ADMINISTRACION puede leer, registrar o borrar abonos.
+-- Solo el rol ADMINISTRACION puede leer, registrar, editar o borrar abonos.
 -- ════════════════════════════════════════════════════════════
 
 CREATE TABLE IF NOT EXISTS public.abonos_estado_cuenta (
@@ -28,6 +28,7 @@ ALTER TABLE public.abonos_estado_cuenta ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS abonos_ec_select ON public.abonos_estado_cuenta;
 DROP POLICY IF EXISTS abonos_ec_insert ON public.abonos_estado_cuenta;
 DROP POLICY IF EXISTS abonos_ec_delete ON public.abonos_estado_cuenta;
+DROP POLICY IF EXISTS abonos_ec_update ON public.abonos_estado_cuenta;
 
 CREATE POLICY abonos_ec_select ON public.abonos_estado_cuenta
   FOR SELECT TO authenticated USING (public.es_admin());
@@ -35,3 +36,5 @@ CREATE POLICY abonos_ec_insert ON public.abonos_estado_cuenta
   FOR INSERT TO authenticated WITH CHECK (public.es_admin());
 CREATE POLICY abonos_ec_delete ON public.abonos_estado_cuenta
   FOR DELETE TO authenticated USING (public.es_admin());
+CREATE POLICY abonos_ec_update ON public.abonos_estado_cuenta
+  FOR UPDATE TO authenticated USING (public.es_admin()) WITH CHECK (public.es_admin());
