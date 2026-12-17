@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, lazy, Suspense } from "react";
 import { createClient } from "@supabase/supabase-js";
 import {
   supabase,
@@ -31,6 +31,8 @@ import {
   setPermitirNumeroManual,
 } from "../../services/configuracion";
 import { hoyISO } from "../../utils/fecha";
+
+const SeccionAlmacenamiento = lazy(() => import("./SeccionAlmacenamiento"));
 
 function esHexValido(c) {
   return typeof c === "string" && /^#[0-9a-fA-F]{6}$/.test(c);
@@ -1064,6 +1066,7 @@ export default function AdminConfiguracion({ usuario }) {
             { k: "oficinas", l: "Oficinas" },
             { k: "sistema", l: "Sistema" },
             { k: "seguridad", l: "Seguridad" },
+            { k: "almacenamiento", l: "Almacenamiento" },
           ].map((t) => (
             <button
               key={t.k}
@@ -1631,6 +1634,13 @@ export default function AdminConfiguracion({ usuario }) {
               <SeccionPasswordUsuario />
             </div>
           </div>
+        )}
+
+        {/* ── Tab: Almacenamiento ─────────────────────────────────── */}
+        {tab === "almacenamiento" && (
+          <Suspense fallback={null}>
+            <SeccionAlmacenamiento />
+          </Suspense>
         )}
       </div>
 
