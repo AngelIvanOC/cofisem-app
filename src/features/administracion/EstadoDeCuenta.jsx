@@ -3,6 +3,8 @@ import ExcelJS from "exceljs";
 import { PieChart, Pie, Cell, ResponsiveContainer } from "recharts";
 import { supabase } from "../../supabaseClient";
 import { FileText, Loader2, Search, Download, Printer } from "lucide-react";
+import AbonosEstadoCuenta from "./AbonosEstadoCuenta";
+import { estaPagado } from "./abonosUtils";
 
 // Oficina E. Zapata: única oficina con dos operadoras; se desglosa una fila por operadora.
 const OFICINA_EZAPATA_ID = 1;
@@ -360,6 +362,9 @@ function PanelEstadoCuenta({ tab }) {
   const [datos, setDatos] = useState(null);
   const [polizasRaw, setPolizasRaw] = useState(null);
   const [rango, setRango] = useState({ s: "", e: "" });
+  // Mes consultado (solo en modo "Mes"): a él se ligan los abonos.
+  const [mesConsultado, setMesConsultado] = useState(null);
+  const [abonadoMes, setAbonadoMes] = useState(0);
   const [oficinas, setOficinas] = useState([]);
   const [usuariosZapata, setUsuariosZapata] = useState([]);
   const [operadores, setOperadores] = useState([]); // usuarios activos con rol OPERADOR, de TODAS las oficinas — usados por el detalle de primas
@@ -417,6 +422,8 @@ function PanelEstadoCuenta({ tab }) {
     setDatos(null);
     setPolizasRaw(null);
     setRango(r);
+    setMesConsultado(modo === "mes" ? { anio: selAnio, mes: selMes } : null);
+    setAbonadoMes(0);
     try {
       const { data, error } = await supabase
         .from("polizas")
@@ -492,6 +499,7 @@ function PanelEstadoCuenta({ tab }) {
   const grandTotal = stCarros + stMotos;
   const iva = grandTotal * IVA_PCT;
   const totalConIva = grandTotal + iva;
+  const mesPagado = mesConsultado !== null && estaPagado(totalConIva, abonadoMes);
   const periodo = rango.s ? formatPeriodo(rango.s, rango.e) : "";
 
   // ── Detalle de Primas — agrupación por oficina+operador y esquema de
@@ -1671,7 +1679,10 @@ function PanelEstadoCuenta({ tab }) {
                     TOTAL + IVA
                   </td>
                   <td
-                    className={`${CL_BORDER} px-3 py-2.5 text-center font-bold text-white bg-[#13193a]`}
+                    className={`${CL_BORDER} px-3 py-2.5 text-center font-bold text-white ${
+                      mesPagado ? "bg-green-600" : "bg-[#13193a]"
+                    }`}
+                    title={mesPagado ? "Mes pagado por completo" : undefined}
                   >
                     {fmt$(totalConIva)}
                   </td>
@@ -1680,6 +1691,23 @@ function PanelEstadoCuenta({ tab }) {
             </table>
           </div>
         </div>
+      )}
+
+      {/* Abonos del mes — registro de pagos recibidos y cuánto falta para
+          cubrir el TOTAL + IVA. No modifica el cuadro de arriba. */}
+      {datos !== null && !cargando && mesConsultado && (
+        <AbonosEstadoCuenta
+          key={`${mesConsultado.anio}-${mesConsultado.mes}`}
+          anio={mesConsultado.anio}
+          mes={mesConsultado.mes}
+          total={totalConIva}
+          onAbonadoChange={setAbonadoMes}
+        />
+      )}
+      {datos !== null && !cargando && !mesConsultado && (
+        <p className="px-1 text-xs text-gray-400">
+          Los pagos recibidos se registran por mes: consulta en modo "Mes" para ver y registrar los abonos.
+        </p>
       )}
 
       {/* Gráficas del detalle de primas — NO se muestran en la app; se
