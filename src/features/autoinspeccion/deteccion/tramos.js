@@ -4,52 +4,71 @@
 // de azul cuando la mayoría de sus puntos quedan a pocos pixeles de la
 // orilla de la máscara del vehículo.
 // ============================================================
-import { siluetaDe } from "../siluetas";
+import { siluetaDe, TRAMOS_POR_TRAZO } from "../siluetas";
 import { cercaDeOrilla } from "./segmentador";
 
 export const VB_W = 400;
 export const VB_H = 225;
 
-// Ángulos donde se exige la coincidencia de tramos.
+// Ángulos donde se exige la coincidencia con la silueta.
 export const ANGULOS_CON_SILUETA = new Set([
   "frontal",
   "trasera",
+  "lateral_izq_del",
+  "lateral_izq_tras",
+  "lateral_der_del",
+  "lateral_der_tras",
   "lateral_izq",
   "lateral_der",
   "tres_cuartos_del_izq",
   "tres_cuartos_tras_der",
 ]);
 
-// Ángulos de cristales: solo se pide que haya un vehículo en cuadro.
+// Ángulos de cristales (anteriores): solo se pide que haya un vehículo en cuadro.
 export const ANGULOS_CON_VEHICULO = new Set([...ANGULOS_CON_SILUETA, "parabrisas", "medallon"]);
+
+// Medios laterales: el vehículo sale del cuadro por el lado abierto.
+const LADO_ABIERTO = {
+  lateral_izq_del: "der",
+  lateral_izq_tras: "izq",
+  lateral_der_del: "izq",
+  lateral_der_tras: "der",
+};
 
 const cache = new Map();
 
-/** Puntos de muestra (en coordenadas del viewBox) de los tramos evaluables. */
-export function puntosDeSilueta(tipo, angulo, paso = 9) {
+/**
+ * Parte el trazo único de la silueta en TRAMOS_POR_TRAZO tramos de
+ * igual longitud y devuelve sus puntos de muestra (coordenadas del viewBox).
+ */
+export function puntosDeSilueta(tipo, angulo, paso = 8) {
   const k = `${tipo}:${angulo}`;
   if (cache.has(k)) return cache.get(k);
-  const { tramos, espejo } = siluetaDe(tipo, angulo);
+  const { d, espejo, sinTramos } = siluetaDe(tipo, angulo);
+  const out = [];
+  if (sinTramos) {
+    cache.set(k, out);
+    return out;
+  }
   const ns = "http://www.w3.org/2000/svg";
   const svg = document.createElementNS(ns, "svg");
   svg.setAttribute("viewBox", `0 0 ${VB_W} ${VB_H}`);
   svg.style.cssText = "position:absolute;width:0;height:0;overflow:hidden;visibility:hidden";
   document.body.appendChild(svg);
-  const out = [];
   try {
-    for (const t of tramos) {
-      if (t.interno || t.sutil) continue;
-      const p = document.createElementNS(ns, "path");
-      p.setAttribute("d", t.d);
-      svg.appendChild(p);
-      const L = p.getTotalLength();
-      const n = Math.max(4, Math.round(L / paso));
+    const p = document.createElementNS(ns, "path");
+    p.setAttribute("d", d);
+    svg.appendChild(p);
+    const L = p.getTotalLength();
+    const n = TRAMOS_POR_TRAZO;
+    const m = Math.max(4, Math.round(L / n / paso));
+    for (let t = 0; t < n; t++) {
       const puntos = [];
-      for (let i = 0; i <= n; i++) {
-        const q = p.getPointAtLength((L * i) / n);
+      for (let i = 0; i <= m; i++) {
+        const q = p.getPointAtLength((L * (t + i / m)) / n);
         puntos.push([espejo ? VB_W - q.x : q.x, q.y]);
       }
-      out.push({ id: t.id, puntos });
+      out.push({ id: t, puntos });
     }
   } finally {
     svg.remove();
@@ -83,10 +102,12 @@ export function crearMapeo(cajaSvg, cajaVideo, video, seg) {
 }
 
 /** Devuelve { ok: Set<id>, fraccion } según los tramos que coinciden. */
-export function evaluarTramos(seg, tramos, mapeo, { radio, minPuntos = 0.6 } = {}) {
+export function evaluarTramos(seg, tramos, mapeo, { radio, minPuntos = 0.5 } = {}) {
   const ok = new Set();
   if (!seg || !mapeo || !tramos.length) return { ok, fraccion: 0 };
-  const r = radio ?? Math.max(3, Math.round(seg.w * 0.03));
+  // Tolerancia amplia (~5 % del ancho): cada modelo es distinto y la
+  // silueta es solo una guía genérica.
+  const r = radio ?? Math.max(4, Math.round(seg.w * 0.05));
   for (const t of tramos) {
     let cerca = 0;
     for (const p of t.puntos) {
@@ -110,10 +131,14 @@ export function evaluarVehiculo(seg, angulo, tipo, aspectoFuente = 16 / 9) {
   if (!ANGULOS_CON_SILUETA.has(angulo)) return null;
 
   const t = seg.toca;
-  const cortado = t.izq > 0.18 || t.der > 0.18 || t.arriba > 0.25 || t.abajo > 0.6;
+  const abierto = LADO_ABIERTO[angulo];
+  const cortado = (abierto !== "izq" && t.izq > 0.18) || (abierto !== "der" && t.der > 0.18) || t.arriba > 0.25 || t.abajo > 0.6;
   if (cortado) {
     return { codigo: "cortado", mensaje: "Parte del vehículo está cortada. Aléjate un poco para que quepa completo." };
   }
+
+  // En los medios laterales el vehículo sale del cuadro: no se mide la proporción.
+  if (abierto) return null;
 
   const { x0, y0, x1, y1 } = seg.bbox;
   // La máscara es cuadrada aunque la foto no: se corrige con el aspecto real.

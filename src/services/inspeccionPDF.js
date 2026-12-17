@@ -1,6 +1,6 @@
 // Genera y descarga el informe PDF de una autoinspección.
 import { ESTATUS, fmtFechaHora } from "./inspecciones";
-import { angulosDe, labelAngulo } from "../features/autoinspeccion/angulos";
+import { ordenFotos, labelAngulo } from "../features/autoinspeccion/angulos";
 
 async function aDataURL(url) {
   const r = await fetch(url);
@@ -23,7 +23,7 @@ export async function descargarInformePDF(i, fotos) {
   ]);
   const porAngulo = Object.fromEntries(fotos.map((f) => [f.angulo, f]));
   const lista = await Promise.all(
-    angulosDe(i.tipo_vehiculo).map(async (a) => {
+    ordenFotos(i.tipo_vehiculo, fotos).map(async (a) => {
       const f = porAngulo[a];
       const src = f?.url ? await aDataURL(f.url).catch(() => null) : null;
       const geo = f?.latitud != null ? ` · ${f.latitud.toFixed(5)}, ${f.longitud.toFixed(5)}` : "";
