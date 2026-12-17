@@ -4,15 +4,21 @@ import { Camera, Check } from "lucide-react";
 import { labelAngulo } from "./angulos";
 
 // Posición (en %) de cada botón alrededor del vehículo (frente arriba).
+// Esquema de 6 fotos: frente, atrás y dos por lado (mitad delantera y trasera).
 const POS = {
   frontal: { left: 50, top: 4 },
-  tres_cuartos_del_izq: { left: 12, top: 14 },
-  parabrisas: { left: 50, top: 30 },
+  lateral_izq_del: { left: 10, top: 32 },
+  lateral_izq_tras: { left: 10, top: 68 },
+  lateral_der_del: { left: 90, top: 32 },
+  lateral_der_tras: { left: 90, top: 68 },
+  trasera: { left: 50, top: 96 },
   lateral_izq: { left: 8, top: 50 },
   lateral_der: { left: 92, top: 50 },
+  // Ángulos anteriores (inspecciones creadas antes del cambio).
+  tres_cuartos_del_izq: { left: 12, top: 14 },
+  parabrisas: { left: 50, top: 30 },
   medallon: { left: 50, top: 70 },
   tres_cuartos_tras_der: { left: 88, top: 86 },
-  trasera: { left: 50, top: 96 },
 };
 
 function AutoArriba({ moto }) {

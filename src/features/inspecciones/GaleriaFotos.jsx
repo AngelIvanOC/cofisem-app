@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Loader2, MapPin, Download, X, ChevronLeft, ChevronRight, ImageOff, FileText } from "lucide-react";
 import { fetchFotosInspeccion, fmtFechaHora } from "../../services/inspecciones";
-import { angulosDe, labelAngulo } from "../autoinspeccion/angulos";
+import { ordenFotos, labelAngulo } from "../autoinspeccion/angulos";
 
 export default function GaleriaFotos({ inspeccion, version = 0 }) {
   const [fotos, setFotos] = useState(null);
@@ -31,7 +31,7 @@ export default function GaleriaFotos({ inspeccion, version = 0 }) {
     };
   }, [inspeccion.id, version]);
 
-  const orden = angulosDe(inspeccion.tipo_vehiculo);
+  const orden = ordenFotos(inspeccion.tipo_vehiculo, fotos ?? []);
   const porAngulo = Object.fromEntries((fotos ?? []).map((f) => [f.angulo, f]));
   const conFoto = orden.filter((a) => porAngulo[a]?.url);
 

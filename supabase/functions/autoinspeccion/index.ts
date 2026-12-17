@@ -33,10 +33,10 @@ const BUCKET = "inspecciones";
 
 // Mantener en sync con src/features/autoinspeccion/angulos.js
 const ANGULOS: Record<string, string[]> = {
+  // 6 exteriores (frente, atrás y dos por lado) + VIN + odómetro.
   auto: [
-    "frontal", "trasera", "lateral_izq", "lateral_der",
-    "tres_cuartos_del_izq", "tres_cuartos_tras_der",
-    "parabrisas", "medallon", "vin", "odometro",
+    "frontal", "lateral_izq_del", "lateral_izq_tras", "trasera",
+    "lateral_der_tras", "lateral_der_del", "vin", "odometro",
   ],
   moto: ["frontal", "trasera", "lateral_izq", "lateral_der", "vin", "odometro"],
 };

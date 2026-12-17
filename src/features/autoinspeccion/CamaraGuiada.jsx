@@ -21,7 +21,7 @@ import { leerOdometro, leerVin } from "./deteccion/ocr";
 
 const LADO_MAX = 1600;
 const INTENTOS_PARA_FORZAR = 3;
-const FRACCION_TRAMOS = 0.7; // "casi todos los tramos en azul"
+const FRACCION_TRAMOS = 0.6; // la mayor parte del trazo en azul (guía genérica)
 const SEG_PARA_DESBLOQUEAR = 20; // si no se logra, se permite tomar igual
 const MS_ANALISIS = 140; // ~7 análisis por segundo
 
@@ -277,7 +277,7 @@ export default function CamaraGuiada({ tipo, angulo, serie, onCapturada, onCerra
             <div className="grid grid-cols-2 gap-3 w-full text-left text-xs">
               <div className="rounded-xl bg-emerald-500/15 border border-emerald-400/30 p-3">
                 <p className="font-bold text-emerald-300 mb-1">Así sí</p>
-                <p className="text-white/70">Vehículo completo dentro de la guía, con buena luz y enfocado.</p>
+                <p className="text-white/70">{info.asiSi ?? "Vehículo dentro de la guía, con buena luz y enfocado."}</p>
               </div>
               <div className="rounded-xl bg-red-500/15 border border-red-400/30 p-3">
                 <p className="font-bold text-red-300 mb-1">Así no</p>
