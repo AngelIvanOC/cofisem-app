@@ -72,3 +72,26 @@ export async function actualizarCliente(id, form) {
   if (error) throw error;
   return data;
 }
+
+// Actualización rápida de datos de contacto/identificación (modal de
+// verificación al renovar). Solo manda los campos recibidos; vacío → null.
+export async function actualizarDatosContactoCliente(id, campos) {
+  const limpiar = (v, mayus) => {
+    const s = (v ?? "").trim();
+    if (!s) return null;
+    return mayus ? s.toUpperCase() : s;
+  };
+  const update = {};
+  if ("rfc" in campos)      update.rfc      = limpiar(campos.rfc, true);
+  if ("curp" in campos)     update.curp     = limpiar(campos.curp, true);
+  if ("telefono" in campos) update.telefono = limpiar(campos.telefono, false);
+  if (!Object.keys(update).length) return null;
+  const { data, error } = await supabase
+    .from("clientes")
+    .update(update)
+    .eq("id", id)
+    .select("id, rfc, curp, telefono")
+    .single();
+  if (error) throw error;
+  return data;
+}

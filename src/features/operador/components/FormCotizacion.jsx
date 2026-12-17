@@ -52,6 +52,7 @@ import StepBar from "./StepBar";
 import ModalNuevoAsegurado from "./ModalNuevoAsegurado";
 import ModalNuevoConcesionario from "./ModalNuevoConcesionario";
 import ModalNuevoVendedor from "./ModalNuevoVendedor";
+import ModalVerificarCliente from "./ModalVerificarCliente";
 import AlertaAdeudo from "./AlertaAdeudo";
 import {
   fetchAdeudosPrevios,
@@ -618,6 +619,18 @@ export default function FormCotizacion({
 
   const esSubsecuente = cotizacionInicial?.esSubsecuente === true;
   const esRenovacion = cotizacionInicial?.esRenovacion === true;
+
+  // Al entrar al paso 1 de una renovación se pide verificar RFC, CURP y
+  // teléfono del cliente (actualización de cartera). Se muestra una sola vez
+  // por apertura del wizard, cuando ya cargó la lista de clientes.
+  const [verificarClienteAbierto, setVerificarClienteAbierto] = useState(false);
+  const verificacionMostrada = useRef(false);
+  useEffect(() => {
+    if (verificacionMostrada.current) return;
+    if (!esRenovacion || paso !== 1 || loadingDB || !clienteSel) return;
+    verificacionMostrada.current = true;
+    setVerificarClienteAbierto(true);
+  }, [esRenovacion, paso, loadingDB, clienteSel]);
 
   const canNext = {
     1: !!form.coberturaId,
@@ -2242,6 +2255,18 @@ export default function FormCotizacion({
           onGuardar={onGuardarConcesionario}
           clienteId={form.clienteId}
           usuarioId={usuario?.id}
+        />
+      )}
+      {verificarClienteAbierto && clienteSel && (
+        <ModalVerificarCliente
+          cliente={clienteSel}
+          serie={form.serie}
+          onClose={() => setVerificarClienteAbierto(false)}
+          onActualizado={(data) =>
+            setClientes((cs) =>
+              cs.map((c) => (c.id === data.id ? { ...c, ...data } : c)),
+            )
+          }
         />
       )}
       {modalVend && (
