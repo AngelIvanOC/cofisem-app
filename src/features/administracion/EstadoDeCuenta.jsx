@@ -1680,7 +1680,7 @@ function PanelEstadoCuenta({ tab }) {
                   </td>
                   <td
                     className={`${CL_BORDER} px-3 py-2.5 text-center font-bold text-white ${
-                      mesPagado ? "bg-green-600" : "bg-[#13193a]"
+                      mesPagado ? "bg-emerald-600" : "bg-[#13193a]"
                     }`}
                     title={mesPagado ? "Mes pagado por completo" : undefined}
                   >
