@@ -14,6 +14,7 @@ export default function Clientes({ usuario }) {
   const [loading,   setLoading]   = useState(true);
   const [error,     setError]     = useState(null);
   const [busqueda,  setBusqueda]  = useState("");
+  const [tipo,      setTipo]      = useState("");
   const [modal,     setModal]     = useState(null);
   const [form,      setForm]      = useState(EMPTY_FORM);
   const [editId,    setEditId]    = useState(null);
@@ -37,12 +38,12 @@ export default function Clientes({ usuario }) {
 
   const filtrados = useMemo(() => {
     const q = busqueda.toLowerCase();
-    return clientes.filter(c =>
+    return clientes.filter(c => (!tipo || c.tipo === tipo) && (
       (c.nombre + " " + (c.apellido || "")).toLowerCase().includes(q) ||
       (c.rfc || "").toLowerCase().includes(q) ||
       (c.telefono || "").includes(q)
-    );
-  }, [clientes, busqueda]);
+    ));
+  }, [clientes, busqueda, tipo]);
 
   const { paginated: clientesPag, page: pageC, setPage: setPageC, totalPages: totalPagesC, total: totalC } = usePagination(filtrados);
 
@@ -90,7 +91,7 @@ export default function Clientes({ usuario }) {
         <div>
           <h1 className="text-2xl font-bold text-[#13193a]">Clientes</h1>
           <p className="text-gray-400 text-sm mt-0.5">
-            {loading ? "Cargando..." : `${filtrados.length} asegurados registrados`}
+            {loading ? "Cargando..." : `${filtrados.length} ${tipo === "CONDUCTOR" ? "conductores habituales" : tipo === "ASEGURADO" ? "asegurados" : "clientes"} registrados`}
           </p>
         </div>
         <button onClick={abrirNuevo}
@@ -116,25 +117,34 @@ export default function Clientes({ usuario }) {
               placeholder="Buscar por nombre, RFC o teléfono..."
               className="w-full pl-10 pr-4 py-2 rounded-xl border border-gray-200 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-[#13193a]/15 focus:border-[#13193a] bg-white"/>
           </div>
+          <select value={tipo} onChange={e => setTipo(e.target.value)}
+            className="px-3 py-2 rounded-xl border border-gray-200 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-[#13193a]/15 focus:border-[#13193a] bg-white">
+            <option value="">Todos los tipos</option>
+            <option value="ASEGURADO">Asegurados</option>
+            <option value="CONDUCTOR">Conductores habituales</option>
+          </select>
         </div>
 
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
               <tr className="bg-gray-50/80 border-b border-gray-100">
-                {["Nombre","RFC","Teléfono","Email","Estatus",""].map(h => (
+                {["Nombre","Tipo","RFC","Teléfono","Email","Estatus",""].map(h => (
                   <th key={h} className="text-left text-[11px] font-semibold text-gray-400 uppercase tracking-wide px-5 py-3">{h}</th>
                 ))}
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-50">
               {loading ? (
-                <tr><td colSpan={6} className="text-center py-12 text-sm text-gray-400">Cargando clientes...</td></tr>
+                <tr><td colSpan={7} className="text-center py-12 text-sm text-gray-400">Cargando clientes...</td></tr>
               ) : filtrados.length === 0 ? (
-                <tr><td colSpan={6} className="text-center py-12 text-sm text-gray-400">No se encontraron clientes.</td></tr>
+                <tr><td colSpan={7} className="text-center py-12 text-sm text-gray-400">No se encontraron clientes.</td></tr>
               ) : clientesPag.map(c => (
                 <tr key={c.id} className="hover:bg-gray-50/60 transition-colors">
                   <td className="px-5 py-2 text-sm font-semibold text-[#13193a]">{c.nombre} {c.apellido || ""}</td>
+                  <td className="px-5 py-2 text-[11px] font-semibold text-gray-500 whitespace-nowrap">
+                    {c.tipo === "CONDUCTOR" ? `Conductor${c.sexo ? ` · ${c.sexo}` : ""}` : "Asegurado"}
+                  </td>
                   <td className="px-5 py-2 font-mono text-xs text-gray-600">{c.rfc}</td>
                   <td className="px-5 py-2 text-xs text-gray-600">{c.telefono}</td>
                   <td className="px-5 py-2 text-xs text-gray-500">{c.email}</td>
@@ -146,12 +156,12 @@ export default function Clientes({ usuario }) {
                     </span>
                   </td>
                   <td className="px-5 py-2">
-                    <button onClick={() => abrirEditar(c)}
+                    {c.tipo !== "CONDUCTOR" && <button onClick={() => abrirEditar(c)}
                       className="w-7 h-7 rounded-lg text-gray-300 hover:text-[#13193a] hover:bg-gray-100 flex items-center justify-center transition-colors">
                       <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
                         <path strokeLinecap="round" strokeLinejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z"/>
                       </svg>
-                    </button>
+                    </button>}
                   </td>
                 </tr>
               ))}

@@ -786,6 +786,7 @@ export async function renovarPoliza(polizaId, creadoPor) {
     en_letras:          original.en_letras,
     cp_asegurado:       original.cp_asegurado,
     uso_tarifario:      original.uso_tarifario,
+    conductor_id:       original.conductor_id ?? null,
     conductor_habitual: original.conductor_habitual,
     conductor_sexo:     original.conductor_sexo,
     conductor_edad:     original.conductor_edad,

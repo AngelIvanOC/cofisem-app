@@ -113,6 +113,7 @@ export default function OperadorDashboard({ usuario }) {
             .order("fecha_fin", { ascending: true }).limit(5)),
 
           supabase.from("clientes").select("id", { count: "exact", head: true })
+          .eq("tipo", "ASEGURADO")
             .eq("creado_por", usuario?.id)
             .gte("created_at", `${inicioMes}T00:00:00${TZ_OFFSET}`),
 

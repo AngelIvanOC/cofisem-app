@@ -1,11 +1,16 @@
 import { supabase } from "../supabaseClient";
 import { traerTodoConError } from "../utils/supabasePaginado";
 
-export async function fetchClientes() {
-  const { data, error } = await traerTodoConError(() => supabase
-    .from("clientes")
-    .select("id, nombre, apellido, rfc, curp, telefono, email, direccion, calle, numero_ext, numero_int, colonia, ciudad, estado, cp, activo, polizas(id)")
-    .order("nombre"));
+// tipo: "ASEGURADO" (al cotizar), "CONDUCTOR" o null (todos, pantalla Clientes).
+export async function fetchClientes({ tipo = null } = {}) {
+  const { data, error } = await traerTodoConError(() => {
+    let q = supabase
+      .from("clientes")
+      .select("id, nombre, apellido, rfc, curp, telefono, email, direccion, calle, numero_ext, numero_int, colonia, ciudad, estado, cp, activo, tipo, sexo, polizas(id)")
+      .order("nombre");
+    if (tipo) q = q.eq("tipo", tipo);
+    return q;
+  });
   if (error) throw error;
   return data.map(c => ({ ...c, polizasCount: c.polizas?.length ?? 0 }));
 }
@@ -94,4 +99,48 @@ export async function actualizarDatosContactoCliente(id, campos) {
     .single();
   if (error) throw error;
   return data;
+}
+
+// ── Conductor habitual ────────────────────────────────────────
+// El conductor habitual se guarda en clientes con tipo = 'CONDUCTOR'
+// (no aparece al cotizar ni en el conteo de asegurados). Si ya existe un
+// conductor con el mismo nombre completo se reutiliza ese registro.
+export async function guardarConductorHabitual(polizaId, datos, creadoPor) {
+  const nombre   = (datos.nombre || "").toUpperCase().trim();
+  const apellido = [datos.apellido1, datos.apellido2]
+    .map((s) => (s || "").toUpperCase().trim()).filter(Boolean).join(" ") || null;
+  const sexo = datos.sexo || null;
+  const edad = datos.edad ? String(parseInt(datos.edad, 10)) : null;
+  if (!nombre) throw new Error("Falta el nombre del conductor");
+
+  let q = supabase.from("clientes").select("id").eq("tipo", "CONDUCTOR").eq("nombre", nombre);
+  q = apellido ? q.eq("apellido", apellido) : q.is("apellido", null);
+  const { data: existentes, error: errBus } = await q.limit(1);
+  if (errBus) throw errBus;
+
+  let conductorId = existentes?.[0]?.id ?? null;
+  if (conductorId) {
+    const { error } = await supabase.from("clientes").update({ sexo }).eq("id", conductorId);
+    if (error) throw error;
+  } else {
+    const { data, error } = await supabase
+      .from("clientes")
+      .insert({ nombre, apellido, sexo, tipo: "CONDUCTOR", creado_por: creadoPor || null })
+      .select("id")
+      .single();
+    if (error) throw error;
+    conductorId = data.id;
+  }
+
+  const { error: errPol } = await supabase
+    .from("polizas")
+    .update({
+      conductor_id:       conductorId,
+      conductor_habitual: [nombre, apellido].filter(Boolean).join(" "),
+      conductor_sexo:     sexo,
+      conductor_edad:     edad,
+    })
+    .eq("id", polizaId);
+  if (errPol) throw errPol;
+  return conductorId;
 }

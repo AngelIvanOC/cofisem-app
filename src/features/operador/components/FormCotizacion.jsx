@@ -222,7 +222,7 @@ export default function FormCotizacion({
   }, []);
 
   useEffect(() => {
-    Promise.all([fetchClientes(), fetchVendedores()])
+    Promise.all([fetchClientes({ tipo: "ASEGURADO" }), fetchVendedores()])
       .then(([cls, vds]) => {
         setClientes(cls);
         setVendedores(vds);

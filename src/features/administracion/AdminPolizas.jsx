@@ -19,7 +19,9 @@ import {
   fetchOperadoresPorOficina,
 } from "../../services/usuarios";
 import { fetchConfigCostos, desglosePrimaCobertura } from "../../services/configuracion";
-import { actualizarNombreCliente } from "../../services/clientes";
+import { actualizarNombreCliente, guardarConductorHabitual } from "../../services/clientes";
+import CamposConductor from "../operador/components/CamposConductor";
+import { CONDUCTOR_VACIO, conductorValido, nombreConductor, datosConductor } from "../operador/constants/conductor";
 import { actualizarNombreConcesionario, vincularConcesionario, fetchConcesionariosByCliente } from "../../services/concesionarios";
 import ModalNuevoConcesionario from "../operador/components/ModalNuevoConcesionario";
 import { hoyISO } from "../../utils/fecha";
@@ -73,6 +75,10 @@ function buildDescripcionEndoso(tipo, oldValue, newValue) {
       return `SE HACE CAMBIO DE CONCESIONARIO DE ${ov} A QUEDAR COMO ${nv}`;
     case "Agregar concesionario":
       return `SE AGREGA CONCESIONARIO QUEDANDO COMO ${nv}`;
+    case "Cambio de conductor habitual":
+      return `SE HACE CAMBIO DE CONDUCTOR HABITUAL DE ${ov} A QUEDAR COMO ${nv}`;
+    case "Agregar conductor habitual":
+      return `SE AGREGA CONDUCTOR HABITUAL QUEDANDO COMO ${nv}`;
     default:
       return nv;
   }
@@ -117,6 +123,7 @@ const FORM_VACIO = {
   concNombre: "",
   concApellido1: "",
   concApellido2: "",
+  ...CONDUCTOR_VACIO,
 };
 
 function ModalEndoso({ poliza, usuario, onClose, onDone }) {
@@ -168,6 +175,7 @@ function ModalEndoso({ poliza, usuario, onClose, onDone }) {
           concNombre: conc?.nombre || "",
           concApellido1: conc?.apellido1 || "",
           concApellido2: conc?.apellido2 || "",
+          ...CONDUCTOR_VACIO,
         });
       } catch (e) {
         console.error(e);
@@ -185,6 +193,7 @@ function ModalEndoso({ poliza, usuario, onClose, onDone }) {
     ...(perms.asegurado ? ["Cambio de asegurado"] : []),
     ...(perms.concesionario ? ["Cambio de concesionario"] : []),
     ...(perms.agregarConcesionario ? ["Agregar concesionario"] : []),
+    full?.conductor_habitual ? "Cambio de conductor habitual" : "Agregar conductor habitual",
   ];
 
   const esPersona =
@@ -206,6 +215,9 @@ function ModalEndoso({ poliza, usuario, onClose, onDone }) {
           return form.concNombre.trim() && form.concApellido1.trim();
         case "Agregar concesionario":
           return !!concesionarioSelId;
+        case "Cambio de conductor habitual":
+        case "Agregar conductor habitual":
+          return conductorValido(form);
         default:
           return false;
       }
@@ -260,6 +272,11 @@ function ModalEndoso({ poliza, usuario, onClose, onDone }) {
       case "Agregar concesionario": {
         const nuevoConc = concesionariosCliente.find((c) => c.id === concesionarioSelId);
         return nuevoConc ? buildDescripcionEndoso(tipo, null, nuevoConc.label) : "";
+      }
+      case "Cambio de conductor habitual":
+      case "Agregar conductor habitual": {
+        const nuevo = nombreConductor(form);
+        return nuevo ? buildDescripcionEndoso(tipo, full.conductor_habitual, nuevo) : "";
       }
       default:
         return "";
@@ -332,6 +349,10 @@ function ModalEndoso({ poliza, usuario, onClose, onDone }) {
           break;
         case "Agregar concesionario":
           await vincularConcesionario(poliza.id, concesionarioSelId);
+          break;
+        case "Cambio de conductor habitual":
+        case "Agregar conductor habitual":
+          await guardarConductorHabitual(poliza.id, datosConductor(form), usuario?.id);
           break;
         default:
           break;
@@ -619,6 +640,17 @@ function ModalEndoso({ poliza, usuario, onClose, onDone }) {
                   />
                 </div>
               </div>
+            )}
+
+            {(tipo === "Cambio de conductor habitual" || tipo === "Agregar conductor habitual") && (
+              <CamposConductor
+                form={form}
+                set={set}
+                inpCls={inpCls}
+                actual={full.conductor_habitual
+                  ? [full.conductor_habitual, full.conductor_sexo, full.conductor_edad && `${full.conductor_edad} AÑOS`].filter(Boolean).join(" · ")
+                  : null}
+              />
             )}
 
             {/* Preview descripción PDF */}
