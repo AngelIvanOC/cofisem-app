@@ -17,6 +17,8 @@ const EMPTY = {
   calle: "",
   numeroExt: "",
   numeroInt: "",
+  sexo: "",
+  edad: "",
 };
 
 function Campo({ label, value, onChange, placeholder, type = "text", req }) {
@@ -37,7 +39,9 @@ function Campo({ label, value, onChange, placeholder, type = "text", req }) {
   );
 }
 
-export default function ModalNuevoAsegurado({ onClose, onGuardar, usuarioId }) {
+// conductor = true: alta desde el endoso de conductor habitual. Mismo
+// formulario + sexo y edad (se guardan en la póliza, no en clientes).
+export default function ModalNuevoAsegurado({ onClose, onGuardar, usuarioId, conductor = false }) {
   const [form, setForm] = useState(EMPTY);
   const [saving, setSaving] = useState(false);
   const setF = (k, v) => setForm((f) => ({ ...f, [k]: v }));
@@ -47,7 +51,8 @@ export default function ModalNuevoAsegurado({ onClose, onGuardar, usuarioId }) {
   const canSave = !!(
     form.nombre && form.apellido1 && form.apellido2 &&
     form.rfc && form.curp &&
-    form.cp && form.estado && form.municipio && form.colonia && form.calle && form.numeroExt
+    form.cp && form.estado && form.municipio && form.colonia && form.calle && form.numeroExt &&
+    (!conductor || (form.sexo && Number(form.edad) >= 18 && Number(form.edad) <= 99))
   );
 
   const guardar = async () => {
@@ -55,7 +60,11 @@ export default function ModalNuevoAsegurado({ onClose, onGuardar, usuarioId }) {
     setSaving(true);
     try {
       const cliente = await crearCliente(form, usuarioId);
-      onGuardar({ ...cliente, polizasCount: 0 });
+      onGuardar({
+        ...cliente,
+        polizasCount: 0,
+        ...(conductor ? { sexo: form.sexo, edad: form.edad } : {}),
+      });
     } catch (e) {
       alert("Error al registrar asegurado: " + e.message);
     } finally {
@@ -79,10 +88,10 @@ export default function ModalNuevoAsegurado({ onClose, onGuardar, usuarioId }) {
         <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100 sticky top-0 bg-white z-10">
           <div>
             <h2 className="text-base font-bold text-[#13193a]">
-              Nuevo asegurado
+              {conductor ? "Nuevo conductor habitual" : "Nuevo asegurado"}
             </h2>
             <p className="text-xs text-gray-400 mt-0.5">
-              Registra un nuevo asegurado
+              {conductor ? "Se registra en clientes y queda como conductor de la póliza" : "Registra un nuevo asegurado"}
             </p>
           </div>
           <button
@@ -134,6 +143,32 @@ export default function ModalNuevoAsegurado({ onClose, onGuardar, usuarioId }) {
                 placeholder="Apellido materno"
                 req
               />
+              {conductor && (
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-[11px] font-bold text-gray-400 uppercase tracking-wide mb-1.5">
+                      Sexo<span className="text-red-400 ml-0.5">*</span>
+                    </label>
+                    <select
+                      value={form.sexo}
+                      onChange={(e) => setF("sexo", e.target.value)}
+                      className="w-full px-3 py-2.5 rounded-xl border border-gray-200 bg-white text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-[#13193a]/15 focus:border-[#13193a] transition-all"
+                    >
+                      <option value="">Selecciona</option>
+                      <option value="M">MASCULINO</option>
+                      <option value="F">FEMENINO</option>
+                    </select>
+                  </div>
+                  <Campo
+                    label="Edad"
+                    type="number"
+                    value={form.edad}
+                    onChange={(v) => setF("edad", v.replace(/\D/g, "").slice(0, 2))}
+                    placeholder="Años"
+                    req
+                  />
+                </div>
+              )}
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-1">
               <Campo
@@ -209,7 +244,7 @@ export default function ModalNuevoAsegurado({ onClose, onGuardar, usuarioId }) {
             disabled={!canSave || saving}
             className="flex-1 py-2.5 rounded-xl bg-[#13193a] hover:bg-[#1e2a50] text-white text-sm font-bold disabled:opacity-40 transition-all"
           >
-            {saving ? "Registrando…" : "Registrar asegurado"}
+            {saving ? "Registrando…" : conductor ? "Registrar conductor" : "Registrar asegurado"}
           </button>
         </div>
       </div>
