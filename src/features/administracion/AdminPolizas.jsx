@@ -352,7 +352,7 @@ function ModalEndoso({ poliza, usuario, onClose, onDone }) {
           break;
         case "Cambio de conductor habitual":
         case "Agregar conductor habitual":
-          await guardarConductorHabitual(poliza.id, datosConductor(form), usuario?.id);
+          await guardarConductorHabitual(poliza.id, datosConductor(form));
           break;
         default:
           break;
@@ -647,6 +647,7 @@ function ModalEndoso({ poliza, usuario, onClose, onDone }) {
                 form={form}
                 set={set}
                 inpCls={inpCls}
+                usuarioId={usuario?.id}
                 actual={full.conductor_habitual
                   ? [full.conductor_habitual, full.conductor_sexo, full.conductor_edad && `${full.conductor_edad} AÑOS`].filter(Boolean).join(" · ")
                   : null}

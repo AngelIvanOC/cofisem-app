@@ -155,7 +155,6 @@ export default function AdminDashboard({ usuario }) {
           .not("polizas.estatus", "in", "(CANCELADA,ANULADA)"),
 
         supabase.from("clientes").select("id", { count: "exact", head: true })
-          .eq("tipo", "ASEGURADO")
           .gte("created_at", `${inicioMes}T00:00:00${TZ_OFFSET}`),
 
         supabase.from("polizas")
