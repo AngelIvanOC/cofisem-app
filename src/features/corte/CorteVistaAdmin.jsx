@@ -8,7 +8,8 @@ import CorteOperador from "./CorteOperador";
 // /corte/ver?oficina=ID&fecha=YYYY-MM-DD — administración / analista ven el
 // corte de una oficina exactamente como lo ve su encargada (tabla completa
 // con sus dos pestañas, resumen, entrega de efectivo y comprobante), sin
-// ninguna acción. Se abre desde Revisión de corte ("Ver corte completo").
+// ninguna acción. Se abre desde Revisión de corte ("Ver corte completo")
+// y desde Buscar pólizas ("Ver corte" de una cuota).
 export default function CorteVistaAdmin() {
   const [searchParams] = useSearchParams();
   const oficinaId = Number(searchParams.get("oficina")) || null;
@@ -49,7 +50,12 @@ export default function CorteVistaAdmin() {
     };
   }, [oficinaId]);
 
-  const volver = `/corte/analista?oficina=${oficinaId ?? ""}${fecha ? `&fecha=${fecha}` : ""}`;
+  // Se abre desde Revisión de corte o desde Buscar pólizas (desde=buscar,
+  // con la búsqueda en q para regresar a la misma póliza).
+  const desdeBuscar = searchParams.get("desde") === "buscar";
+  const volver = desdeBuscar
+    ? `/polizas/buscar?q=${encodeURIComponent(searchParams.get("q") || "")}${searchParams.get("poliza") ? `&poliza=${searchParams.get("poliza")}` : ""}`
+    : `/corte/analista?oficina=${oficinaId ?? ""}${fecha ? `&fecha=${fecha}` : ""}`;
 
   return (
     <div className="min-h-full bg-gray-50">
@@ -59,7 +65,7 @@ export default function CorteVistaAdmin() {
           className="inline-flex items-center gap-1 text-sm font-semibold text-[#1447e6] hover:underline"
         >
           <ChevronLeft className="w-4 h-4" />
-          Volver a Revisión de corte
+          {desdeBuscar ? "Volver a Buscar pólizas" : "Volver a Revisión de corte"}
         </Link>
       </div>
       {errorMsg ? (

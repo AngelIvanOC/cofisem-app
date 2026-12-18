@@ -56,6 +56,7 @@ const CorteHistorial = lazy(() => import("./features/corte/CorteHistorial"));
 const PagosOperador = lazy(() => import("./features/pagos/PagosOperador"));
 const PagosAnalista = lazy(() => import("./features/pagos/PagosAnalista"));
 const PoliciasDia = lazy(() => import("./features/cofisem/PoliciasDia"));
+const BuscarPolizas = lazy(() => import("./features/cofisem/BuscarPolizas"));
 const Comisiones = lazy(() => import("./features/cofisem/Comisiones"));
 const ReporteComisiones = lazy(
   () => import("./features/cofisem/ReporteComisiones"),
@@ -464,6 +465,17 @@ export default function App() {
                 <SoloEncargadoCofisem rolNombre={rolNombre} usuario={usuario}>
                   <PoliciasDia usuario={usuario} />
                 </SoloEncargadoCofisem>
+              }
+            />
+            {/* Buscar una póliza de cualquier oficina y ver dónde está cada cuota. */}
+            <Route
+              path="/polizas/buscar"
+              element={
+                ["ADMINISTRACION", "ANALISTA"].includes(rolNombre) ? (
+                  <BuscarPolizas />
+                ) : (
+                  <Navigate to="/accesos" replace />
+                )
               }
             />
             <Route
