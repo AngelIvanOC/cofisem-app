@@ -1,8 +1,9 @@
 import { useState } from "react";
 import Swal from "sweetalert2";
-import { Copy, Check, Mail, MessageCircle, Clock, Ban, Loader2 } from "lucide-react";
+import { Copy, Check, Mail, MessageCircle, Clock, Ban, Trash2, Loader2 } from "lucide-react";
 import {
   cancelarInspeccion,
+  eliminarInspeccion,
   extenderInspeccion,
   linkInspeccion,
   mensajeWhatsApp,
@@ -112,15 +113,39 @@ export default function AccionesInspeccion({ inspeccion: i, onCambio, variante =
     });
   }
 
+  async function eliminar() {
+    const fotos = Number(i.fotos_tomadas ?? 0);
+    const { isConfirmed } = await Swal.fire({
+      icon: "warning",
+      title: `¿Eliminar ${i.ticket}?`,
+      html:
+        `Se borrarán los datos de la inspección y <b>toda su carpeta de fotos</b>` +
+        (fotos ? ` (${fotos} foto${fotos === 1 ? "" : "s"})` : "") +
+        `.<br/>El link dejará de funcionar. Esta acción no se puede deshacer.`,
+      input: "text",
+      inputPlaceholder: `Escribe ${i.ticket} para confirmar`,
+      inputValidator: (v) => (v?.trim().toUpperCase() === String(i.ticket).toUpperCase() ? null : `Escribe ${i.ticket} para confirmar`),
+      showCancelButton: true,
+      confirmButtonText: "Sí, eliminar",
+      cancelButtonText: "No",
+      confirmButtonColor: "#dc2626",
+    });
+    if (!isConfirmed) return;
+    await correr("eliminar", async () => {
+      await eliminarInspeccion(i.id);
+      Swal.fire({ icon: "success", title: `${i.ticket} eliminada`, timer: 1600, showConfirmButton: false });
+      onCambio?.();
+    });
+  }
+
   const acciones = [
     vigente && { k: "copiar", label: copiado ? "Copiado" : "Copiar link", icon: copiado ? Check : Copy, onClick: copiar },
     vigente && { k: "correo", label: "Reenviar correo", icon: Mail, onClick: reenviar },
     wa && { k: "wa", label: "WhatsApp", icon: MessageCircle, href: wa },
     extendible && { k: "extender", label: "Extender vigencia", icon: Clock, onClick: extender },
     cancelable && { k: "cancelar", label: "Cancelar", icon: Ban, onClick: cancelar, peligro: true },
+    { k: "eliminar", label: "Eliminar", icon: Trash2, onClick: eliminar, peligro: true },
   ].filter(Boolean);
-
-  if (!acciones.length) return null;
 
   if (variante === "barra") {
     return (

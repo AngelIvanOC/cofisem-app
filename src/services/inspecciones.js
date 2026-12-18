@@ -81,6 +81,9 @@ export const crearInspeccion = (datos) => invocarAgente({ accion: "crear", datos
 export const reenviarInspeccion = (id, cliente_email) =>
   invocarAgente({ accion: "reenviar", id, cliente_email });
 
+// Borra la inspección, sus datos y toda su carpeta de fotos. No se puede deshacer.
+export const eliminarInspeccion = (id) => invocarAgente({ accion: "eliminar", id });
+
 export async function extenderInspeccion(id, horas) {
   const { data, error } = await supabase.rpc("inspeccion_extender", { p_id: id, p_horas: horas });
   if (error) throw error;

@@ -3,6 +3,8 @@
 //   crear:    inserta la inspección (con la RLS del agente), arma el
 //             link /inspeccion/:token y manda el correo al cliente.
 //   reenviar: vuelve a mandar el correo de una inspección vigente.
+//   eliminar: borra la carpeta de fotos <id>/ del bucket y el registro
+//             (con sus fotos en inspeccion_fotos).
 //
 // Correo: Resend (secreto RESEND_API_KEY; remitente en
 // INSPECCIONES_EMAIL_FROM). Sin llave, responde correo.enviado=false
@@ -28,6 +30,7 @@ const SERVICE_KEY =
   Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? Deno.env.get("SERVICE_ROLE_KEY")!;
 
 const TIPOS = ["auto", "camioneta", "moto"];
+const BUCKET = "inspecciones";
 
 function origenValido(origen: unknown): string {
   const o = typeof origen === "string" ? origen.trim().replace(/\/+$/, "") : "";
@@ -196,6 +199,47 @@ Deno.serve(async (req) => {
           .eq("id", ins.id);
       }
       return json({ link, correo });
+    }
+
+    if (body.accion === "eliminar") {
+      // Borra la inspección completa: la carpeta <id>/ del bucket y el
+      // registro (inspeccion_fotos se va en cascada). Mismo permiso que
+      // cancelar: el agente que la generó o ADMINISTRACION.
+      const { data: ins, error } = await userDb
+        .from("inspecciones")
+        .select("id, ticket")
+        .eq("id", body.id)
+        .maybeSingle();
+      if (error) return json({ error: error.message }, 400);
+      if (!ins) return json({ error: "Inspección no encontrada" }, 404);
+      const { data: puede } = await userDb.rpc("inspeccion_puede_gestionar", { p_id: ins.id });
+      if (!puede) return json({ error: "No tienes permiso sobre esta inspección" }, 403);
+
+      // Rutas: lo que hay en la carpeta + lo registrado en inspeccion_fotos.
+      const rutas = new Set<string>();
+      for (let offset = 0; ; offset += 1000) {
+        const { data: archivos, error: lErr } = await adminDb.storage
+          .from(BUCKET)
+          .list(ins.id, { limit: 1000, offset });
+        if (lErr) return json({ error: `No se pudo leer la carpeta de fotos: ${lErr.message}` }, 500);
+        for (const a of archivos ?? []) if (a.name) rutas.add(`${ins.id}/${a.name}`);
+        if (!archivos || archivos.length < 1000) break;
+      }
+      const { data: fotos } = await adminDb
+        .from("inspeccion_fotos")
+        .select("storage_path")
+        .eq("inspeccion_id", ins.id);
+      for (const f of fotos ?? []) if (f.storage_path) rutas.add(f.storage_path);
+
+      const lista = [...rutas];
+      for (let k = 0; k < lista.length; k += 100) {
+        const { error: rErr } = await adminDb.storage.from(BUCKET).remove(lista.slice(k, k + 100));
+        if (rErr) return json({ error: `No se pudieron borrar las fotos: ${rErr.message}` }, 500);
+      }
+
+      const { error: dErr } = await adminDb.from("inspecciones").delete().eq("id", ins.id);
+      if (dErr) return json({ error: dErr.message }, 400);
+      return json({ eliminada: ins.ticket, fotos_borradas: lista.length });
     }
 
     return json({ error: "Acción no válida" }, 400);
