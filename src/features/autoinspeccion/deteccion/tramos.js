@@ -24,6 +24,15 @@ export const ANGULOS_CON_SILUETA = new Set([
   "tres_cuartos_tras_der",
 ]);
 
+// Frente y atrás: se mide qué tanto del interior de la guía está ocupado
+// (cobertura), no la orilla. De frente la orilla del vehículo cambia mucho
+// entre modelos y el modelo de IA a veces ni lo reconoce como "car".
+export const ANGULOS_POR_COBERTURA = new Set(["frontal", "trasera"]);
+export const COBERTURA_MIN = 0.55;
+// Si a los lados de la guía también hay "objeto" (mesa, piso, pared), lo
+// que llena la guía no es el vehículo.
+export const LADOS_MAX = 0.15;
+
 // Ángulos de cristales (anteriores): solo se pide que haya un vehículo en cuadro.
 export const ANGULOS_CON_VEHICULO = new Set([...ANGULOS_CON_SILUETA, "parabrisas", "medallon"]);
 
@@ -77,6 +86,85 @@ export function puntosDeSilueta(tipo, angulo, paso = 8) {
   return out;
 }
 
+const cacheZonas = new Map();
+
+/**
+ * Puntos de muestra para la cobertura (coordenadas del viewBox):
+ * dentro = rejilla dentro del trazo cerrado; lados = franjas a izquierda y
+ * derecha de la guía, a la altura de su 60% superior.
+ */
+export function zonasDeSilueta(tipo, angulo, paso = 8) {
+  const k = `${tipo}:${angulo}`;
+  if (cacheZonas.has(k)) return cacheZonas.get(k);
+  const { d, espejo } = siluetaDe(tipo, angulo);
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("viewBox", `0 0 ${VB_W} ${VB_H}`);
+  svg.style.cssText = "position:absolute;width:0;height:0;overflow:hidden;visibility:hidden";
+  document.body.appendChild(svg);
+  const out = [];
+  try {
+    const p = document.createElementNS(ns, "path");
+    p.setAttribute("d", d);
+    svg.appendChild(p);
+    const pt = svg.createSVGPoint();
+    for (let y = paso / 2; y < VB_H; y += paso) {
+      for (let x = paso / 2; x < VB_W; x += paso) {
+        pt.x = x;
+        pt.y = y;
+        if (p.isPointInFill(pt)) out.push([espejo ? VB_W - x : x, y]);
+      }
+    }
+  } finally {
+    svg.remove();
+  }
+  const xs = out.map((q) => q[0]);
+  const ys = out.map((q) => q[1]);
+  const x0 = Math.min(...xs);
+  const x1 = Math.max(...xs);
+  const y0 = Math.min(...ys);
+  const y1 = Math.max(...ys);
+  const ancho = x1 - x0;
+  const lados = [];
+  for (let y = y0; y <= y0 + (y1 - y0) * 0.6; y += paso) {
+    for (const f of [0.1, 0.2, 0.3]) lados.push([x0 - f * ancho, y], [x1 + f * ancho, y]);
+  }
+  const r = { dentro: out, lados };
+  cacheZonas.set(k, r);
+  return r;
+}
+
+/**
+ * Cobertura de la guía: fracción de los puntos interiores que caen sobre
+ * el vehículo (o sobre cualquier objeto, si el modelo no lo reconoció
+ * como vehículo). Devuelve { cobertura, lados, fraccion, ok }; fraccion
+ * 0..1 es la barra de avance (1 = cumple COBERTURA_MIN).
+ */
+export function evaluarCobertura(seg, zonas, mapeo) {
+  const nada = { cobertura: 0, lados: 0, fraccion: 0, ok: false };
+  if (!seg || !mapeo || !zonas?.dentro.length) return nada;
+  const m = seg.objeto ?? seg.mask;
+  const frac = (puntos) => {
+    let n = 0;
+    let si = 0;
+    for (const p of puntos) {
+      const [x, y] = mapeo(p);
+      const xi = Math.round(x);
+      const yi = Math.round(y);
+      if (xi < 0 || yi < 0 || xi >= seg.w || yi >= seg.h) continue;
+      n++;
+      if (m[yi * seg.w + xi]) si++;
+    }
+    return n ? si / n : 0;
+  };
+  const cobertura = frac(zonas.dentro);
+  const lados = frac(zonas.lados);
+  const ok = cobertura >= COBERTURA_MIN && lados <= LADOS_MAX;
+  // Sin el vehículo aislado la barra no pasa de 90%.
+  const fraccion = Math.min(ok ? 1 : 0.9, cobertura / COBERTURA_MIN);
+  return { cobertura, lados, fraccion, ok };
+}
+
 /**
  * Transformación de coordenadas del viewBox de la silueta (dibujada
  * con preserveAspectRatio "meet" dentro de `cajaSvg`) a la máscara,
@@ -125,6 +213,8 @@ export function evaluarTramos(seg, tramos, mapeo, { radio, minPuntos = 0.5 } = {
  */
 export function evaluarVehiculo(seg, angulo, tipo, aspectoFuente = 16 / 9) {
   if (!seg || !ANGULOS_CON_VEHICULO.has(angulo)) return null;
+  // Frente y atrás se validan por cobertura (ver CamaraGuiada).
+  if (ANGULOS_POR_COBERTURA.has(angulo)) return null;
   if (!seg.bbox || seg.area < 0.06) {
     return { codigo: "sin_vehiculo", mensaje: "No se detectó un vehículo. Asegúrate de que se vea completo en la foto." };
   }

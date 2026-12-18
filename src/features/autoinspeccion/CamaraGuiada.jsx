@@ -12,11 +12,15 @@ import { cargarSegmentador, segmentarVehiculo } from "./deteccion/segmentador";
 import {
   ANGULOS_CON_SILUETA,
   ANGULOS_CON_VEHICULO,
+  ANGULOS_POR_COBERTURA,
   crearMapeo,
+  evaluarCobertura,
   evaluarTramos,
   evaluarVehiculo,
   puntosDeSilueta,
+  zonasDeSilueta,
 } from "./deteccion/tramos";
+import { TRAMOS_POR_TRAZO } from "./siluetas";
 import { leerOdometro, leerVin } from "./deteccion/ocr";
 
 const LADO_MAX = 1600;
@@ -47,7 +51,9 @@ export default function CamaraGuiada({ tipo, angulo, serie, onCapturada, onCerra
 
   const usaIA = !!det && ANGULOS_CON_VEHICULO.has(angulo);
   const usaTramos = usaIA && ANGULOS_CON_SILUETA.has(angulo);
-  const alineado = !usaTramos || fraccion >= FRACCION_TRAMOS || desbloqueado;
+  // Frente/atrás: la barra llega a 100% al cumplir la cobertura mínima.
+  const umbral = ANGULOS_POR_COBERTURA.has(angulo) ? 1 : FRACCION_TRAMOS;
+  const alineado = !usaTramos || fraccion >= umbral || desbloqueado;
 
   // Carga del modelo en segundo plano (no bloquea si falla).
   useEffect(() => {
@@ -143,7 +149,9 @@ export default function CamaraGuiada({ tipo, angulo, serie, onCapturada, onCerra
   // Detección en vivo: tramos de la silueta que coinciden con el vehículo.
   useEffect(() => {
     if (fase !== "camara" || !usaTramos) return;
-    const tramos = puntosDeSilueta(tipo, angulo);
+    const porCobertura = ANGULOS_POR_COBERTURA.has(angulo);
+    const tramos = porCobertura ? null : puntosDeSilueta(tipo, angulo);
+    const zonas = porCobertura ? zonasDeSilueta(tipo, angulo) : null;
     const t = setInterval(() => {
       const v = videoRef.current;
       const svg = siluetaRef.current?.querySelector("svg");
@@ -151,6 +159,14 @@ export default function CamaraGuiada({ tipo, angulo, serie, onCapturada, onCerra
       const seg = segmentarVehiculo(det, v);
       if (!seg) return;
       const mapeo = crearMapeo(svg.getBoundingClientRect(), contRef.current.getBoundingClientRect(), v, seg);
+      if (porCobertura) {
+        // El trazo se llena de azul como barra de avance según la cobertura.
+        const r = evaluarCobertura(seg, zonas, mapeo);
+        const n = r.fraccion >= 1 ? TRAMOS_POR_TRAZO : Math.floor(r.fraccion * TRAMOS_POR_TRAZO);
+        setTramosOk(new Set(Array.from({ length: n }, (_, i) => i)));
+        setFraccion(r.fraccion);
+        return;
+      }
       const r = evaluarTramos(seg, tramos, mapeo);
       setTramosOk(r.ok);
       setFraccion(r.fraccion);
@@ -188,6 +204,9 @@ export default function CamaraGuiada({ tipo, angulo, serie, onCapturada, onCerra
           tramos: usaTramos ? Number(fraccion.toFixed(2)) : null,
         };
         problema ??= evaluarVehiculo(seg, angulo, tipo, c.width / c.height);
+        if (!problema && ANGULOS_POR_COBERTURA.has(angulo) && fraccion < 0.5) {
+          problema = { codigo: "sin_vehiculo", mensaje: "No se ve el vehículo dentro de la guía. Acércate o aléjate hasta que lo llene." };
+        }
       }
     }
     c.toBlob(
@@ -323,7 +342,7 @@ export default function CamaraGuiada({ tipo, angulo, serie, onCapturada, onCerra
                 <>
                   <Loader2 className="w-3.5 h-3.5 animate-spin" /> Preparando la guía…
                 </>
-              ) : fraccion >= FRACCION_TRAMOS ? (
+              ) : fraccion >= umbral ? (
                 <span className="text-blue-300">¡Bien! Ya puedes tomar la foto</span>
               ) : (
                 <>

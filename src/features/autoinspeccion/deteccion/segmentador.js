@@ -37,7 +37,12 @@ export function cargarSegmentador() {
       const clases = new Set(
         ["car", "bus", "motorbike", "motorcycle"].map((c) => labels.indexOf(c)).filter((i) => i >= 0),
       );
-      return { seg, clases };
+      // "Objeto": todo lo que no es fondo ni persona. De frente y de atrás
+      // el modelo a veces confunde el vehículo con otra clase (mesa,
+      // botella, tv…); para esos ángulos basta con que haya algo sólido
+      // dentro de la guía. Las fotos las revisa un empleado.
+      const fondo = new Set(["background", "person"].map((c) => labels.indexOf(c)).filter((i) => i >= 0));
+      return { seg, clases, fondo };
     } catch (e) {
       console.warn("Detección de vehículo no disponible:", e);
       return null;
@@ -65,10 +70,12 @@ export function segmentarVehiculo(det, fuente) {
     const h = m.height;
     const cat = m.getAsUint8Array();
     const mask = new Uint8Array(w * h);
+    const objeto = new Uint8Array(w * h);
     let area = 0;
     let x0 = w, y0 = h, x1 = -1, y1 = -1;
     for (let y = 0, i = 0; y < h; y++) {
       for (let x = 0; x < w; x++, i++) {
+        if (!det.fondo?.has(cat[i])) objeto[i] = 1;
         if (det.clases.has(cat[i])) {
           mask[i] = 1;
           area++;
@@ -79,7 +86,7 @@ export function segmentarVehiculo(det, fuente) {
         }
       }
     }
-    res = { mask, w, h, area: area / (w * h), bbox: area ? { x0, y0, x1, y1 } : null, ...bordes(mask, w, h) };
+    res = { mask, objeto, w, h, area: area / (w * h), bbox: area ? { x0, y0, x1, y1 } : null, ...bordes(mask, w, h) };
   });
   return res;
 }
