@@ -38,7 +38,7 @@ export function ubicacionCuota(c, p, hoy) {
     return {
       lugar: "CORTE",
       fecha: info.fecha,
-      texto: "Cobrada en GAMAN · falta completarla en este corte",
+      texto: "Cobrada en GAMAN · falta completarla",
     };
   }
   const cobrada = c.estatus === "RECIBIDO" || c.estatus === "APLICADO";
@@ -48,7 +48,7 @@ export function ubicacionCuota(c, p, hoy) {
       fecha: c.fecha_recibido,
       texto:
         c.estatus === "RECIBIDO"
-          ? "Cobrada · en Revisión de pagos, por aplicar"
+          ? "Cobrada · por aplicar (Revisión de pagos)"
           : "Cobrada y aplicada",
       nota: c.fecha_adelantado ? "Se adelantó" : null,
     };
@@ -101,7 +101,7 @@ export function ajustarPorCorteCerrado(u, corte) {
   return {
     lugar: "PAGOS",
     fecha: u.fecha,
-    texto: "Su corte cerró sin cobrarla · sigue pendiente en Pagos",
+    texto: "Su corte cerró sin cobrarla",
   };
 }
 
