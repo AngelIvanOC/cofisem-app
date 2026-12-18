@@ -56,6 +56,7 @@ const CorteHistorial = lazy(() => import("./features/corte/CorteHistorial"));
 const PagosOperador = lazy(() => import("./features/pagos/PagosOperador"));
 const PagosAnalista = lazy(() => import("./features/pagos/PagosAnalista"));
 const PoliciasDia = lazy(() => import("./features/cofisem/PoliciasDia"));
+const PolizasAdmin = lazy(() => import("./features/cofisem/PolizasAdmin"));
 const Comisiones = lazy(() => import("./features/cofisem/Comisiones"));
 const ReporteComisiones = lazy(
   () => import("./features/cofisem/ReporteComisiones"),
@@ -461,9 +462,14 @@ export default function App() {
             <Route
               path="/polizas"
               element={
-                <SoloEncargadoCofisem rolNombre={rolNombre} usuario={usuario}>
-                  <PoliciasDia usuario={usuario} />
-                </SoloEncargadoCofisem>
+                // Analista / admin: todas las pólizas de todas las oficinas.
+                ["ADMINISTRACION", "ANALISTA"].includes(rolNombre) ? (
+                  <PolizasAdmin />
+                ) : (
+                  <SoloEncargadoCofisem rolNombre={rolNombre} usuario={usuario}>
+                    <PoliciasDia usuario={usuario} />
+                  </SoloEncargadoCofisem>
+                )
               }
             />
             <Route
