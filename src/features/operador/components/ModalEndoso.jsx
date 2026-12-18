@@ -9,7 +9,7 @@ import {
 import { fetchConfigCostos } from "../../../services/configuracion";
 import { actualizarNombreCliente, guardarConductorHabitual } from "../../../services/clientes";
 import CamposConductor from "./CamposConductor";
-import { CONDUCTOR_VACIO, conductorValido, nombreConductor, datosConductor } from "../constants/conductor";
+import { CONDUCTOR_VACIO, conductorValido, nombreConductor, datosConductor, etiquetaEndoso } from "../constants/conductor";
 import { actualizarNombreConcesionario, vincularConcesionario, fetchConcesionariosByCliente } from "../../../services/concesionarios";
 import { pdf } from "@react-pdf/renderer";
 import EndosoCancelacionPDF from "../../../components/pdf/EndosoCancelacionPDF";
@@ -321,18 +321,19 @@ export default function ModalEndoso({ poliza, usuario, onClose, onDone }) {
               <label className="block text-[11px] font-bold text-gray-400 uppercase tracking-wide mb-2">
                 Tipo de endoso <span className="text-red-400">*</span>
               </label>
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap gap-1.5">
                 {tiposDisponibles.map((t) => (
                   <button
                     key={t}
                     onClick={() => setTipo(t)}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-semibold border-2 transition-all ${
+                    title={t}
+                    className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-all ${
                       tipo === t
                         ? "bg-[#13193a] text-white border-[#13193a]"
                         : "bg-white text-gray-500 border-gray-200 hover:border-gray-300"
                     }`}
                   >
-                    {t}
+                    {etiquetaEndoso(t)}
                   </button>
                 ))}
               </div>

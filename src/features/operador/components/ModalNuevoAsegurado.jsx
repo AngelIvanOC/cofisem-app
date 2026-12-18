@@ -51,7 +51,7 @@ export default function ModalNuevoAsegurado({ onClose, onGuardar, usuarioId, con
   const canSave = !!(
     form.nombre && form.apellido1 && form.apellido2 &&
     form.rfc && form.curp &&
-    form.cp && form.estado && form.municipio && form.colonia && form.calle && form.numeroExt &&
+    (conductor || (form.cp && form.estado && form.municipio && form.colonia && form.calle && form.numeroExt)) &&
     (!conductor || (form.sexo && Number(form.edad) >= 18 && Number(form.edad) <= 99))
   );
 
@@ -207,6 +207,8 @@ export default function ModalNuevoAsegurado({ onClose, onGuardar, usuarioId, con
             </p>
           </div>
 
+          {/* El conductor habitual no lleva domicilio */}
+          {!conductor && (
           <div className="mb-1 pb-0">
             <p className="text-[11px] font-bold text-gray-400 uppercase tracking-widest mb-3">
               Domicilio
@@ -225,11 +227,14 @@ export default function ModalNuevoAsegurado({ onClose, onGuardar, usuarioId, con
               req
             />
           </div>
+          )}
 
+          {!conductor && (
           <p className="px-0 px-0 py-0 my-0 text-xs text-gray-400">
             <span className="text-red-400 font-bold">*</span> Campos
             obligatorios
           </p>
+          )}
         </div>
 
         <div className="flex gap-3 px-6 pb-6">
