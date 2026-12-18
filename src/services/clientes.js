@@ -95,20 +95,3 @@ export async function actualizarDatosContactoCliente(id, campos) {
   if (error) throw error;
   return data;
 }
-
-// ── Conductor habitual (endoso A) ─────────────────────────────
-// El conductor es un cliente normal (tabla clientes). En la póliza se
-// guarda su id (conductor_id) y lo que imprime el PDF: nombre, sexo, edad.
-export async function guardarConductorHabitual(polizaId, { clienteId, nombre, sexo, edad }) {
-  if (!clienteId) throw new Error("Selecciona el conductor habitual");
-  const { error } = await supabase
-    .from("polizas")
-    .update({
-      conductor_id:       clienteId,
-      conductor_habitual: (nombre || "").toUpperCase().trim() || null,
-      conductor_sexo:     sexo || null,
-      conductor_edad:     edad ? String(parseInt(edad, 10)) : null,
-    })
-    .eq("id", polizaId);
-  if (error) throw error;
-}

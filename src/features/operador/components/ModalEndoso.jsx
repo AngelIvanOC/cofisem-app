@@ -3,11 +3,12 @@ import { supabase } from "../../../supabaseClient";
 import {
   fetchPolizaById,
   buildPolizaPDF,
+  actualizarConductorHabitual,
   contarPolizasCliente,
   contarPolizasConcesionario,
 } from "../../../services/polizas";
 import { fetchConfigCostos } from "../../../services/configuracion";
-import { actualizarNombreCliente, guardarConductorHabitual } from "../../../services/clientes";
+import { actualizarNombreCliente } from "../../../services/clientes";
 import CamposConductor from "./CamposConductor";
 import { CONDUCTOR_VACIO, conductorValido, nombreConductor, datosConductor, etiquetaEndoso } from "../constants/conductor";
 import { actualizarNombreConcesionario, vincularConcesionario, fetchConcesionariosByCliente } from "../../../services/concesionarios";
@@ -242,7 +243,7 @@ export default function ModalEndoso({ poliza, usuario, onClose, onDone }) {
           break;
         case "Cambio de conductor habitual":
         case "Agregar conductor habitual":
-          await guardarConductorHabitual(poliza.id, datosConductor(form));
+          await actualizarConductorHabitual(poliza.id, datosConductor(form));
           break;
         default:
           break;
@@ -511,7 +512,6 @@ export default function ModalEndoso({ poliza, usuario, onClose, onDone }) {
                 form={form}
                 set={set}
                 inpCls={inpCls}
-                usuarioId={usuario?.id}
                 actual={full.conductor_habitual
                   ? [full.conductor_habitual, full.conductor_sexo, full.conductor_edad && `${full.conductor_edad} AÑOS`].filter(Boolean).join(" · ")
                   : null}
