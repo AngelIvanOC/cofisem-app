@@ -43,6 +43,7 @@ export default function CamposConductor({ form, set, inpCls, actual, usuarioId }
             value={form.condClienteId ?? ""}
             onChange={(e) => elegir(e.target.value ? Number(e.target.value) : null)}
             disabled={cargando}
+            flotante
             className={inpCls + " flex-1"}
           >
             <option value="">{cargando ? "Cargando..." : "Selecciona un conductor"}</option>

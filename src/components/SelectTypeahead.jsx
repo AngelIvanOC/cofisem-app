@@ -22,11 +22,16 @@ export default function SelectTypeahead({
   disabled,
   className = "",
   children,
+  // flotante: el menú se dibuja con position: fixed para que no lo corte un
+  // contenedor con overflow (p. ej. dentro de un modal con scroll). Se abre
+  // hacia arriba si abajo no cabe.
+  flotante = false,
 }) {
   const [open,  setOpen]  = useState(false);
   const [query, setQuery] = useState("");
   const wrapRef  = useRef(null);
   const inputRef = useRef(null);
+  const [pos, setPos] = useState(null);
 
   const options   = useMemo(() => parseOptions(children), [children]);
   const placeholder = options.find((o) => o.value === "")?.label ?? "Selecciona...";
@@ -50,6 +55,29 @@ export default function SelectTypeahead({
     document.addEventListener("mousedown", handle);
     return () => document.removeEventListener("mousedown", handle);
   }, []);
+
+  // Posición del menú flotante (se recalcula con scroll / resize)
+  useEffect(() => {
+    if (!open || !flotante) return;
+    const calc = () => {
+      const r = wrapRef.current?.getBoundingClientRect();
+      if (!r) return;
+      const alto = 270;
+      const arriba = window.innerHeight - r.bottom < alto && r.top > window.innerHeight - r.bottom;
+      setPos({
+        left: r.left,
+        width: r.width,
+        ...(arriba ? { bottom: window.innerHeight - r.top + 4 } : { top: r.bottom + 4 }),
+      });
+    };
+    calc();
+    window.addEventListener("scroll", calc, true);
+    window.addEventListener("resize", calc);
+    return () => {
+      window.removeEventListener("scroll", calc, true);
+      window.removeEventListener("resize", calc);
+    };
+  }, [open, flotante]);
 
   // Enfocar el buscador al abrir
   useEffect(() => {
@@ -99,7 +127,10 @@ export default function SelectTypeahead({
 
       {/* Dropdown */}
       {open && (
-        <div className="absolute z-50 mt-1 w-full min-w-[220px] bg-white border border-gray-200 rounded-xl shadow-lg overflow-hidden">
+        <div
+          className={`${flotante ? "fixed z-[70]" : "absolute z-50 mt-1 w-full"} min-w-[220px] bg-white border border-gray-200 rounded-xl shadow-lg overflow-hidden`}
+          style={flotante ? (pos ?? { visibility: "hidden" }) : undefined}
+        >
           <div className="p-2 border-b border-gray-100">
             <input
               ref={inputRef}
