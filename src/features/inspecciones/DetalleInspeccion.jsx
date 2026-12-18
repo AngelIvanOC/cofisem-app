@@ -30,7 +30,7 @@ export default function DetalleInspeccion({ inspeccion: i, onClose, onCambio, pu
         className="bg-white w-full sm:max-w-3xl rounded-t-2xl sm:rounded-2xl shadow-2xl max-h-[94vh] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between gap-3 px-6 py-4 border-b border-gray-100 sticky top-0 bg-white z-10">
+        <div className="flex items-center justify-between gap-3 px-4 sm:px-6 py-3 sm:py-4 border-b border-gray-100 sticky top-0 bg-white z-10">
           <div className="min-w-0">
             <p className="text-sm font-bold text-[#1447e6] flex items-center gap-2">
               Inspección <span className="font-mono">{i.ticket}</span> <BadgeEstatus estatus={i.estatus} />
@@ -44,7 +44,7 @@ export default function DetalleInspeccion({ inspeccion: i, onClose, onCambio, pu
           </button>
         </div>
 
-        <div className="p-6 space-y-4">
+        <div className="p-4 sm:p-6 space-y-4">
           {puedeGestionar && (
             <AccionesInspeccion inspeccion={i} onCambio={onCambio} variante="barra" />
           )}

@@ -427,11 +427,11 @@ export default function CorteAnalista({ usuario }) {
   }
 
   return (
-    <div className="p-6 min-h-full bg-gray-50 space-y-5">
+    <div className="p-3 sm:p-4 lg:p-6 min-h-full bg-gray-50 space-y-3 lg:space-y-5">
       {/* Header */}
       <div>
-        <h1 className="text-2xl font-bold text-[#1447e6]">Revisión de Corte Diario</h1>
-        <p className="text-gray-400 text-sm mt-0.5">Aprueba, regresa o marca como recibidos los cortes que envían las oficinas</p>
+        <h1 className="text-xl lg:text-2xl font-bold text-[#1447e6]">Revisión de Corte Diario</h1>
+        <p className="text-gray-400 text-xs sm:text-sm mt-0.5">Aprueba, regresa o marca como recibidos los cortes que envían las oficinas</p>
       </div>
 
       {errorMsg && (
@@ -443,7 +443,7 @@ export default function CorteAnalista({ usuario }) {
 
       {/* Liberaciones de corte — solicitudes de cierre incompleto pendientes */}
       <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
-        <div className="flex items-center gap-2 px-5 py-4 border-b border-gray-50">
+        <div className="flex items-center gap-2 px-3 sm:px-5 py-3 sm:py-4 border-b border-gray-50">
           <Inbox className="w-4 h-4 text-violet-500" />
           <p className="text-sm font-bold text-[#1447e6]">Liberaciones de corte</p>
           {liberaciones.length > 0 && (
@@ -471,7 +471,7 @@ export default function CorteAnalista({ usuario }) {
             </div>
           ) : (
             liberaciones.map((row) => (
-              <div key={row.id} className="flex items-center gap-3 px-5 py-3">
+              <div key={row.id} className="flex items-center gap-3 px-3 sm:px-5 py-3">
                 <div className="flex-1 min-w-0">
                   <p className="text-xs font-bold text-[#1447e6] truncate">
                     {oficinas.find((o) => o.id === row.oficina_id)?.nombre ?? "—"} · {fmt(row.fecha_corte)}
@@ -560,7 +560,7 @@ export default function CorteAnalista({ usuario }) {
               return (
                 <div key={operadorId ?? `ofi-${oficinaSel}`} className="space-y-0">
                   {/* Info del corte del operador + acciones */}
-                  <div className="rounded-t-2xl border border-gray-100 border-b-0 bg-white p-4 flex items-center gap-4 flex-wrap">
+                  <div className="rounded-t-2xl border border-gray-100 border-b-0 bg-white p-3 sm:p-4 flex items-center gap-3 sm:gap-4 flex-wrap">
                     <div className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 ${cerrado ? "bg-emerald-500" : "bg-amber-500"}`}>
                       {cerrado ? (
                         <svg className="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5"><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" /></svg>
@@ -632,7 +632,7 @@ export default function CorteAnalista({ usuario }) {
 
                   {/* Tabla de pólizas de la oficina */}
                   <div className="bg-white rounded-b-2xl border border-gray-100 shadow-sm overflow-hidden mb-3">
-                    <div className="flex items-center gap-3 px-5 py-3.5 border-b border-gray-100 bg-[#1447e6] flex-wrap">
+                    <div className="flex items-center gap-3 px-3 sm:px-5 py-3 sm:py-3.5 border-b border-gray-100 bg-[#1447e6] flex-wrap">
                       <p className="text-sm font-bold text-white">Pólizas del corte</p>
                       <span className="text-white/50 text-xs">{registros.length} emisiones</span>
                       {cuotas.length > 0 && (
@@ -656,7 +656,7 @@ export default function CorteAnalista({ usuario }) {
                       <div className="text-center py-10 text-sm text-gray-400">Sin pólizas registradas en este corte.</div>
                     ) : (
                       <div className="overflow-x-auto">
-                        <table className="text-xs" style={{ minWidth: "1500px", width: "100%" }}>
+                        <table className="text-xs whitespace-nowrap" style={{ minWidth: "1500px", width: "100%" }}>
                           <thead>
                             <tr className="bg-gray-50/80 border-b border-gray-100">
                               {["No.", "Aseguradora", "Póliza", "Folio", "Asegurado", "Vendedor", "Cobertura", "F. Pago", "Efectivo", "Cheque", "TDC", "Vale", "P. Anual", "P. Neta", "Cuota", "Pago", "Observaciones", "Pago (admin)"].map((h) => (
@@ -870,15 +870,15 @@ export default function CorteAnalista({ usuario }) {
 
           {/* Resumen multi-oficina */}
           <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
-            <div className="bg-[#1447e6] px-5 py-3.5">
+            <div className="bg-[#1447e6] px-3 sm:px-5 py-3 sm:py-3.5">
               <p className="text-sm font-bold text-white">Resumen de {fmt(fecha)} — todas las oficinas</p>
             </div>
             <div className="overflow-x-auto">
-              <table className="w-full text-sm">
+              <table className="w-full text-sm whitespace-nowrap">
                 <thead>
                   <tr className="bg-gray-50/80 border-b border-gray-100">
                     {["Oficina", "Emisores", "Pólizas", "1er pago total", "Pendientes de revisión"].map((h) => (
-                      <th key={h} className="text-left text-[11px] font-semibold text-gray-400 uppercase tracking-wide px-5 py-3 whitespace-nowrap">{h}</th>
+                      <th key={h} className="text-left text-[11px] font-semibold text-gray-400 uppercase tracking-wide px-3 sm:px-5 py-3 whitespace-nowrap">{h}</th>
                     ))}
                   </tr>
                 </thead>
@@ -900,7 +900,7 @@ export default function CorteAnalista({ usuario }) {
                     const to = totalesDeCorte(regs, cuotasOf, comisOf);
                     return (
                       <tr key={o.id} className={`hover:bg-gray-50/60 transition-colors cursor-pointer ${corteDe(o.id) === oficinaSel ? "bg-blue-50/40" : ""}`} onClick={() => setOficinaSel(corteDe(o.id))}>
-                        <td className="px-5 py-3.5 text-sm font-semibold text-[#1447e6]">
+                        <td className="px-3 sm:px-5 py-3.5 text-sm font-semibold text-[#1447e6]">
                           {o.nombre}
                           {o.corte_oficina_id && (
                             <span className="block text-[10px] font-semibold text-violet-600">
@@ -908,10 +908,10 @@ export default function CorteAnalista({ usuario }) {
                             </span>
                           )}
                         </td>
-                        <td className="px-5 py-3.5 text-xs font-bold text-[#1447e6]">{opsOf.size}</td>
-                        <td className="px-5 py-3.5 text-xs font-bold text-[#1447e6]">{regs.length}</td>
-                        <td className="px-5 py-3.5 text-xs font-bold text-emerald-700 tabular-nums">{$(to.primerPago)}</td>
-                        <td className="px-5 py-3.5">
+                        <td className="px-3 sm:px-5 py-3.5 text-xs font-bold text-[#1447e6]">{opsOf.size}</td>
+                        <td className="px-3 sm:px-5 py-3.5 text-xs font-bold text-[#1447e6]">{regs.length}</td>
+                        <td className="px-3 sm:px-5 py-3.5 text-xs font-bold text-emerald-700 tabular-nums">{$(to.primerPago)}</td>
+                        <td className="px-3 sm:px-5 py-3.5">
                           {pendientes > 0 ? (
                             <span className="inline-flex items-center text-[11px] font-semibold px-2.5 py-1 rounded-full border bg-amber-50 text-amber-700 border-amber-200">
                               {pendientes}
@@ -930,8 +930,8 @@ export default function CorteAnalista({ usuario }) {
 
       {/* Modal: regresar con observaciones */}
       {modalRegresar && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className="bg-white rounded-2xl shadow-xl w-full max-w-md p-6">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-2 sm:p-4">
+          <div className="bg-white rounded-2xl shadow-xl w-full max-w-md p-4 sm:p-6">
             <p className="text-sm font-bold text-[#1447e6] mb-2">Regresar corte con observaciones</p>
             <p className="text-xs text-gray-500 mb-3">Esto reabre el corte para que el operador pueda corregirlo. Describe qué falta o está mal.</p>
             <textarea
@@ -953,8 +953,8 @@ export default function CorteAnalista({ usuario }) {
 
       {/* Modal: nota administrativa */}
       {modalNota && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className="bg-white rounded-2xl shadow-xl w-full max-w-md p-6">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-2 sm:p-4">
+          <div className="bg-white rounded-2xl shadow-xl w-full max-w-md p-4 sm:p-6">
             <p className="text-sm font-bold text-[#1447e6] mb-2">Nota administrativa</p>
             <p className="text-xs text-gray-500 mb-3">Visible solo para administración/analista — no cambia el estatus del corte.</p>
             <textarea

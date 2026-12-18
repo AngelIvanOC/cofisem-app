@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { NavLink, Outlet, useNavigate } from "react-router-dom";
+import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { getState, subscribe, logout } from "../auth.js";
 import iconoGaman from "../assets/icono_gaman.svg";
 
@@ -254,14 +254,150 @@ const ROL_LABEL = {
   VENTAS: "Ventas",
 };
 
+const ICONO_GAMAN_APP = (
+  <svg className="w-[18px] h-[18px] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+    <path strokeLinecap="round" strokeLinejoin="round" d="M9 17.25v1.007a3 3 0 01-.879 2.122L7.5 21h9l-.621-.621A3 3 0 0115 18.257V17.25m6-12V15a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 15V5.25m18 0A2.25 2.25 0 0018.75 3H5.25A2.25 2.25 0 003 5.25m18 0H3" />
+  </svg>
+);
+const ICONO_SALIR = (
+  <svg className="w-[18px] h-[18px] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+    <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15M12 9l-3 3m0 0l3 3m-3-3h12.75" />
+  </svg>
+);
+
+// Contenido del menú (logo, links, usuario y acciones). Se usa igual en
+// la barra lateral de escritorio y en el panel deslizable del celular.
+function PanelNav({ navItems, usuario, rolNombre, iniciales, onNavegar, onCerrar }) {
+  const navigate = useNavigate();
+  return (
+    <>
+      {/* Logo */}
+      <div className="flex items-center gap-2.5 px-4 py-5 border-b border-white/10">
+        <div className="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center shrink-0">
+          <img src={iconoGaman} alt="Gaman" className="w-5 h-5 object-contain" />
+        </div>
+        <div className="flex-1 min-w-0">
+          <p className="text-white font-bold text-sm leading-none tracking-tight">GAMAN</p>
+          <p className="text-white/35 text-[10px] mt-0.5 leading-none">Sistema de gestión</p>
+        </div>
+        {onCerrar && (
+          <button
+            onClick={onCerrar}
+            aria-label="Cerrar menú"
+            className="w-8 h-8 -mr-1 rounded-lg flex items-center justify-center text-white/60 hover:text-white hover:bg-white/10"
+          >
+            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        )}
+      </div>
+
+      {/* Nav */}
+      <nav className="flex-1 p-3 space-y-0.5 overflow-y-auto">
+        {navItems.map((item) =>
+          item.pronto ? (
+            <div
+              key={item.label}
+              className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-white/25 cursor-not-allowed select-none text-sm"
+            >
+              <span className="shrink-0 opacity-50">{item.icon}</span>
+              <span className="flex-1 truncate">{item.label}</span>
+              <span className="text-[9px] font-bold uppercase tracking-wider bg-white/10 text-white/40 px-1.5 py-0.5 rounded-full">
+                Pronto
+              </span>
+            </div>
+          ) : (
+            <NavLink
+              key={item.label}
+              to={item.path}
+              end
+              onClick={onNavegar}
+              className={({ isActive }) =>
+                [
+                  "flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition-all",
+                  isActive
+                    ? "bg-white/15 text-white font-semibold"
+                    : "text-white/50 hover:bg-white/8 hover:text-white",
+                ].join(" ")
+              }
+            >
+              <span className="shrink-0">{item.icon}</span>
+              <span className="truncate">{item.label}</span>
+            </NavLink>
+          ),
+        )}
+      </nav>
+
+      {/* Usuario + acciones */}
+      <div className="border-t border-white/10 p-3 space-y-1">
+        {usuario && (
+          <div className="flex items-center gap-2.5 px-2 py-2 mb-1">
+            <div className="w-7 h-7 rounded-lg bg-white/15 flex items-center justify-center text-white text-[11px] font-bold shrink-0">
+              {iniciales}
+            </div>
+            <div className="min-w-0">
+              <p className="text-white/70 text-xs font-semibold truncate leading-none">
+                {[usuario.nombre, usuario.apellido].filter(Boolean).join(" ")}
+              </p>
+              <p className="text-white/30 text-[10px] mt-0.5 leading-none">
+                {ROL_LABEL[rolNombre] ?? rolNombre ?? "—"}
+              </p>
+            </div>
+          </div>
+        )}
+
+        <button
+          onClick={() => {
+            onNavegar?.();
+            navigate("/gaman/dashboard");
+          }}
+          className="flex items-center gap-3 w-full px-3 py-2.5 rounded-xl text-white/50 hover:bg-white/8 hover:text-white transition-all text-sm"
+        >
+          {ICONO_GAMAN_APP}
+          <span>Ir a GAMAN</span>
+        </button>
+
+        <button
+          onClick={async () => {
+            onNavegar?.();
+            await logout();
+            navigate("/");
+          }}
+          className="flex items-center gap-3 w-full px-3 py-2.5 rounded-xl text-white/50 hover:bg-white/8 hover:text-white transition-all text-sm"
+        >
+          {ICONO_SALIR}
+          <span>Cerrar sesión</span>
+        </button>
+      </div>
+    </>
+  );
+}
+
+// Títulos de páginas que no están en el menú (barra superior del celular).
+const TITULOS_EXTRA = {
+  "/corte/ver": "Corte de oficina",
+};
+
 export default function CofisemLayout() {
   const [auth, setAuth] = useState(getState());
-  const navigate = useNavigate();
+  const [menuAbierto, setMenuAbierto] = useState(false);
+  const location = useLocation();
 
   useEffect(() => {
     const unsub = subscribe(() => setAuth({ ...getState() }));
     return unsub;
   }, []);
+
+  // Mientras el menú del celular está abierto, la página de atrás no scrollea.
+  useEffect(() => {
+    if (!menuAbierto) return;
+    const previo = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previo;
+    };
+  }, [menuAbierto]);
 
   const { usuario, rolNombre } = auth;
   // Un operador que NO es el encargado de su oficina ya no participa en
@@ -277,133 +413,60 @@ export default function CofisemLayout() {
       .filter(Boolean)
       .join("")
       .toUpperCase() || "?";
+  const paginaActiva =
+    navItems.find((i) => i.path === location.pathname) ??
+    (TITULOS_EXTRA[location.pathname] && { label: TITULOS_EXTRA[location.pathname] });
+
+  const panelProps = { navItems, usuario, rolNombre, iniciales };
 
   return (
-    <div className="flex h-screen bg-gray-50 overflow-hidden">
-      {/* ── Sidebar ── */}
-      <aside className="w-52 bg-[#1447e6] flex flex-col shrink-0">
-        {/* Logo */}
-        <div className="flex items-center gap-2.5 px-4 py-5 border-b border-white/10">
-          <div className="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center shrink-0">
-            <img
-              src={iconoGaman}
-              alt="Gaman"
-              className="w-5 h-5 object-contain"
-            />
-          </div>
-          <div>
-            <p className="text-white font-bold text-sm leading-none tracking-tight">
-              GAMAN
-            </p>
-            <p className="text-white/35 text-[10px] mt-0.5 leading-none">
-              Sistema de gestión
-            </p>
-          </div>
+    // Escritorio (md+): barra lateral fija + contenido.
+    // Celular (<md): barra superior con el nombre de la página y botón de
+    // menú; el menú se abre como panel deslizable desde la izquierda.
+    <div className="flex flex-col md:flex-row h-dvh bg-gray-50 overflow-hidden">
+      {/* ── Sidebar (escritorio) ── */}
+      <aside className="hidden md:flex w-52 bg-[#1447e6] flex-col shrink-0">
+        <PanelNav {...panelProps} />
+      </aside>
+
+      {/* ── Barra superior (celular) ── */}
+      <header className="md:hidden flex items-center gap-2.5 h-12 px-3 bg-[#1447e6] shrink-0">
+        <button
+          onClick={() => setMenuAbierto(true)}
+          aria-label="Abrir menú"
+          className="w-9 h-9 -ml-1 rounded-lg flex items-center justify-center text-white active:bg-white/15"
+        >
+          <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+          </svg>
+        </button>
+        <img src={iconoGaman} alt="" className="w-5 h-5 object-contain" />
+        <p className="flex-1 min-w-0 truncate text-white text-sm font-semibold">
+          {paginaActiva?.label ?? "GAMAN"}
+        </p>
+        <div className="w-7 h-7 rounded-lg bg-white/15 flex items-center justify-center text-white text-[11px] font-bold shrink-0">
+          {iniciales}
         </div>
+      </header>
 
-        {/* Nav */}
-        <nav className="flex-1 p-3 space-y-0.5 overflow-y-auto">
-          {navItems.map((item) =>
-            item.pronto ? (
-              <div
-                key={item.label}
-                className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-white/25 cursor-not-allowed select-none text-sm"
-              >
-                <span className="shrink-0 opacity-50">{item.icon}</span>
-                <span className="flex-1 truncate">{item.label}</span>
-                <span className="text-[9px] font-bold uppercase tracking-wider bg-white/10 text-white/40 px-1.5 py-0.5 rounded-full">
-                  Pronto
-                </span>
-              </div>
-            ) : (
-              <NavLink
-                key={item.label}
-                to={item.path}
-                end
-                className={({ isActive }) =>
-                  [
-                    "flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition-all",
-                    isActive
-                      ? "bg-white/15 text-white font-semibold"
-                      : "text-white/50 hover:bg-white/8 hover:text-white",
-                  ].join(" ")
-                }
-              >
-                <span className="shrink-0">{item.icon}</span>
-                <span className="truncate">{item.label}</span>
-              </NavLink>
-            ),
-          )}
-        </nav>
-
-        {/* Usuario + acciones */}
-        <div className="border-t border-white/10 p-3 space-y-1">
-          {/* Info usuario */}
-          {usuario && (
-            <div className="flex items-center gap-2.5 px-2 py-2 mb-1">
-              <div className="w-7 h-7 rounded-lg bg-white/15 flex items-center justify-center text-white text-[11px] font-bold shrink-0">
-                {iniciales}
-              </div>
-              <div className="min-w-0">
-                <p className="text-white/70 text-xs font-semibold truncate leading-none">
-                  {[usuario.nombre, usuario.apellido].filter(Boolean).join(" ")}
-                </p>
-                <p className="text-white/30 text-[10px] mt-0.5 leading-none">
-                  {ROL_LABEL[rolNombre] ?? rolNombre ?? "—"}
-                </p>
-              </div>
-            </div>
-          )}
-
-          {/* Ir a GAMAN */}
-          <button
-            onClick={() => navigate("/gaman/dashboard")}
-            className="flex items-center gap-3 w-full px-3 py-2.5 rounded-xl text-white/50 hover:bg-white/8 hover:text-white transition-all text-sm"
-          >
-            <svg
-              className="w-[18px] h-[18px] shrink-0"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              strokeWidth="2"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M9 17.25v1.007a3 3 0 01-.879 2.122L7.5 21h9l-.621-.621A3 3 0 0115 18.257V17.25m6-12V15a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 15V5.25m18 0A2.25 2.25 0 0018.75 3H5.25A2.25 2.25 0 003 5.25m18 0H3"
-              />
-            </svg>
-            <span>Ir a GAMAN</span>
-          </button>
-
-          {/* Cerrar sesión */}
-          <button
-            onClick={async () => {
-              await logout();
-              navigate("/");
-            }}
-            className="flex items-center gap-3 w-full px-3 py-2.5 rounded-xl text-white/50 hover:bg-white/8 hover:text-white transition-all text-sm"
-          >
-            <svg
-              className="w-[18px] h-[18px] shrink-0"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              strokeWidth="2"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15M12 9l-3 3m0 0l3 3m-3-3h12.75"
-              />
-            </svg>
-            <span>Cerrar sesión</span>
-          </button>
-        </div>
+      {/* ── Menú deslizable (celular) ── */}
+      <div
+        className={`md:hidden fixed inset-0 z-[60] bg-black/50 transition-opacity duration-200 ${menuAbierto ? "opacity-100" : "opacity-0 pointer-events-none"}`}
+        onClick={() => setMenuAbierto(false)}
+      />
+      <aside
+        className={`md:hidden fixed inset-y-0 left-0 z-[61] w-64 max-w-[82vw] bg-[#1447e6] flex flex-col shadow-2xl transition-transform duration-200 ${menuAbierto ? "translate-x-0" : "-translate-x-full"}`}
+        aria-hidden={!menuAbierto}
+      >
+        <PanelNav
+          {...panelProps}
+          onNavegar={() => setMenuAbierto(false)}
+          onCerrar={() => setMenuAbierto(false)}
+        />
       </aside>
 
       {/* ── Contenido ── */}
-      <main className="flex-1 overflow-auto">
+      <main className="flex-1 min-h-0 min-w-0 overflow-auto">
         <Outlet />
       </main>
     </div>

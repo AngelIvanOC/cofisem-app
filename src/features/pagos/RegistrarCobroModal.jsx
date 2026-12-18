@@ -445,9 +445,9 @@ export default function RegistrarCobroModal({
   }
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 p-4">
-      <div className="bg-white rounded-2xl shadow-xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
-        <div className="px-6 py-4 border-b border-gray-100 sticky top-0 bg-white rounded-t-2xl">
+    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 p-2 sm:p-4">
+      <div className="bg-white rounded-2xl shadow-xl w-full max-w-lg max-h-[96dvh] sm:max-h-[90vh] overflow-y-auto">
+        <div className="px-4 sm:px-6 py-3 sm:py-4 border-b border-gray-100 sticky top-0 bg-white rounded-t-2xl">
           <p className="text-sm font-bold text-[#1447e6]">
             {esGaman
               ? esEdicion
@@ -464,7 +464,7 @@ export default function RegistrarCobroModal({
           </p>
         </div>
 
-        <form onSubmit={guardar} className="p-6 space-y-4">
+        <form onSubmit={guardar} className="p-4 sm:p-6 space-y-4">
           {error && (
             <div className="bg-red-50 border border-red-200 rounded-xl px-4 py-2.5 text-xs font-semibold text-red-700 flex items-center justify-between">
               {error}

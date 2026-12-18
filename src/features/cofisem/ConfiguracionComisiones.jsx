@@ -180,13 +180,13 @@ export default function ConfiguracionComisiones() {
   };
 
   return (
-    <div className="p-6 min-h-full bg-gray-50 space-y-4">
+    <div className="p-3 sm:p-4 lg:p-6 min-h-full bg-gray-50 space-y-3 lg:space-y-4">
       <div>
-        <h1 className="text-2xl font-bold text-[#1447e6] flex items-center gap-2">
-          <Table2 className="w-6 h-6" />
+        <h1 className="text-xl lg:text-2xl font-bold text-[#1447e6] flex items-center gap-2">
+          <Table2 className="w-5 h-5 lg:w-6 lg:h-6 shrink-0" />
           Configuración de comisiones
         </h1>
-        <p className="text-gray-400 text-sm mt-0.5">
+        <p className="text-gray-400 text-xs sm:text-sm mt-0.5">
           Porcentajes, deducciones y gastos con los que se calcula el neto de cada vale.
         </p>
       </div>
@@ -202,7 +202,7 @@ export default function ConfiguracionComisiones() {
       >
         <div className="flex items-stretch border-b text-sm" style={{ borderColor: XL.borde }}>
           <div
-            className="w-20 px-3 py-1.5 border-r text-gray-600 font-semibold flex items-center"
+            className="w-14 sm:w-20 shrink-0 px-2 sm:px-3 py-1.5 border-r text-gray-600 font-semibold flex items-center"
             style={{ borderColor: XL.borde }}
           >
             {formula.ref}
@@ -245,7 +245,7 @@ export default function ConfiguracionComisiones() {
         </div>
 
         {/* Pestañas de hojas */}
-        <div className="flex items-end gap-0.5 px-2 border-t bg-[#f3f3f3]" style={{ borderColor: XL.borde }}>
+        <div className="flex items-end gap-0.5 px-2 border-t bg-[#f3f3f3] overflow-x-auto" style={{ borderColor: XL.borde }}>
           {HOJAS.map((h) => {
             const activa = h.k === hoja;
             const cuenta = cuentas[h.k];
@@ -257,7 +257,7 @@ export default function ConfiguracionComisiones() {
                   setHoja(h.k);
                   setFormula({ ref: "", texto: "" });
                 }}
-                className={`px-4 py-1.5 text-[13px] border-x border-b -mt-px transition-colors ${
+                className={`shrink-0 whitespace-nowrap px-3 sm:px-4 py-1.5 text-[13px] border-x border-b -mt-px transition-colors ${
                   activa ? "bg-white font-semibold" : "text-gray-600 hover:bg-white/60"
                 }`}
                 style={{
@@ -289,7 +289,7 @@ export default function ConfiguracionComisiones() {
 // ── Cuadrícula base ───────────────────────────────────────────────────────
 function Grid({ columnas, children }) {
   return (
-    <table className="border-collapse text-[13px] w-full" style={XL.font}>
+    <table className="border-collapse text-[13px] w-full whitespace-nowrap" style={XL.font}>
       <thead className="sticky top-0 z-10">
         <tr>
           <th
@@ -558,7 +558,7 @@ function ModalConfirmarCambio({ ambito, unidad, fila, valor, actual, onClose, on
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4" onClick={onClose}>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-2 sm:p-4" onClick={onClose}>
       <div
         className="bg-white rounded-lg shadow-2xl w-full max-w-sm border"
         style={{ ...XL.font, borderColor: XL.borde }}
@@ -655,7 +655,7 @@ function EjemploCalculo({ reglas }) {
   return (
     <div className="p-4">
       <p className="text-xs font-semibold text-gray-500 mb-2">Ejemplo con los valores vigentes hoy</p>
-      <table className="border-collapse text-[13px]" style={XL.font}>
+      <table className="border-collapse text-[13px] whitespace-nowrap" style={XL.font}>
         <tbody>
           {filas.map(([a, b, c], k) => {
             const total = k === filas.length - 1;

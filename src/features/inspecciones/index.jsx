@@ -131,28 +131,28 @@ export default function Inspecciones({ usuario, rolNombre }) {
     "px-3 py-2 rounded-xl border border-gray-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#1447e6]/20 focus:border-[#1447e6]";
 
   return (
-    <div className="p-4 sm:p-6 min-h-full bg-gray-50 space-y-5">
+    <div className="p-3 sm:p-4 lg:p-6 min-h-full bg-gray-50 space-y-3 lg:space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-[#1447e6] flex items-center gap-2">
-            <Camera className="w-6 h-6" /> Inspecciones
+          <h1 className="text-xl lg:text-2xl font-bold text-[#1447e6] flex items-center gap-2">
+            <Camera className="w-5 h-5 lg:w-6 lg:h-6" /> Inspecciones
           </h1>
-          <p className="text-gray-400 text-sm mt-0.5">
+          <p className="text-gray-400 text-xs sm:text-sm mt-0.5">
             Autoinspección remota del vehículo: genera el link y revisa las fotos {veTodas ? "de todos los agentes" : "de tus clientes"}
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex gap-2 shrink-0">
           <button
             onClick={exportar}
             disabled={!lista.length}
-            className="px-4 py-2.5 rounded-xl border border-gray-200 bg-white text-sm font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-40 flex items-center gap-2"
+            className="whitespace-nowrap px-4 py-2.5 rounded-xl border border-gray-200 bg-white text-sm font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-40 flex items-center gap-2"
           >
             <FileSpreadsheet className="w-4 h-4 text-emerald-600" /> Excel
           </button>
           {puedeCrear && (
             <button
               onClick={() => setNueva(true)}
-              className="px-4 py-2.5 rounded-xl bg-[#1447e6] text-white text-sm font-bold hover:bg-[#1039b8] flex items-center gap-2"
+              className="flex-1 sm:flex-none justify-center whitespace-nowrap px-4 py-2.5 rounded-xl bg-[#1447e6] text-white text-sm font-bold hover:bg-[#1039b8] flex items-center gap-2"
             >
               <Plus className="w-4 h-4" /> Nueva inspección
             </button>
@@ -167,29 +167,30 @@ export default function Inspecciones({ usuario, rolNombre }) {
         </div>
       )}
 
-      <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+      {/* En el celular: 3 + 2 tarjetas compactas (sin huecos). */}
+      <div className="grid grid-cols-6 lg:grid-cols-5 gap-2 sm:gap-3">
         {[
           ["Total", kpis.total, "text-gray-800", ""],
           ["Pendientes", kpis.pendiente, "text-amber-600", "pendiente"],
           ["En proceso", kpis.en_proceso, "text-blue-600", "en_proceso"],
           ["Inspeccionadas", kpis.inspeccionado, "text-emerald-600", "inspeccionado"],
           ["Expiradas / canceladas", (kpis.expirado ?? 0) + (kpis.cancelado ?? 0), "text-gray-500", null],
-        ].map(([label, val, cls, est]) => (
+        ].map(([label, val, cls, est], i) => (
           <button
             key={label}
             disabled={est === null}
             onClick={() => setFiltros((f) => ({ ...f, estatus: f.estatus === est ? "" : est }))}
-            className={`text-left bg-white rounded-2xl border p-4 transition-colors ${
+            className={`${i < 3 ? "col-span-2" : "col-span-3"} lg:col-span-1 min-w-0 text-left bg-white rounded-2xl border p-3 sm:p-4 transition-colors ${
               est !== null && filtros.estatus === est && est !== "" ? "border-[#1447e6]" : "border-gray-100"
             }`}
           >
-            <p className={`text-2xl font-black tabular-nums ${cls}`}>{val ?? 0}</p>
-            <p className="text-xs font-semibold text-gray-600 mt-0.5">{label}</p>
+            <p className={`text-xl sm:text-2xl font-black tabular-nums ${cls}`}>{val ?? 0}</p>
+            <p className="text-[11px] sm:text-xs font-semibold text-gray-600 mt-0.5 truncate">{label}</p>
           </button>
         ))}
       </div>
 
-      <div className="bg-white rounded-2xl border border-gray-100 p-3 flex flex-col lg:flex-row gap-2">
+      <div className="bg-white rounded-2xl border border-gray-100 p-3 flex flex-col xl:flex-row gap-2">
         <div className="relative flex-1">
           <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
@@ -199,7 +200,7 @@ export default function Inspecciones({ usuario, rolNombre }) {
             onChange={(e) => setBusquedaTxt(e.target.value)}
           />
         </div>
-        <div className="grid grid-cols-2 sm:grid-cols-4 lg:flex gap-2">
+        <div className="grid grid-cols-2 xl:flex gap-2 [&>*]:w-full [&>*]:min-w-0 xl:[&>*]:w-auto">
           <input type="date" className={inputCls} value={filtros.desde} max={filtros.hasta}
             onChange={(e) => setFiltros((f) => ({ ...f, desde: e.target.value }))} />
           <input type="date" className={inputCls} value={filtros.hasta} min={filtros.desde}
@@ -233,7 +234,7 @@ export default function Inspecciones({ usuario, rolNombre }) {
         ) : (
           <>
             {/* Desktop: tabla */}
-            <div className="hidden md:block overflow-x-auto">
+            <div className="hidden xl:block overflow-x-auto">
               <table className="w-full text-xs">
                 <thead>
                   <tr className="bg-gray-50 border-b border-gray-100">
@@ -285,9 +286,9 @@ export default function Inspecciones({ usuario, rolNombre }) {
             </div>
 
             {/* Mobile: tarjetas */}
-            <div className="md:hidden divide-y divide-gray-100">
+            <div className="xl:hidden divide-y divide-gray-100 md:divide-y-0 md:grid md:grid-cols-2">
               {lista.map((i) => (
-                <div key={i.id} className="p-4 space-y-2.5" onClick={() => setDetalleId(i.id)}>
+                <div key={i.id} className="p-3.5 space-y-2 md:border-b md:border-gray-100 md:odd:border-r" onClick={() => setDetalleId(i.id)}>
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <p className="font-mono font-bold text-[#1447e6] text-sm">{i.ticket}</p>
@@ -297,15 +298,17 @@ export default function Inspecciones({ usuario, rolNombre }) {
                     <BadgeEstatus estatus={i.estatus} />
                   </div>
                   <Avance tomadas={i.fotos_tomadas} requeridas={i.fotos_requeridas} />
-                  <div className="flex items-center justify-between text-[11px] text-gray-400">
-                    <span>Vence {fmtFechaHora(i.expira_en)}</span>
-                    {veTodas && <span className="truncate ml-2">{nombreAgente(i)}</span>}
+                  <div className="flex items-center justify-between flex-wrap gap-x-2 gap-y-1.5 text-[11px] text-gray-400">
+                    <span className="min-w-0 truncate">
+                      Vence {fmtFechaHora(i.expira_en)}
+                      {veTodas && <> · {nombreAgente(i)}</>}
+                    </span>
+                    {puedeGestionar(i) && (
+                      <div className="ml-auto" onClick={(e) => e.stopPropagation()}>
+                        <AccionesInspeccion inspeccion={i} onCambio={() => cargar(true)} />
+                      </div>
+                    )}
                   </div>
-                  {puedeGestionar(i) && (
-                    <div onClick={(e) => e.stopPropagation()}>
-                      <AccionesInspeccion inspeccion={i} onCambio={() => cargar(true)} />
-                    </div>
-                  )}
                 </div>
               ))}
             </div>

@@ -856,7 +856,7 @@ export default function CorteOperador({
     const cant = parseFloat(billetes[d]) || 0;
     const subtot = cant * d;
     return (
-      <div key={d} className="grid grid-cols-3 gap-2 items-center">
+      <div key={d} className="grid grid-cols-[4.5rem_1fr_6rem] sm:grid-cols-3 gap-2 items-center">
         <div className="flex items-center gap-2">
           <div className="w-12 h-6 rounded-lg bg-gray-100 flex items-center justify-center text-xs font-bold text-gray-600 border border-gray-200">
             ${d < 1 ? d.toFixed(2) : d}
@@ -922,11 +922,11 @@ export default function CorteOperador({
     );
 
   return (
-    <div className="p-6 min-h-full bg-gray-50 space-y-3">
+    <div className="p-3 sm:p-4 lg:p-6 min-h-full bg-gray-50 space-y-3">
       {/* ── Header ── */}
       <div className="flex items-center justify-between flex-wrap gap-3">
-        <div>
-          <h1 className="text-2xl font-bold text-[#1447e6]">
+        <div className="min-w-0">
+          <h1 className="text-xl lg:text-2xl font-bold text-[#1447e6]">
             Corte Diario
             {!esHoy && (
               <span className="text-base font-semibold text-gray-400">
@@ -935,7 +935,7 @@ export default function CorteOperador({
               </span>
             )}
           </h1>
-          <div className="flex items-center gap-3 mt-1.5 flex-wrap">
+          <div className="flex items-center gap-x-3 gap-y-1 mt-1.5 flex-wrap">
             <span className="text-xs font-bold text-gray-500 bg-gray-100 px-3 py-1 rounded-full">
               {oficina}
             </span>
@@ -995,7 +995,7 @@ export default function CorteOperador({
             </p>
           )}
           {otrasOficinas.length > 0 && (
-            <p className="text-xs text-violet-700 mt-2 ml-2 bg-violet-50 border border-violet-200 rounded-lg px-2.5 py-1.5 inline-block">
+            <p className="text-xs text-violet-700 mt-2 sm:ml-2 bg-violet-50 border border-violet-200 rounded-lg px-2.5 py-1.5 inline-block">
               Este corte incluye las pólizas de{" "}
               <strong>{otrasOficinas.map((o) => o.nombre).join(", ")}</strong>{" "}
               (en morado).
@@ -1008,14 +1008,17 @@ export default function CorteOperador({
             </p>
           )}
         </div>
-        <div className="flex items-center gap-2">
+        {/* En el celular: Cerrar corte ocupa el ancho y los demás quedan
+            como botones de ícono (con su nombre en el title). */}
+        <div className={`flex items-center gap-2 w-full sm:w-auto ${bloqueado ? "[&>*]:flex-1 sm:[&>*]:flex-none" : ""}`}>
           {!vistaAdmin && (
           <Link
             to="/corte/historial"
-            className="flex items-center gap-2 px-4 py-2.5 rounded-xl border border-gray-200 bg-white text-sm font-semibold text-gray-700 hover:bg-gray-50"
+            title="Historial"
+            className="flex items-center justify-center gap-2 px-3 sm:px-4 py-2.5 rounded-xl border border-gray-200 bg-white text-sm font-semibold text-gray-700 hover:bg-gray-50"
           >
             <History className="w-4 h-4" />
-            Historial
+            <span className={bloqueado ? "" : "hidden sm:inline"}>Historial</span>
           </Link>
           )}
           {!bloqueado && (
@@ -1023,7 +1026,7 @@ export default function CorteOperador({
               type="button"
               onClick={handleCerrarCorte}
               disabled={cerrando || filasTabla.length === 0}
-              className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-bold disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+              className="order-first sm:order-none flex-1 sm:flex-none justify-center whitespace-nowrap flex items-center gap-2 px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-bold disabled:opacity-40 disabled:cursor-not-allowed transition-all"
             >
               🔒 Cerrar corte
             </button>
@@ -1031,17 +1034,19 @@ export default function CorteOperador({
           <button
             onClick={handleExportarExcel}
             disabled={filasTabla.length === 0}
-            className="flex items-center gap-2 px-4 py-2.5 rounded-xl border border-gray-200 bg-white text-sm font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed"
+            title="Exportar a Excel"
+            className="flex items-center justify-center gap-2 px-3 sm:px-4 py-2.5 rounded-xl border border-gray-200 bg-white text-sm font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed"
           >
             <FileSpreadsheet className="w-4 h-4" />
-            Excel
+            <span className={bloqueado ? "" : "hidden sm:inline"}>Excel</span>
           </button>
           <button
             onClick={handleImprimir}
-            className="flex items-center gap-2 px-4 py-2.5 rounded-xl border border-gray-200 bg-white text-sm font-semibold text-gray-700 hover:bg-gray-50"
+            title="Imprimir"
+            className="flex items-center justify-center gap-2 px-3 sm:px-4 py-2.5 rounded-xl border border-gray-200 bg-white text-sm font-semibold text-gray-700 hover:bg-gray-50"
           >
             <Printer className="w-4 h-4" />
-            Imprimir
+            <span className={bloqueado ? "" : "hidden sm:inline"}>Imprimir</span>
           </button>
         </div>
       </div>
@@ -1060,24 +1065,24 @@ export default function CorteOperador({
 
       {/* ── Tabla (solo lectura) ── */}
       <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
-        <div className="flex items-center justify-between gap-3 px-5 py-3.5 border-b border-gray-100 bg-[#1447e6] flex-wrap">
-          <div className="flex items-center gap-3">
-            <p className="text-sm font-bold text-white">Pólizas del día</p>
-            <span className="text-white/50 text-xs">
+        <div className="flex items-center justify-between gap-x-3 gap-y-2 px-3 sm:px-5 py-3 sm:py-3.5 border-b border-gray-100 bg-[#1447e6] flex-wrap">
+          <div className="flex items-center gap-x-3 gap-y-1 flex-wrap">
+            <p className="text-sm font-bold text-white whitespace-nowrap">Pólizas del día</p>
+            <span className="text-white/50 text-xs whitespace-nowrap">
               {filasTabla.length} registros
             </span>
             {pendientes > 0 && (
-              <span className="text-[11px] font-bold text-amber-300 bg-amber-500/10 border border-amber-500/30 px-2.5 py-1 rounded-full">
+              <span className="text-[11px] font-bold text-amber-300 bg-amber-500/10 border border-amber-500/30 px-2.5 py-1 rounded-full whitespace-nowrap">
                 {pendientes} por completar
               </span>
             )}
             {notasEndoso.length > 0 && (
-              <span className="text-[11px] font-bold text-white/70 bg-white/10 border border-white/20 px-2.5 py-1 rounded-full">
+              <span className="text-[11px] font-bold text-white/70 bg-white/10 border border-white/20 px-2.5 py-1 rounded-full whitespace-nowrap">
                 {notasEndoso.length} {notasEndoso.length === 1 ? "endoso" : "endosos"}
               </span>
             )}
           </div>
-          <div className="flex items-center gap-1 bg-white/10 rounded-lg p-1">
+          <div className="flex items-center gap-1 bg-white/10 rounded-lg p-1 w-full sm:w-auto [&>button]:flex-1 sm:[&>button]:flex-none">
             <button
               type="button"
               onClick={() => setVista("poliza")}
@@ -1105,7 +1110,7 @@ export default function CorteOperador({
 
         {vista === "poliza" ? (
           <div className="overflow-x-auto">
-            <table className="text-xs w-full">
+            <table className="text-xs w-full whitespace-nowrap">
               <thead>
                 <tr className="bg-gray-50 border-b border-gray-100">
                   <TH rowSpan={2}>No.</TH>
@@ -1407,7 +1412,7 @@ export default function CorteOperador({
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="text-xs w-full">
+            <table className="text-xs w-full whitespace-nowrap">
               <thead>
                 <tr className="bg-gray-50 border-b border-gray-100">
                   <TH rowSpan={2}>No.</TH>
@@ -1669,17 +1674,17 @@ export default function CorteOperador({
       </div>
 
       {/* ── Resumen + Billetes ── */}
-      <div className="grid grid-cols-1 lg:grid-cols-[2fr_3fr] gap-5 items-stretch">
+      <div className="grid grid-cols-1 xl:grid-cols-[2fr_3fr] gap-3 lg:gap-5 items-stretch">
         {/* Columna izquierda */}
-        <div className="flex flex-col gap-5">
+        <div className="flex flex-col gap-3 lg:gap-5">
           <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
-            <div className="bg-[#1447e6] px-5 py-3.5">
+            <div className="bg-[#1447e6] px-4 sm:px-5 py-3 sm:py-3.5">
               <p className="text-sm font-bold text-white">Resumen de cobro</p>
               <p className="text-white/40 text-xs mt-0.5">
                 Calculado automáticamente del registro del día
               </p>
             </div>
-            <div className="p-5 space-y-1">
+            <div className="p-4 sm:p-5 space-y-1">
               {[
                 { label: "Efectivo", value: totalEfectivo },
                 { label: "T. Crédito / Débito", value: totalTDC },
@@ -1769,7 +1774,7 @@ export default function CorteOperador({
             </div>
           </div>
 
-          <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 flex flex-col flex-1">
+          <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 sm:p-5 flex flex-col flex-1">
             <label className="block text-[11px] font-bold text-[#1447e6] uppercase tracking-wide mb-2">
               Observaciones del corte
             </label>
@@ -1785,7 +1790,7 @@ export default function CorteOperador({
         </div>
 
         {/* Corte de billetes / entrega de efectivo */}
-        <div className="flex flex-col gap-5">
+        <div className="flex flex-col gap-3 lg:gap-5">
           <div className="bg-white rounded-2xl border border-gray-100 shadow-sm px-4 py-3 flex items-center justify-between gap-3 flex-wrap">
             <div className="min-w-0">
               <p className="text-xs font-bold text-[#1447e6]">
@@ -1837,7 +1842,7 @@ export default function CorteOperador({
           </div>
 
           <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
-            <div className="bg-[#1447e6] px-5 py-3.5">
+            <div className="bg-[#1447e6] px-4 sm:px-5 py-3 sm:py-3.5">
               <p className="text-sm font-bold text-white">Corte de efectivo</p>
               <p className="text-white/50 text-xs mt-0.5">
                 {tabEntregaMostrada === "DEPOSITO"
@@ -1845,7 +1850,7 @@ export default function CorteOperador({
                   : "Ingresa la cantidad de cada denominación"}
               </p>
             </div>
-            <div className="p-5">
+            <div className="p-4 sm:p-5">
               {tabEntregaMostrada === "DEPOSITO" ? (
                 <div className="h-48 mb-3">
                   {previewEfectivo ? (
@@ -1925,7 +1930,7 @@ export default function CorteOperador({
                   )}
                 </div>
               ) : (
-                <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 mb-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1.5 mb-3">
                   <div className="space-y-1.5">
                     {DENOMINACIONES.slice(0, 5).map((d) => (
                       filaBillete(d)
@@ -2028,7 +2033,7 @@ export default function CorteOperador({
 
       {/* ── Confirmar cierre del corte ── */}
       {confirmandoCierre && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-2 sm:p-4">
           <div className="bg-white rounded-2xl shadow-xl w-full max-w-md p-6">
             <p className="text-sm font-bold text-[#1447e6] mb-2">
               ¿Cerrar el corte del día?
@@ -2059,9 +2064,9 @@ export default function CorteOperador({
 
       {/* ── Alerta: pólizas incompletas al intentar cerrar ── */}
       {alertaIncompletas && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-2 sm:p-4">
           <div className="bg-white rounded-2xl shadow-xl w-full max-w-md">
-            <div className="p-6 pb-4">
+            <div className="p-4 sm:p-6 pb-4">
               <p className="text-sm font-bold text-[#1447e6] mb-1">
                 No puedes cerrar el corte todavía
               </p>
@@ -2175,7 +2180,7 @@ function IdentificacionCarrusel({ row, onClose }) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-2 sm:p-4"
       onClick={onClose}
     >
       <div

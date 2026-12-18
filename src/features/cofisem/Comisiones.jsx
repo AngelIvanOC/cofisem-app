@@ -326,13 +326,13 @@ export default function Comisiones({ usuario }) {
   }
 
   return (
-    <div className="p-6 min-h-full bg-gray-50 space-y-5">
+    <div className="p-3 sm:p-4 lg:p-6 min-h-full bg-gray-50 space-y-3 lg:space-y-5">
       <div>
-        <h1 className="text-2xl font-bold text-[#1447e6] flex items-center gap-2">
-          <HandCoins className="w-6 h-6" />
+        <h1 className="text-xl lg:text-2xl font-bold text-[#1447e6] flex items-center gap-2">
+          <HandCoins className="w-5 h-5 lg:w-6 lg:h-6" />
           Comisiones
         </h1>
-        <p className="text-gray-400 text-sm mt-0.5">
+        <p className="text-gray-400 text-xs sm:text-sm mt-0.5">
           Un vale por cada pago cobrado de pólizas con vendedor. El monto lo
           calcula el sistema; solo se captura folio, fecha y comprobante.
         </p>
@@ -351,8 +351,8 @@ export default function Comisiones({ usuario }) {
       )}
 
       <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
-        <div className="flex items-center justify-between gap-3 px-5 py-4 border-b border-gray-100 flex-wrap">
-          <div className="relative flex-1 max-w-sm">
+        <div className="flex items-center justify-between gap-2 sm:gap-3 px-3 sm:px-5 py-3 sm:py-4 border-b border-gray-100 flex-wrap">
+          <div className="relative w-full lg:w-auto lg:flex-1 lg:max-w-sm">
             <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               value={busqueda}
@@ -361,14 +361,14 @@ export default function Comisiones({ usuario }) {
               className="w-full pl-10 pr-4 py-2 rounded-xl border border-gray-200 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-[#1447e6]/15 focus:border-[#1447e6] bg-white"
             />
           </div>
-          <div className="flex items-center gap-4 shrink-0">
-            <div className="flex items-center gap-1 bg-gray-50 rounded-xl p-1 border border-gray-100 w-fit">
+          <div className="flex items-center gap-x-4 gap-y-2 flex-wrap w-full lg:w-auto lg:shrink-0">
+            <div className="flex items-center gap-1 bg-gray-50 rounded-xl p-1 border border-gray-100 w-full sm:w-fit">
               {FILTROS.map((f) => (
                 <button
                   key={f.k}
                   type="button"
                   onClick={() => setFiltro(f.k)}
-                  className={`px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors ${
+                  className={`flex-1 sm:flex-none whitespace-nowrap px-2 sm:px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors ${
                     filtro === f.k
                       ? "bg-[#1447e6] text-white shadow-sm"
                       : "text-gray-500 hover:text-gray-700"
@@ -405,7 +405,61 @@ export default function Comisiones({ usuario }) {
             </span>
           </div>
         ) : (
-          <div className="overflow-x-auto">
+          <div>
+            {/* Celular y tablet: una tarjeta por póliza */}
+            <ul className="xl:hidden divide-y divide-gray-100 md:divide-y-0 md:grid md:grid-cols-2 md:-mb-px md:[&>li]:border-b md:[&>li]:border-gray-100 md:[&>li:nth-child(odd)]:border-r">
+              {visiblesPag.map((g) => {
+                const p = g.poliza;
+                const pendientes = g.porCapturar.length;
+                const capturar = pendientes > 0 && !esSoloLecturaCofisem(usuario);
+                return (
+                  <li key={p.id} className="px-3.5 py-3">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <p className="font-mono font-bold text-[13px] text-[#1447e6] truncate">
+                          {p.numero_poliza || "—"}
+                        </p>
+                        <p className="text-sm font-semibold text-gray-800 truncate">
+                          {p.asegurado_nombre || "—"}
+                        </p>
+                        <p className="text-xs text-gray-500 truncate">
+                          <span className="font-semibold text-gray-700">{p.aseguradora || "—"}</span>
+                          {" · "}Vendedor {p.vendedor_nombre || "—"}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setModalPolizaId(p.id)}
+                        className={`shrink-0 px-3 py-2 rounded-lg text-xs font-bold whitespace-nowrap ${
+                          capturar
+                            ? "bg-amber-500 active:bg-amber-600 text-white"
+                            : "border border-[#1447e6]/20 text-[#1447e6] active:bg-[#1447e6]/5"
+                        }`}
+                      >
+                        {capturar
+                          ? `Capturar vale${pendientes > 1 ? ` (${pendientes})` : ""}`
+                          : "Ver pagos"}
+                      </button>
+                    </div>
+                    <div className="mt-2 flex items-center justify-between gap-2 text-xs">
+                      <div className="flex items-center gap-1.5 min-w-0">
+                        <CuotasDots cuotas={g.cuotas} />
+                        <span className="text-[11px] text-gray-500 tabular-nums whitespace-nowrap">
+                          {g.conVale}/{g.cuotas.length} con vale
+                        </span>
+                      </div>
+                      <span className="text-gray-400 tabular-nums whitespace-nowrap">
+                        {fmt(g.ultimoCobro)}
+                        {g.totalVales > 0 && (
+                          <strong className="ml-2 text-emerald-700">{$(g.totalVales)}</strong>
+                        )}
+                      </span>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          <div className="hidden xl:block overflow-x-auto">
             <table className="w-full text-xs">
               <thead>
                 <tr className="bg-gray-50 border-b border-gray-100">
@@ -484,6 +538,7 @@ export default function Comisiones({ usuario }) {
                 })}
               </tbody>
             </table>
+          </div>
             <Paginator
               page={page}
               totalPages={totalPages}
@@ -543,14 +598,14 @@ function ModalVales({ grupo, usuario, onClose, onGuardado, onEliminar, onSolicit
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-2 sm:p-4"
       onClick={onClose}
     >
       <div
-        className="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto"
+        className="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[96dvh] sm:max-h-[90vh] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between gap-3 px-6 py-4 border-b border-gray-100 sticky top-0 bg-white z-10">
+        <div className="flex items-center justify-between gap-3 px-4 sm:px-6 py-3 sm:py-4 border-b border-gray-100 sticky top-0 bg-white z-10">
           <div className="flex items-center gap-2 min-w-0">
             {cuota && (
               <button
@@ -863,7 +918,7 @@ function FormVale({ poliza, cuota, usuario, onCancel, onSaved, onSolicitar }) {
   }
 
   return (
-    <div className="p-6 space-y-4">
+    <div className="p-4 sm:p-6 space-y-4">
       <p className="text-xs text-gray-500">
         Pago {cuota.numCuota}
         {cuota.calc.primaTotal ? ` de ${$(cuota.calc.primaTotal)}` : ""} · cobrado el{" "}
@@ -1052,7 +1107,7 @@ function FormSolicitud({ poliza, cuota, usuario, onCancel, onSaved }) {
   }
 
   return (
-    <div className="p-6 space-y-4">
+    <div className="p-4 sm:p-6 space-y-4">
       <p className="text-xs text-gray-500">
         {cuota.calc.monto != null ? (
           <>

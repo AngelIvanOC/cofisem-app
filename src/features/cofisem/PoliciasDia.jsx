@@ -1054,9 +1054,9 @@ export default function PoliciasDia({ usuario }) {
   // ── VISTA FORMULARIO ─────────────────────────────────────────
   if (vista === "form")
     return (
-      <div className="p-6 min-h-full bg-gray-50">
+      <div className="p-3 sm:p-4 lg:p-6 min-h-full bg-gray-50">
         {/* Header */}
-        <div className="flex items-center gap-4 mb-6">
+        <div className="flex items-center gap-3 sm:gap-4 mb-4 sm:mb-6">
           <button
             onClick={() => setVista("lista")}
             className="flex items-center gap-2 px-3 py-2 rounded-xl border border-gray-200 bg-white text-sm font-semibold text-gray-600 hover:bg-gray-50 transition-all"
@@ -1085,7 +1085,7 @@ export default function PoliciasDia({ usuario }) {
         </div>
 
         {/* Corte destino */}
-        <div className="mb-6 bg-white rounded-2xl border border-gray-100 shadow-sm p-4">
+        <div className="mb-3 sm:mb-6 bg-white rounded-2xl border border-gray-100 shadow-sm p-4">
           <label className={lblCls}>
             ¿A qué corte se registra esta póliza?
           </label>
@@ -1108,7 +1108,7 @@ export default function PoliciasDia({ usuario }) {
         </div>
 
         {/* Tengo / No tengo la póliza */}
-        <div className="mb-6 bg-white rounded-2xl border border-gray-100 shadow-sm p-4">
+        <div className="mb-3 sm:mb-6 bg-white rounded-2xl border border-gray-100 shadow-sm p-4">
           <p className="text-[11px] font-bold text-gray-400 uppercase tracking-widest mb-3">
             ¿Qué vienes a registrar?
           </p>
@@ -1167,9 +1167,9 @@ export default function PoliciasDia({ usuario }) {
           </div>
         )}
 
-        <form onSubmit={handleGuardar} className="space-y-6">
+        <form onSubmit={handleGuardar} className="space-y-3 sm:space-y-6">
           {/* ── S1: Póliza ── */}
-          <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
+          <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 sm:p-6">
             <SeccionHeader>Datos de la póliza</SeccionHeader>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div>
@@ -1405,7 +1405,7 @@ export default function PoliciasDia({ usuario }) {
 
           {/* ── S2: Vigencia (solo si tienes la póliza) ── */}
           {modo === "COMPLETA" && (
-            <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
+            <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 sm:p-6">
               <SeccionHeader>Vigencia</SeccionHeader>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
@@ -1444,7 +1444,7 @@ export default function PoliciasDia({ usuario }) {
           )}
 
           {/* ── S3: Asegurado ── */}
-          <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
+          <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 sm:p-6">
             <SeccionHeader>Asegurado y vendedor</SeccionHeader>
             <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
               <div>
@@ -1589,7 +1589,7 @@ export default function PoliciasDia({ usuario }) {
           {/* ── S4: Vehículo — Placas/Serie/Tipo solo si tienes la póliza;
               Uso y Servicio son obligatorios en ambos modos. ── */}
           {!otrosRamos && (
-            <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
+            <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 sm:p-6">
               <SeccionHeader>Vehículo</SeccionHeader>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 {modo === "COMPLETA" && (
@@ -1697,7 +1697,7 @@ export default function PoliciasDia({ usuario }) {
           )}
 
           {/* ── S5: Cobro ── */}
-          <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
+          <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 sm:p-6">
             <SeccionHeader>Montos y cobro</SeccionHeader>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
               {[
@@ -1841,7 +1841,7 @@ export default function PoliciasDia({ usuario }) {
 
           {/* ── S6: Documentación (solo si tienes la póliza) ── */}
           {modo === "COMPLETA" && (
-            <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
+            <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 sm:p-6">
               <SeccionHeader>Documentación recibida</SeccionHeader>
               <p className="text-[11px] text-gray-400 -mt-2 mb-4">
                 Opcional por ahora — puedes dejarla pendiente y subirla después,
@@ -1969,7 +1969,7 @@ export default function PoliciasDia({ usuario }) {
           )}
 
           {/* ── S7: Observaciones ── */}
-          <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
+          <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 sm:p-6">
             <SeccionHeader>
               Observaciones
               {exigeMotivoIncompleta && (
@@ -1993,18 +1993,20 @@ export default function PoliciasDia({ usuario }) {
           </div>
 
           {/* ── Acciones ── */}
-          <div className="flex items-center justify-end gap-3 pb-6">
+          {/* En el celular la barra queda fija abajo para no tener que
+              bajar hasta el final del formulario. */}
+          <div className="sticky bottom-0 z-10 -mx-3 px-3 py-3 bg-gray-50/95 backdrop-blur border-t border-gray-200 sm:static sm:mx-0 sm:px-0 sm:py-0 sm:pb-6 sm:bg-transparent sm:backdrop-blur-none sm:border-0 flex items-center justify-end gap-3">
             <button
               type="button"
               onClick={() => setVista("lista")}
-              className="px-6 py-2.5 rounded-xl border border-gray-200 text-sm font-semibold text-gray-600 hover:bg-gray-50 transition-all"
+              className="flex-1 sm:flex-none px-6 py-2.5 rounded-xl border border-gray-200 text-sm font-semibold text-gray-600 hover:bg-gray-50 transition-all"
             >
               Cancelar
             </button>
             <button
               type="submit"
               disabled={guardando}
-              className="flex items-center gap-2 px-6 py-2.5 rounded-xl bg-[#1447e6] hover:bg-[#0f36b3] text-white text-sm font-bold disabled:opacity-50 transition-all shadow-sm shadow-[#1447e6]/15"
+              className="flex-[2] sm:flex-none flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-[#1447e6] hover:bg-[#0f36b3] text-white text-sm font-bold disabled:opacity-50 transition-all shadow-sm shadow-[#1447e6]/15"
             >
               {guardando ? (
                 <>
@@ -2069,14 +2071,119 @@ export default function PoliciasDia({ usuario }) {
       </div>
     );
 
+  // Botones de acción de una póliza (se usan en la tabla y en las tarjetas
+  // del celular). En el celular los botones son más grandes para el dedo.
+  function accionesPoliza(p, cancelada) {
+    return (
+                      <div className="flex items-center justify-end gap-1">
+                        <button
+                          type="button"
+                          title="Ver detalle"
+                          onClick={() => setModalDetalle(p)}
+                          className="w-7 h-7 rounded-lg border border-gray-200 hover:bg-gray-50 flex items-center justify-center text-gray-400 hover:text-[#1447e6] transition-colors"
+                        >
+                          <Eye className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          title="Endosos"
+                          onClick={() => setModalEndososRow(p)}
+                          className="w-7 h-7 rounded-lg border border-gray-200 hover:bg-gray-50 flex items-center justify-center text-gray-400 hover:text-[#1447e6] transition-colors"
+                        >
+                          <FileSignature className="w-3.5 h-3.5" />
+                        </button>
+                        {!corteCerrado && !cancelada && !soloLectura && (
+                          <button
+                            type="button"
+                            title="Editar todos los datos de la póliza"
+                            onClick={() => {
+                              // El lápiz siempre abre en modo edición
+                              // (soloEditar=true): muestra la fecha de corte
+                              // hasta arriba y toda la identidad de la póliza.
+                              // "Completar" es otra acción (botón de /corte),
+                              // no esta.
+                              setModalEditar(true);
+                              setModalRow(p);
+                            }}
+                            className="w-7 h-7 rounded-lg border border-gray-200 hover:bg-gray-50 flex items-center justify-center text-gray-400 hover:text-[#1447e6] transition-colors"
+                          >
+                            <Pencil className="w-3.5 h-3.5" />
+                          </button>
+                        )}
+                        {/* Las pólizas de GAMAN nunca se borran desde aquí:
+                            su registro viene de GAMAN y borrarlo se llevaría
+                            en cascada sus cuotas, vales y archivos. */}
+                        {/* Cancelar: solo COFISEM, y aunque el corte de
+                            hoy esté cerrado (no mueve dinero). */}
+                        {!p.poliza_id && !cancelada && !soloLectura && (
+                          <button
+                            type="button"
+                            title="Cancelar póliza"
+                            onClick={() => handleCancelar(p)}
+                            className="w-7 h-7 rounded-lg border border-gray-200 hover:bg-red-50 flex items-center justify-center text-gray-400 hover:text-red-500 transition-colors"
+                          >
+                            <Ban className="w-3.5 h-3.5" />
+                          </button>
+                        )}
+                        {!corteCerrado && !p.poliza_id && !cancelada && !soloLectura && (
+                          <button
+                            type="button"
+                            title="Eliminar"
+                            onClick={() => handleEliminar(p)}
+                            className="w-7 h-7 rounded-lg hover:bg-red-50 flex items-center justify-center text-gray-300 hover:text-red-400 transition-colors"
+                          >
+                            <svg
+                              className="w-3.5 h-3.5"
+                              fill="none"
+                              viewBox="0 0 24 24"
+                              stroke="currentColor"
+                              strokeWidth="2"
+                            >
+                              <path
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                d="M6 18L18 6M6 6l12 12"
+                              />
+                            </svg>
+                          </button>
+                        )}
+                      </div>
+    );
+  }
+
+  function badgeEstado(p, cancelada) {
+    return cancelada ? (
+                        <span
+                          title={
+                            p.cancelada
+                              ? `Motivo: ${p.cancelada_motivo || "—"}`
+                              : `Póliza ${p.poliza_gaman_estatus} en GAMAN`
+                          }
+                          className="inline-flex items-center text-[10px] font-bold px-2 py-0.5 rounded-full border bg-gray-100 text-gray-600 border-gray-300"
+                        >
+                          {p.cancelada ? "Cancelada" : etiquetaCancelada(p)}
+                        </span>
+                      ) : (
+                        <span
+                          className={`inline-flex items-center text-[10px] font-bold px-2 py-0.5 rounded-full border ${
+                            p.completado
+                              ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                              : "bg-amber-50 text-amber-700 border-amber-200"
+                          }`}
+                        >
+                          {p.completado ? "Completa" : "Incompleta"}
+                        </span>
+                      );
+  }
+
   // ── VISTA LISTA ───────────────────────────────────────────────
   return (
-    <div className="p-6 min-h-full bg-gray-50 space-y-5">
+    <div className="p-3 sm:p-4 lg:p-6 min-h-full bg-gray-50 space-y-3 lg:space-y-5">
       {/* Header */}
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="text-2xl font-bold text-[#1447e6]">Pólizas</h1>
-          <div className="flex items-center gap-2 mt-1.5">
+          <h1 className="text-xl lg:text-2xl font-bold text-[#1447e6]">Pólizas</h1>
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mt-1.5">
             <span className="text-xs font-bold text-gray-500 bg-gray-100 px-3 py-1 rounded-full">
               {oficina}
             </span>
@@ -2107,18 +2214,20 @@ export default function PoliciasDia({ usuario }) {
         {!corteCerrado && !soloLectura && (
           <button
             onClick={handleNueva}
-            className="shrink-0 flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1447e6] text-white text-sm font-semibold hover:bg-[#0f36b3] transition-all shadow-sm shadow-[#1447e6]/15"
+            className="shrink-0 flex items-center gap-1.5 sm:gap-2 px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-xl bg-[#1447e6] text-white text-sm font-semibold hover:bg-[#0f36b3] transition-all shadow-sm shadow-[#1447e6]/15"
           >
             <Plus className="w-4 h-4" strokeWidth={2.5} />
-            Nueva póliza
+            <span className="sm:hidden">Nueva</span>
+            <span className="hidden sm:inline">Nueva póliza</span>
           </button>
         )}
       </div>
 
       {/* Barra de controles — misma forma en ambos modos: al cambiar de
-          "Por día" a "Todas" o al escribir en el buscador NADA se mueve. */}
+          "Por día" a "Todas" o al escribir en el buscador NADA se mueve.
+          En el celular: [Por día|Todas] [fecha] / buscador / 2 filtros. */}
       <div className="flex items-center gap-2 flex-wrap">
-        <div className="flex items-center rounded-xl border border-gray-200 bg-white p-1 shrink-0">
+        <div className="order-1 flex items-center rounded-xl border border-gray-200 bg-white p-1 shrink-0">
           {[
             { k: "DIA", label: "Por día" },
             { k: "TODAS", label: "Todas" },
@@ -2143,13 +2252,13 @@ export default function PoliciasDia({ usuario }) {
           value={busqueda}
           onChange={(e) => setBusqueda(e.target.value)}
           placeholder="Buscar póliza, asegurado, vendedor, folio…"
-          className="flex-1 min-w-[220px] px-3.5 py-2.5 rounded-xl border border-gray-200 bg-white text-sm text-gray-600 focus:outline-none focus:ring-2 focus:ring-[#1447e6]/15 focus:border-[#1447e6]"
+          className="order-3 lg:order-2 basis-full lg:basis-auto lg:flex-1 lg:min-w-[220px] min-w-0 px-3.5 py-2.5 rounded-xl border border-gray-200 bg-white text-sm text-gray-600 focus:outline-none focus:ring-2 focus:ring-[#1447e6]/15 focus:border-[#1447e6]"
         />
 
         <select
           value={filtroAseg}
           onChange={(e) => setFiltroAseg(e.target.value)}
-          className="shrink-0 px-3 py-2.5 rounded-xl border border-gray-200 bg-white text-sm text-gray-600 focus:outline-none focus:ring-2 focus:ring-[#1447e6]/15 focus:border-[#1447e6]"
+          className="order-4 lg:order-3 basis-[calc(50%-4px)] grow lg:grow-0 lg:basis-auto min-w-0 px-3 py-2.5 rounded-xl border border-gray-200 bg-white text-sm text-gray-600 focus:outline-none focus:ring-2 focus:ring-[#1447e6]/15 focus:border-[#1447e6]"
         >
           <option value="">Todas las aseguradoras</option>
           {asegurasEnLista.map((a) => (
@@ -2162,7 +2271,7 @@ export default function PoliciasDia({ usuario }) {
         <select
           value={filtroEstado}
           onChange={(e) => setFiltroEstado(e.target.value)}
-          className="shrink-0 px-3 py-2.5 rounded-xl border border-gray-200 bg-white text-sm text-gray-600 focus:outline-none focus:ring-2 focus:ring-[#1447e6]/15 focus:border-[#1447e6]"
+          className="order-5 lg:order-4 basis-[calc(50%-4px)] grow lg:grow-0 lg:basis-auto min-w-0 px-3 py-2.5 rounded-xl border border-gray-200 bg-white text-sm text-gray-600 focus:outline-none focus:ring-2 focus:ring-[#1447e6]/15 focus:border-[#1447e6]"
         >
           <option value="">Todos los estados</option>
           <option value="COMPLETA">Completas</option>
@@ -2184,7 +2293,7 @@ export default function PoliciasDia({ usuario }) {
               ? "Día de corte que se muestra"
               : "Filtrar por día de corte (vacío = todos)"
           }
-          className="shrink-0 px-3 py-2.5 rounded-xl border border-gray-200 bg-white text-sm text-gray-600 focus:outline-none focus:ring-2 focus:ring-[#1447e6]/15 focus:border-[#1447e6]"
+          className="order-2 lg:order-5 flex-1 lg:flex-none min-w-0 px-3 py-2.5 rounded-xl border border-gray-200 bg-white text-sm text-gray-600 focus:outline-none focus:ring-2 focus:ring-[#1447e6]/15 focus:border-[#1447e6]"
         />
       </div>
 
@@ -2207,9 +2316,80 @@ export default function PoliciasDia({ usuario }) {
         </div>
       )}
 
-      {/* Tabla */}
+      {/* Tabla (escritorio) / tarjetas (celular y tablet) */}
       <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
-        <table className="w-full text-xs table-fixed">
+        <div className="xl:hidden">
+          {loading ? (
+            <p className="py-16 text-center text-sm text-gray-400">Cargando…</p>
+          ) : polizasPagina.length === 0 ? (
+            <p className="py-16 px-6 text-center text-sm text-gray-400">
+              {busqueda ||
+              filtroAseg ||
+              filtroEstado ||
+              (modoLista === "TODAS" && fechaFiltro)
+                ? "Ninguna póliza coincide con la búsqueda o los filtros."
+                : modoLista === "TODAS"
+                  ? "Aún no hay pólizas registradas en esta oficina."
+                  : "Sin pólizas registradas este día."}
+            </p>
+          ) : (
+            <ul className="md:grid md:grid-cols-2 -mb-px">
+              {polizasPagina.map((p) => {
+                const cancelada = polizaCancelada(p);
+                const otra = nombreOtraOficina(p.oficina_id);
+                return (
+                  <li
+                    key={p.id}
+                    className={`px-3.5 py-3 border-b border-gray-100 md:odd:border-r ${
+                      cancelada
+                        ? "opacity-60 bg-gray-50"
+                        : otra
+                          ? "bg-violet-50 border-l-4 border-violet-500"
+                          : "bg-white"
+                    }`}
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <p className="font-mono font-bold text-[13px] text-[#1447e6] truncate">
+                          {p.numero_poliza || "—"}
+                        </p>
+                        <p className="text-sm font-semibold text-gray-800 truncate">
+                          {p.asegurado_nombre || "—"}
+                        </p>
+                      </div>
+                      <div className="shrink-0 text-right">
+                        <p className="text-sm font-bold text-emerald-700 tabular-nums">
+                          {$(p.prima_primer_pago)}
+                        </p>
+                        <p className="text-[11px] text-gray-400 tabular-nums">
+                          de {$(p.prima_anual)}
+                        </p>
+                      </div>
+                    </div>
+                    <p className="mt-1 text-xs text-gray-500 truncate">
+                      <span className="font-semibold text-gray-700">{p.aseguradora || "—"}</span>
+                      {" · "}
+                      {p.cobertura || "—"} · {p.forma_pago || "—"} · Cuota{" "}
+                      {p.num_cuota_pago ?? 1}
+                    </p>
+                    <p className="text-xs text-gray-400 truncate">
+                      {metodoPago(p)} · Corte {fmt(p.fecha_corte)}
+                      {otra ? ` · ${otra}` : ""}
+                    </p>
+                    <div className="mt-2 flex items-center justify-between gap-2">
+                      {badgeEstado(p, cancelada)}
+                      <div className="[&_button]:w-9 [&_button]:h-9 [&_svg]:w-4 [&_svg]:h-4">
+                        {accionesPoliza(p, cancelada)}
+                      </div>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </div>
+        <div className="hidden xl:block overflow-x-auto">
+        <table className="w-full min-w-[1040px] text-xs table-fixed">
           <colgroup>
             {COLUMNAS_TABLA.map((c, idx) => (
               <col key={idx} style={{ width: c.width }} />
@@ -2349,103 +2529,10 @@ export default function PoliciasDia({ usuario }) {
                       {$(p.prima_primer_pago)}
                     </td>
                     <td className="px-4">
-                      {cancelada ? (
-                        <span
-                          title={
-                            p.cancelada
-                              ? `Motivo: ${p.cancelada_motivo || "—"}`
-                              : `Póliza ${p.poliza_gaman_estatus} en GAMAN`
-                          }
-                          className="inline-flex items-center text-[10px] font-bold px-2 py-0.5 rounded-full border bg-gray-100 text-gray-600 border-gray-300"
-                        >
-                          {p.cancelada ? "Cancelada" : etiquetaCancelada(p)}
-                        </span>
-                      ) : (
-                        <span
-                          className={`inline-flex items-center text-[10px] font-bold px-2 py-0.5 rounded-full border ${
-                            p.completado
-                              ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-                              : "bg-amber-50 text-amber-700 border-amber-200"
-                          }`}
-                        >
-                          {p.completado ? "Completa" : "Incompleta"}
-                        </span>
-                      )}
+                      {badgeEstado(p, cancelada)}
                     </td>
                     <td className="px-4">
-                      <div className="flex items-center justify-end gap-1">
-                        <button
-                          type="button"
-                          title="Ver detalle"
-                          onClick={() => setModalDetalle(p)}
-                          className="w-7 h-7 rounded-lg border border-gray-200 hover:bg-gray-50 flex items-center justify-center text-gray-400 hover:text-[#1447e6] transition-colors"
-                        >
-                          <Eye className="w-3.5 h-3.5" />
-                        </button>
-                        <button
-                          type="button"
-                          title="Endosos"
-                          onClick={() => setModalEndososRow(p)}
-                          className="w-7 h-7 rounded-lg border border-gray-200 hover:bg-gray-50 flex items-center justify-center text-gray-400 hover:text-[#1447e6] transition-colors"
-                        >
-                          <FileSignature className="w-3.5 h-3.5" />
-                        </button>
-                        {!corteCerrado && !cancelada && !soloLectura && (
-                          <button
-                            type="button"
-                            title="Editar todos los datos de la póliza"
-                            onClick={() => {
-                              // El lápiz siempre abre en modo edición
-                              // (soloEditar=true): muestra la fecha de corte
-                              // hasta arriba y toda la identidad de la póliza.
-                              // "Completar" es otra acción (botón de /corte),
-                              // no esta.
-                              setModalEditar(true);
-                              setModalRow(p);
-                            }}
-                            className="w-7 h-7 rounded-lg border border-gray-200 hover:bg-gray-50 flex items-center justify-center text-gray-400 hover:text-[#1447e6] transition-colors"
-                          >
-                            <Pencil className="w-3.5 h-3.5" />
-                          </button>
-                        )}
-                        {/* Las pólizas de GAMAN nunca se borran desde aquí:
-                            su registro viene de GAMAN y borrarlo se llevaría
-                            en cascada sus cuotas, vales y archivos. */}
-                        {/* Cancelar: solo COFISEM, y aunque el corte de
-                            hoy esté cerrado (no mueve dinero). */}
-                        {!p.poliza_id && !cancelada && !soloLectura && (
-                          <button
-                            type="button"
-                            title="Cancelar póliza"
-                            onClick={() => handleCancelar(p)}
-                            className="w-7 h-7 rounded-lg border border-gray-200 hover:bg-red-50 flex items-center justify-center text-gray-400 hover:text-red-500 transition-colors"
-                          >
-                            <Ban className="w-3.5 h-3.5" />
-                          </button>
-                        )}
-                        {!corteCerrado && !p.poliza_id && !cancelada && !soloLectura && (
-                          <button
-                            type="button"
-                            title="Eliminar"
-                            onClick={() => handleEliminar(p)}
-                            className="w-7 h-7 rounded-lg hover:bg-red-50 flex items-center justify-center text-gray-300 hover:text-red-400 transition-colors"
-                          >
-                            <svg
-                              className="w-3.5 h-3.5"
-                              fill="none"
-                              viewBox="0 0 24 24"
-                              stroke="currentColor"
-                              strokeWidth="2"
-                            >
-                              <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                d="M6 18L18 6M6 6l12 12"
-                              />
-                            </svg>
-                          </button>
-                        )}
-                      </div>
+                      {accionesPoliza(p, cancelada)}
                     </td>
                   </tr>
                   );
@@ -2461,6 +2548,7 @@ export default function PoliciasDia({ usuario }) {
             )}
           </tbody>
         </table>
+        </div>
 
         {/* Pie: conteo + total + paginación (siempre presente) */}
         <div className="flex items-center justify-between gap-3 px-4 py-3 border-t border-gray-100 bg-gray-50/50 text-xs">
@@ -2480,7 +2568,7 @@ export default function PoliciasDia({ usuario }) {
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
-            <span className="px-2 text-gray-500 tabular-nums">
+            <span className="px-2 text-gray-500 tabular-nums whitespace-nowrap">
               {paginaSegura} / {totalPaginas}
             </span>
             <button
@@ -2562,9 +2650,9 @@ function DetallePolizaModal({ row, onClose }) {
   );
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 p-4">
+    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 p-2 sm:p-4">
       <div className="bg-white rounded-2xl shadow-xl w-full max-w-2xl max-h-[88vh] overflow-y-auto">
-        <div className="flex items-start justify-between gap-3 px-6 py-4 border-b border-gray-100 sticky top-0 bg-white">
+        <div className="flex items-start justify-between gap-3 px-4 sm:px-6 py-3 sm:py-4 border-b border-gray-100 sticky top-0 bg-white">
           <div className="min-w-0">
             <p className="text-sm font-bold text-[#1447e6]">
               Detalle de póliza
@@ -2601,7 +2689,7 @@ function DetallePolizaModal({ row, onClose }) {
           </div>
         </div>
 
-        <div className="p-6 space-y-6">
+        <div className="p-4 sm:p-6 space-y-6">
           {p.cancelada && (
             <Seccion titulo="Cancelación">
               <Campo label="Cancelada el">

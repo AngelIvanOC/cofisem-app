@@ -224,13 +224,13 @@ export default function PagosAnalista({ usuario }) {
   }
 
   return (
-    <div className="p-6 min-h-full bg-gray-50 space-y-5">
+    <div className="p-3 sm:p-4 lg:p-6 min-h-full bg-gray-50 space-y-3 lg:space-y-5">
       <div>
-        <h1 className="text-2xl font-bold text-[#1447e6] flex items-center gap-2">
-          <CreditCard className="w-6 h-6" />
+        <h1 className="text-xl lg:text-2xl font-bold text-[#1447e6] flex items-center gap-2">
+          <CreditCard className="w-5 h-5 lg:w-6 lg:h-6" />
           Revisión de Pagos
         </h1>
-        <p className="text-gray-400 text-sm mt-0.5">Historial de cobros — libera y aplica las cuotas que los operadores marcan como recibidas</p>
+        <p className="text-gray-400 text-xs sm:text-sm mt-0.5">Historial de cobros — libera y aplica las cuotas que los operadores marcan como recibidas</p>
       </div>
 
       {errorMsg && (
@@ -240,28 +240,28 @@ export default function PagosAnalista({ usuario }) {
         </div>
       )}
 
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-4">
         {[
           { label: "Por aplicar", value: porAplicar.length, sub: $(montoPorAplicar), cls: "text-blue-600" },
           { label: "Pendientes", value: pendientesCount, sub: "aún no llega el pago", cls: "text-amber-600" },
           { label: "Aplicados", value: aplicadosCount, sub: "confirmados", cls: "text-emerald-600" },
           { label: "Total cuotas", value: totalCuotas, sub: "en el sistema", cls: "text-[#1447e6]" },
         ].map((k) => (
-          <div key={k.label} className="bg-white rounded-2xl border border-gray-100 p-4">
-            <p className={`text-2xl font-black tabular-nums ${k.cls}`}>{k.value}</p>
+          <div key={k.label} className="bg-white rounded-2xl border border-gray-100 p-3 sm:p-4 min-w-0">
+            <p className={`text-xl sm:text-2xl font-black tabular-nums ${k.cls}`}>{k.value}</p>
             <p className="text-xs font-semibold text-gray-600 mt-0.5">{k.label}</p>
             <p className="text-[11px] text-gray-400">{k.sub}</p>
           </div>
         ))}
       </div>
 
-      <div className="flex items-center gap-1 bg-white rounded-xl p-1 border border-gray-100 w-fit">
+      <div className="flex items-center gap-1 bg-white rounded-xl p-1 border border-gray-100 w-full sm:w-fit">
         {FILTROS.map((f) => (
           <button
             key={f.k}
             type="button"
             onClick={() => setFiltro(f.k)}
-            className={`px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors ${
+            className={`flex-1 sm:flex-none whitespace-nowrap px-2 sm:px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors ${
               filtro === f.k ? "bg-[#1447e6] text-white shadow-sm" : "text-gray-500 hover:text-gray-700"
             }`}
           >
@@ -282,7 +282,58 @@ export default function PagosAnalista({ usuario }) {
             <span className="text-sm font-semibold">Sin pólizas en este filtro.</span>
           </div>
         ) : (
-          <div className="overflow-x-auto">
+          <>
+          {/* Celular y tablet: una tarjeta por póliza */}
+          <ul className="xl:hidden divide-y divide-gray-100 md:divide-y-0 md:grid md:grid-cols-2 md:-mb-px md:[&>li]:border-b md:[&>li]:border-gray-100 md:[&>li:nth-child(odd)]:border-r">
+            {visibles.map((g) => {
+              const p = g.poliza;
+              const cobradas = g.aplicados.length + g.porAplicar.length;
+              const opNombre = [g.operador?.nombre, g.operador?.apellido].filter(Boolean).join(" ") || "—";
+              return (
+                <li key={g.polizaId} className={`px-3.5 py-3 ${g.cancelada ? "opacity-60 bg-gray-50" : ""}`}>
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="font-mono font-bold text-[13px] text-[#1447e6] truncate">
+                        {p.numero_poliza || "—"}
+                        {g.cancelada && (
+                          <span className="ml-1.5 align-middle inline-flex items-center font-sans text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-gray-200 text-gray-600">
+                            {p.cancelada ? "CANCELADA" : p.poliza_gaman_estatus}
+                          </span>
+                        )}
+                      </p>
+                      <p className="text-sm font-semibold text-gray-800 truncate">{p.asegurado_nombre || "—"}</p>
+                      <p className="text-xs text-gray-500 truncate">
+                        {p.aseguradora || "—"} · {g.oficina?.nombre || "—"} · {opNombre}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setModalPolizaId(g.polizaId)}
+                      className="shrink-0 px-3 py-2 rounded-lg border border-[#1447e6]/20 text-[#1447e6] active:bg-[#1447e6]/5 text-xs font-bold whitespace-nowrap"
+                    >
+                      Ver cuotas
+                    </button>
+                  </div>
+                  <div className="mt-2 flex items-center justify-between gap-2 text-xs">
+                    <div className="flex items-center gap-1.5">
+                      <CuotasDots cuotas={g.cuotas} />
+                      <span className="text-[11px] text-gray-500 tabular-nums">{cobradas}/{g.cuotas.length}</span>
+                    </div>
+                    {g.cancelada && !(p.cancelada && g.montoPorAplicar > 0) ? (
+                      <span className="text-gray-400 font-semibold">Cancelada</span>
+                    ) : g.montoPorAplicar > 0 ? (
+                      <span className="text-gray-400 tabular-nums">
+                        Por aplicar <strong className="text-blue-700">{$(g.montoPorAplicar)}</strong>
+                      </span>
+                    ) : (
+                      <span className="text-gray-300">Nada por aplicar</span>
+                    )}
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+          <div className="hidden xl:block overflow-x-auto">
             <table className="w-full text-xs">
               <thead>
                 <tr className="bg-gray-50 border-b border-gray-100">
@@ -340,6 +391,7 @@ export default function PagosAnalista({ usuario }) {
               </tbody>
             </table>
           </div>
+          </>
         )}
       </div>
 
@@ -365,9 +417,9 @@ function ModalCuotasPoliza({ grupo, onClose, onVerComprobante, onAplicar, aplica
   const cobradas = grupo.aplicados.length + grupo.porAplicar.length;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={onClose}>
-      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
-        <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100 sticky top-0 bg-white z-10">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-2 sm:p-4" onClick={onClose}>
+      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[96dvh] sm:max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+        <div className="flex items-center justify-between px-4 sm:px-6 py-3 sm:py-4 border-b border-gray-100 sticky top-0 bg-white z-10">
           <div>
             <p className="text-sm font-bold text-[#1447e6]">Pagos y cuotas</p>
             <p className="text-xs text-gray-400 mt-0.5">
@@ -377,7 +429,7 @@ function ModalCuotasPoliza({ grupo, onClose, onVerComprobante, onAplicar, aplica
           <button onClick={onClose} className="w-8 h-8 rounded-xl hover:bg-gray-100 flex items-center justify-center text-gray-400">✕</button>
         </div>
 
-        <div className="p-6 space-y-5">
+        <div className="p-4 sm:p-6 space-y-5">
           {grupo.cancelada && (
             <div className="flex items-center gap-2 px-4 py-3 rounded-xl bg-gray-100 border border-gray-200 text-gray-500 text-xs font-semibold">
               {p.cancelada ? (
@@ -390,13 +442,13 @@ function ModalCuotasPoliza({ grupo, onClose, onVerComprobante, onAplicar, aplica
               )}
             </div>
           )}
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-3 gap-2 sm:gap-3">
             {[
               { label: "Por aplicar", value: $(grupo.montoPorAplicar) },
               { label: "Aplicadas", value: `${grupo.aplicados.length}` },
               { label: "Cuotas", value: `${cobradas}/${grupo.cuotas.length}` },
             ].map((k) => (
-              <div key={k.label} className="bg-gray-50 rounded-xl p-3 border border-gray-100">
+              <div key={k.label} className="bg-gray-50 rounded-xl p-2.5 sm:p-3 border border-gray-100 min-w-0">
                 <p className="text-[10px] text-gray-400 uppercase tracking-wide mb-0.5">{k.label}</p>
                 <p className="text-sm font-bold text-[#1447e6]">{k.value}</p>
               </div>
@@ -407,7 +459,7 @@ function ModalCuotasPoliza({ grupo, onClose, onVerComprobante, onAplicar, aplica
             {grupo.cuotas.map((c) => {
               const { esGaman, meta, primaTotal, primaNeta, vence, fecha } = c._info;
               return (
-                <div key={c.id} className="flex items-center justify-between gap-3 p-4 rounded-2xl border border-gray-200">
+                <div key={c.id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3 p-3 sm:p-4 rounded-2xl border border-gray-200">
                   <div className="flex items-center gap-3 min-w-0">
                     <div className="w-8 h-8 rounded-full bg-gray-100 text-gray-600 flex items-center justify-center text-xs font-bold shrink-0">
                       {c.num_cuota}
@@ -430,7 +482,7 @@ function ModalCuotasPoliza({ grupo, onClose, onVerComprobante, onAplicar, aplica
                       </div>
                     </div>
                   </div>
-                  <div className="flex items-center gap-2 shrink-0">
+                  <div className="flex items-center flex-wrap gap-2 sm:shrink-0 pl-11 sm:pl-0">
                     <span className={`inline-flex items-center text-[11px] font-semibold px-2.5 py-1 rounded-full border whitespace-nowrap ${meta.cls}`}>
                       {meta.label}
                     </span>
