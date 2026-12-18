@@ -1,24 +1,22 @@
 // Helpers del conductor habitual (endoso A de operador y admin).
-// El conductor es un cliente normal de la tabla clientes; sexo y edad
-// se guardan en la póliza (conductor_sexo, conductor_edad).
+// Son solo 3 datos de texto en la póliza: nombre, sexo y edad.
 export const CONDUCTOR_VACIO = {
-  condClienteId: null,
   condNombre: "",
   condSexo: "",
   condEdad: "",
 };
 
 export const conductorValido = (f) =>
-  !!f.condClienteId &&
+  !!f.condNombre.trim() &&
   !!f.condSexo &&
   Number(f.condEdad) >= 18 &&
   Number(f.condEdad) <= 99;
 
-export const nombreConductor = (f) => (f.condNombre || "").toUpperCase().trim();
+export const nombreConductor = (f) =>
+  (f.condNombre || "").toUpperCase().replace(/\s+/g, " ").trim();
 
 export const datosConductor = (f) => ({
-  clienteId: f.condClienteId,
-  nombre: f.condNombre,
+  nombre: nombreConductor(f),
   sexo: f.condSexo,
   edad: f.condEdad,
 });

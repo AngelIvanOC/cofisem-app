@@ -786,7 +786,6 @@ export async function renovarPoliza(polizaId, creadoPor) {
     en_letras:          original.en_letras,
     cp_asegurado:       original.cp_asegurado,
     uso_tarifario:      original.uso_tarifario,
-    conductor_id:       original.conductor_id ?? null,
     conductor_habitual: original.conductor_habitual,
     conductor_sexo:     original.conductor_sexo,
     conductor_edad:     original.conductor_edad,
@@ -1092,4 +1091,19 @@ export function buildPolizaPDF(poliza, oficina, config = {}) {
 
     condiciones: mockCondiciones,
   };
+}
+
+// ── Conductor habitual (endoso A) ─────────────────────────────────────────
+// Solo texto en la póliza: nombre, sexo (M/F) y edad. Es lo que imprime la
+// fila CONDUCTOR HABITUAL del PDF. No se guarda en clientes.
+export async function actualizarConductorHabitual(polizaId, { nombre, sexo, edad }) {
+  const { error } = await supabase
+    .from('polizas')
+    .update({
+      conductor_habitual: (nombre || '').toUpperCase().trim() || null,
+      conductor_sexo:     sexo || null,
+      conductor_edad:     edad ? String(parseInt(edad, 10)) : null,
+    })
+    .eq('id', polizaId);
+  if (error) throw error;
 }

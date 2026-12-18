@@ -5,6 +5,7 @@ import { getState, subscribe } from "../../auth";
 import {
   fetchPolizaById,
   buildPolizaPDF,
+  actualizarConductorHabitual,
   cancelarPoliza,
   contarPolizasCliente,
   contarPolizasConcesionario,
@@ -19,7 +20,7 @@ import {
   fetchOperadoresPorOficina,
 } from "../../services/usuarios";
 import { fetchConfigCostos, desglosePrimaCobertura } from "../../services/configuracion";
-import { actualizarNombreCliente, guardarConductorHabitual } from "../../services/clientes";
+import { actualizarNombreCliente } from "../../services/clientes";
 import CamposConductor from "../operador/components/CamposConductor";
 import { CONDUCTOR_VACIO, conductorValido, nombreConductor, datosConductor, etiquetaEndoso } from "../operador/constants/conductor";
 import { actualizarNombreConcesionario, vincularConcesionario, fetchConcesionariosByCliente } from "../../services/concesionarios";
@@ -352,7 +353,7 @@ function ModalEndoso({ poliza, usuario, onClose, onDone }) {
           break;
         case "Cambio de conductor habitual":
         case "Agregar conductor habitual":
-          await guardarConductorHabitual(poliza.id, datosConductor(form));
+          await actualizarConductorHabitual(poliza.id, datosConductor(form));
           break;
         default:
           break;
@@ -648,7 +649,6 @@ function ModalEndoso({ poliza, usuario, onClose, onDone }) {
                 form={form}
                 set={set}
                 inpCls={inpCls}
-                usuarioId={usuario?.id}
                 actual={full.conductor_habitual
                   ? [full.conductor_habitual, full.conductor_sexo, full.conductor_edad && `${full.conductor_edad} AÑOS`].filter(Boolean).join(" · ")
                   : null}
