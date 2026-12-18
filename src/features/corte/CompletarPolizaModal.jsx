@@ -485,7 +485,7 @@ export function FotosCarrusel({ paths, open, onClose, onEliminar }) {
 
   return (
     <div
-      className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 p-4"
+      className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 p-2 sm:p-4"
       onClick={onClose}
     >
       <div
@@ -1249,9 +1249,9 @@ export default function CompletarPolizaModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-      <div className="bg-white rounded-2xl shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
-        <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100 sticky top-0 bg-white rounded-t-2xl">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-2 sm:p-4">
+      <div className="bg-white rounded-2xl shadow-xl w-full max-w-2xl max-h-[96dvh] sm:max-h-[90vh] overflow-y-auto">
+        <div className="flex items-center justify-between px-4 sm:px-6 py-3 sm:py-4 border-b border-gray-100 sticky top-0 bg-white rounded-t-2xl">
           <div>
             <p className="text-sm font-bold text-[#1447e6] flex items-center gap-1.5">
               {soloEditar ? "Editar póliza" : "Completar registro"}
@@ -1281,7 +1281,7 @@ export default function CompletarPolizaModal({
           </button>
         </div>
 
-        <form onSubmit={(e) => guardar(e, false)} className="p-6 space-y-5">
+        <form onSubmit={(e) => guardar(e, false)} className="p-4 sm:p-6 space-y-5">
           {modalError && (
             <div className="bg-red-50 border border-red-200 rounded-xl px-4 py-2.5 text-xs font-semibold text-red-700 flex items-center justify-between">
               {modalError}

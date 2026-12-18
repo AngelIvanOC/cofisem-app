@@ -473,19 +473,19 @@ export default function ReporteComisiones() {
     "px-3 py-2 rounded-xl border border-gray-200 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-[#1447e6]/15 focus:border-[#1447e6] bg-white";
 
   return (
-    <div className="p-6 min-h-full bg-gray-50 space-y-5">
-      <div className="flex items-start justify-between gap-4 flex-wrap">
-        <div>
-          <h1 className="text-2xl font-bold text-[#1447e6] flex items-center gap-2">
-            <HandCoins className="w-6 h-6" />
+    <div className="p-3 sm:p-4 lg:p-6 min-h-full bg-gray-50 space-y-3 lg:space-y-5">
+      <div className="flex items-start justify-between gap-x-4 gap-y-2 flex-wrap">
+        <div className="min-w-0">
+          <h1 className="text-xl lg:text-2xl font-bold text-[#1447e6] flex items-center gap-2">
+            <HandCoins className="w-5 h-5 lg:w-6 lg:h-6" />
             Reporte de comisiones
           </h1>
-          <p className="text-gray-400 text-sm mt-0.5">
+          <p className="text-gray-400 text-xs sm:text-sm mt-0.5">
             Producción y comisiones de cada vendedor según las cuotas cobradas
             en el periodo.
           </p>
         </div>
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-2 shrink-0 w-full sm:w-auto [&>button]:flex-1 sm:[&>button]:flex-none [&>button]:justify-center">
           <button
             type="button"
             onClick={exportarExcel}
@@ -523,7 +523,8 @@ export default function ReporteComisiones() {
           SIEMPRE una sola línea: el periodo vive en un panel flotante para
           que las fechas no empujen nada. ── */}
       <div className="bg-white rounded-2xl border border-gray-100 shadow-sm">
-        <div className="px-4 py-3 flex items-center gap-3 flex-nowrap">
+        {/* En celular/tablet: periodo arriba y los filtros en 2 columnas. */}
+        <div className="px-3 sm:px-4 py-3 grid grid-cols-2 gap-2 xl:flex xl:items-center xl:gap-3 xl:flex-nowrap">
           <SelectorPeriodo
             periodo={periodo}
             desde={desde}
@@ -533,12 +534,12 @@ export default function ReporteComisiones() {
             onPeriodo={elegirPeriodo}
             onRango={setRangoLibre}
           />
-          <div className="w-px h-7 bg-gray-100 shrink-0" />
+          <div className="hidden xl:block w-px h-7 bg-gray-100 shrink-0" />
           <select
             value={vendedorId}
             onChange={(e) => setVendedorId(e.target.value)}
             aria-label="Vendedor"
-            className={`${inputCls} flex-1 min-w-[7rem] max-w-[13rem] truncate`}
+            className={`${inputCls} col-span-2 sm:col-span-1 w-full xl:w-auto min-w-0 xl:flex-1 xl:min-w-[7rem] xl:max-w-[13rem] truncate`}
           >
             <option value="">Todos los vendedores</option>
             {vendedores.map((v) => (
@@ -553,7 +554,7 @@ export default function ReporteComisiones() {
             value={oficinaId}
             onChange={(e) => setOficinaId(e.target.value)}
             aria-label="Oficina"
-            className={`${inputCls} flex-1 min-w-[7rem] max-w-[12rem] truncate`}
+            className={`${inputCls} w-full xl:w-auto min-w-0 xl:flex-1 xl:min-w-[7rem] xl:max-w-[12rem] truncate`}
           >
             <option value="">Todas las oficinas</option>
             {oficinas.map((o) => (
@@ -566,7 +567,7 @@ export default function ReporteComisiones() {
             value={aseguradora}
             onChange={(e) => setAseguradora(e.target.value)}
             aria-label="Aseguradora"
-            className={`${inputCls} flex-1 min-w-[7rem] max-w-[12rem] truncate`}
+            className={`${inputCls} w-full xl:w-auto min-w-0 xl:flex-1 xl:min-w-[7rem] xl:max-w-[12rem] truncate`}
           >
             <option value="">Todas las aseguradoras</option>
             {aseguradoras.map((a) => (
@@ -580,7 +581,7 @@ export default function ReporteComisiones() {
             )}
           </select>
           <label
-            className="ml-auto flex items-center gap-2 cursor-pointer select-none shrink-0"
+            className="col-span-2 sm:col-span-1 justify-between xl:justify-start px-1 xl:px-0 ml-auto w-full xl:w-auto flex items-center gap-2 cursor-pointer select-none shrink-0"
             title="Oculta las ventas de oficina (sin vendedor) del reporte y de las descargas"
           >
             <span className="text-sm text-gray-600 whitespace-nowrap">Excluir COFISEM</span>
@@ -603,7 +604,7 @@ export default function ReporteComisiones() {
         </div>
 
         {/* ── Resumen: misma tarjeta, repartido a todo el ancho ── */}
-        <div className="grid grid-cols-4 divide-x divide-gray-100 border-t border-gray-100 bg-gray-50/40 rounded-b-2xl">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-px bg-gray-100 border-t border-gray-100 rounded-b-2xl overflow-hidden">
           {[
             { label: "Vendedores", valor: grupos.length },
             { label: "Cuotas cobradas", valor: totalGeneral.cuotas },
@@ -612,7 +613,7 @@ export default function ReporteComisiones() {
           ].map((k) => (
             <div
               key={k.label}
-              className="px-5 py-2.5 flex items-center justify-between gap-2 min-w-0"
+              className="bg-[#fbfbfc] px-3 sm:px-5 py-2.5 flex flex-col items-start sm:flex-row sm:items-center justify-between gap-0.5 sm:gap-2 min-w-0"
             >
               <span className="text-[11px] font-semibold text-gray-400 uppercase tracking-wide truncate">
                 {k.label}
@@ -693,12 +694,12 @@ function SelectorPeriodo({
   }`;
 
   return (
-    <div ref={ref} className="relative shrink-0">
+    <div ref={ref} className="relative shrink-0 col-span-2 xl:col-span-1">
       <button
         type="button"
         onClick={() => setAbierto((v) => !v)}
         aria-expanded={abierto}
-        className={`flex items-center gap-2 px-3 py-2 rounded-xl border text-sm transition-colors w-72 ${
+        className={`flex items-center gap-2 px-3 py-2 rounded-xl border text-sm transition-colors w-full xl:w-72 ${
           rangoInvalido
             ? "border-red-300 bg-red-50"
             : abierto
@@ -721,7 +722,7 @@ function SelectorPeriodo({
       </button>
 
       {abierto && (
-        <div className="absolute left-0 top-full mt-2 z-30 w-80 bg-white rounded-2xl border border-gray-100 shadow-xl p-2">
+        <div className="absolute left-0 top-full mt-2 z-30 w-80 max-w-[calc(100vw-2rem)] bg-white rounded-2xl border border-gray-100 shadow-xl p-2">
           {PERIODOS.map((p) => (
             <button
               key={p.k}

@@ -242,13 +242,13 @@ export default function PagosOperador({ usuario }) {
   }
 
   return (
-    <div className="p-6 min-h-full bg-gray-50 space-y-5">
+    <div className="p-3 sm:p-4 lg:p-6 min-h-full bg-gray-50 space-y-3 lg:space-y-5">
       <div>
-        <h1 className="text-2xl font-bold text-[#1447e6] flex items-center gap-2">
-          <CreditCard className="w-6 h-6" />
+        <h1 className="text-xl lg:text-2xl font-bold text-[#1447e6] flex items-center gap-2">
+          <CreditCard className="w-5 h-5 lg:w-6 lg:h-6" />
           Pagos
         </h1>
-        <p className="text-gray-400 text-sm mt-0.5">
+        <p className="text-gray-400 text-xs sm:text-sm mt-0.5">
           Historial de cobros de tus pólizas — sube el comprobante cuando el
           cliente pague
         </p>
@@ -267,8 +267,8 @@ export default function PagosOperador({ usuario }) {
       )}
 
       <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
-        <div className="flex items-center justify-between gap-3 px-5 py-4 border-b border-gray-100 flex-wrap">
-          <div className="relative flex-1 max-w-sm">
+        <div className="flex items-center justify-between gap-2 sm:gap-3 px-3 sm:px-5 py-3 sm:py-4 border-b border-gray-100 flex-wrap">
+          <div className="relative w-full lg:w-auto lg:flex-1 lg:max-w-sm">
             <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               value={busqueda}
@@ -277,13 +277,13 @@ export default function PagosOperador({ usuario }) {
               className="w-full pl-10 pr-4 py-2 rounded-xl border border-gray-200 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-[#1447e6]/15 focus:border-[#1447e6] bg-white"
             />
           </div>
-          <div className="flex items-center gap-1 bg-gray-50 rounded-xl p-1 border border-gray-100 w-fit shrink-0">
+          <div className="flex items-center gap-1 bg-gray-50 rounded-xl p-1 border border-gray-100 w-full sm:w-fit shrink-0">
             {FILTROS.map((f) => (
               <button
                 key={f.k}
                 type="button"
                 onClick={() => setFiltro(f.k)}
-                className={`px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors ${
+                className={`flex-1 sm:flex-none whitespace-nowrap px-2 sm:px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors ${
                   filtro === f.k
                     ? "bg-[#1447e6] text-white shadow-sm"
                     : "text-gray-500 hover:text-gray-700"
@@ -315,7 +315,73 @@ export default function PagosOperador({ usuario }) {
             </span>
           </div>
         ) : (
-          <div className="overflow-x-auto">
+          <div>
+            {/* Celular y tablet: una tarjeta por póliza */}
+            <ul className="xl:hidden divide-y divide-gray-100 md:divide-y-0 md:grid md:grid-cols-2 md:-mb-px md:[&>li]:border-b md:[&>li]:border-gray-100 md:[&>li:nth-child(odd)]:border-r">
+              {visiblesPag.map((g) => {
+                const p = g.poliza;
+                const cobradas = g.aplicados.length + g.recibidos.length;
+                return (
+                  <li
+                    key={g.polizaId}
+                    className={`px-3.5 py-3 ${g.cancelada ? "opacity-60 bg-gray-50" : ""}`}
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <p className="font-mono font-bold text-[13px] text-[#1447e6] truncate">
+                          {p.numero_poliza || "—"}
+                          {g.cancelada && (
+                            <span className="ml-1.5 align-middle inline-flex items-center font-sans text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-gray-200 text-gray-600">
+                              {p.cancelada
+                                ? etiquetaCancelada(p)
+                                : p.poliza_gaman_estatus || "PERDIDA"}
+                            </span>
+                          )}
+                        </p>
+                        <p className="text-sm font-semibold text-gray-800 truncate">
+                          {p.asegurado_nombre || "—"}
+                        </p>
+                        <p className="text-xs text-gray-500 truncate">
+                          {p.aseguradora || "—"} · Próx. vence {fmt(g.proxVence)}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setModalPolizaId(g.polizaId)}
+                        className="shrink-0 px-3 py-2 rounded-lg border border-[#1447e6]/20 text-[#1447e6] active:bg-[#1447e6]/5 text-xs font-bold whitespace-nowrap"
+                      >
+                        Ver cuotas
+                      </button>
+                    </div>
+                    <div className="mt-2 flex items-center justify-between gap-2 text-xs">
+                      <div className="flex items-center gap-1.5">
+                        <CuotasDots cuotas={g.cuotas} />
+                        <span className="text-[11px] text-gray-500 tabular-nums">
+                          {cobradas}/{g.cuotas.length}
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-end flex-wrap gap-x-3 tabular-nums">
+                        <span className="text-gray-400 whitespace-nowrap">
+                          Recibido{" "}
+                          <strong className="text-emerald-700">{$(g.recibido)}</strong>
+                        </span>
+                        {g.cancelada ? (
+                          <span className="text-gray-400 font-semibold">Cancelada</span>
+                        ) : g.porCobrar > 0 ? (
+                          <span className="text-gray-400 whitespace-nowrap">
+                            Por cobrar{" "}
+                            <strong className="text-amber-700">{$(g.porCobrar)}</strong>
+                          </span>
+                        ) : (
+                          <span className="text-emerald-600 font-semibold">Al corriente</span>
+                        )}
+                      </div>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          <div className="hidden xl:block overflow-x-auto">
             <table className="w-full text-xs">
               <thead>
                 <tr className="bg-gray-50 border-b border-gray-100">
@@ -406,6 +472,7 @@ export default function PagosOperador({ usuario }) {
                 })}
               </tbody>
             </table>
+          </div>
             <Paginator
               page={page}
               totalPages={totalPages}
@@ -479,14 +546,14 @@ function ModalCuotasPoliza({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-2 sm:p-4"
       onClick={onClose}
     >
       <div
-        className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto"
+        className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[96dvh] sm:max-h-[90vh] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100 sticky top-0 bg-white z-10">
+        <div className="flex items-center justify-between px-4 sm:px-6 py-3 sm:py-4 border-b border-gray-100 sticky top-0 bg-white z-10">
           <div>
             <p className="text-sm font-bold text-[#1447e6]">Pagos y cuotas</p>
             <p className="text-xs text-gray-400 mt-0.5">
@@ -505,7 +572,7 @@ function ModalCuotasPoliza({
           </button>
         </div>
 
-        <div className="p-6 space-y-5">
+        <div className="p-4 sm:p-6 space-y-5">
           {grupo.cancelada && (
             <div className="flex items-center gap-2 px-4 py-3 rounded-xl bg-gray-100 border border-gray-200 text-gray-500 text-xs font-semibold">
               🔒{" "}
@@ -528,7 +595,7 @@ function ModalCuotasPoliza({
               )}
             </div>
           )}
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-3 gap-2 sm:gap-3">
             {[
               { label: "Recibido", value: $(grupo.recibido) },
               { label: "Por cobrar", value: $(grupo.porCobrar) },
@@ -536,9 +603,9 @@ function ModalCuotasPoliza({
             ].map((k) => (
               <div
                 key={k.label}
-                className="bg-gray-50 rounded-xl p-3 border border-gray-100"
+                className="bg-gray-50 rounded-xl p-2.5 sm:p-3 border border-gray-100 min-w-0"
               >
-                <p className="text-[10px] text-gray-400 uppercase tracking-wide mb-0.5">
+                <p className="text-[10px] text-gray-400 uppercase tracking-wide mb-0.5 truncate">
                   {k.label}
                 </p>
                 <p className="text-sm font-bold text-[#1447e6]">{k.value}</p>
@@ -562,7 +629,7 @@ function ModalCuotasPoliza({
               return (
                 <div
                   key={c.id}
-                  className="flex items-center justify-between gap-3 p-4 rounded-2xl border border-gray-200"
+                  className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3 p-3 sm:p-4 rounded-2xl border border-gray-200"
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <div className="w-8 h-8 rounded-full bg-gray-100 text-gray-600 flex items-center justify-center text-xs font-bold shrink-0">
@@ -604,7 +671,7 @@ function ModalCuotasPoliza({
                       </div>
                     </div>
                   </div>
-                  <div className="flex items-center gap-2 shrink-0">
+                  <div className="flex items-center flex-wrap gap-2 sm:shrink-0 pl-11 sm:pl-0">
                     <span
                       className={`inline-flex items-center text-[11px] font-semibold px-2.5 py-1 rounded-full border whitespace-nowrap ${meta.cls}`}
                     >
@@ -830,9 +897,9 @@ function ModalAdjuntarArchivo({ row, usuario, onClose, onSaved }) {
   }
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 p-4">
+    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 p-2 sm:p-4">
       <div className="bg-white rounded-2xl shadow-xl w-full max-w-md">
-        <div className="px-6 py-4 border-b border-gray-100">
+        <div className="px-4 sm:px-6 py-3 sm:py-4 border-b border-gray-100">
           <p className="text-sm font-bold text-[#1447e6]">Adjuntar archivo</p>
           <p className="text-xs text-gray-400 mt-0.5">
             Póliza{" "}
@@ -841,7 +908,7 @@ function ModalAdjuntarArchivo({ row, usuario, onClose, onSaved }) {
           </p>
         </div>
 
-        <div className="p-6 space-y-4">
+        <div className="p-4 sm:p-6 space-y-4">
           {error && (
             <div className="bg-red-50 border border-red-200 rounded-xl px-4 py-2.5 text-xs font-semibold text-red-700">
               {error}

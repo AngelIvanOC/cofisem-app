@@ -108,18 +108,18 @@ export default function CorteHistorial({ usuario }) {
   } = usePagination(entregasFiltradas, 5);
 
   return (
-    <div className="p-6 min-h-full bg-gray-50 space-y-5">
+    <div className="p-3 sm:p-4 lg:p-6 min-h-full bg-gray-50 space-y-3 lg:space-y-5">
       <div className="flex items-center justify-between flex-wrap gap-3">
-        <div>
-          <h1 className="text-2xl font-bold text-[#1447e6] flex items-center gap-2">
-            <History className="w-6 h-6 text-[#1447e6]" />
+        <div className="min-w-0">
+          <h1 className="text-xl lg:text-2xl font-bold text-[#1447e6] flex items-center gap-2">
+            <History className="w-5 h-5 lg:w-6 lg:h-6 text-[#1447e6]" />
             Historial de cortes
           </h1>
-          <p className="text-gray-400 text-sm mt-0.5">Consulta tus cortes anteriores, notas de administración y pendientes por resolver</p>
+          <p className="text-gray-400 text-xs sm:text-sm mt-0.5">Consulta tus cortes anteriores, notas de administración y pendientes por resolver</p>
         </div>
         <Link
           to="/corte"
-          className="flex items-center gap-2 px-4 py-2.5 rounded-xl border border-gray-200 bg-white text-sm font-semibold text-gray-700 hover:bg-gray-50"
+          className="w-full sm:w-auto justify-center flex items-center gap-2 px-4 py-2 sm:py-2.5 rounded-xl border border-gray-200 bg-white text-sm font-semibold text-gray-700 hover:bg-gray-50"
         >
           Ir al corte de hoy
         </Link>
@@ -133,9 +133,9 @@ export default function CorteHistorial({ usuario }) {
       )}
 
       {entregas.length > 0 && (
-        <div className="bg-white rounded-2xl border border-gray-100 shadow-sm px-5 py-3 flex items-center justify-between gap-3 flex-wrap">
-          <div className="flex items-center gap-3 flex-wrap">
-            <div className="relative flex-1 max-w-sm">
+        <div className="bg-white rounded-2xl border border-gray-100 shadow-sm px-3 sm:px-5 py-3 flex items-center justify-between gap-2 sm:gap-3 flex-wrap">
+          <div className="flex items-center gap-2 sm:gap-3 flex-wrap w-full sm:w-auto">
+            <div className="relative flex-1 min-w-0 sm:max-w-sm">
               <Search className="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 value={busqueda}
@@ -163,13 +163,13 @@ export default function CorteHistorial({ usuario }) {
               </button>
             )}
           </div>
-          <div className="flex items-center gap-1 bg-gray-50 rounded-xl p-1 border border-gray-100 w-fit shrink-0">
+          <div className="flex items-center gap-1 bg-gray-50 rounded-xl p-1 border border-gray-100 w-full sm:w-fit shrink-0">
             {FILTROS.map((f) => (
               <button
                 key={f.k}
                 type="button"
                 onClick={() => setFiltro(f.k)}
-                className={`px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors ${
+                className={`flex-1 sm:flex-none whitespace-nowrap px-2 sm:px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors ${
                   filtro === f.k
                     ? "bg-[#1447e6] text-white shadow-sm"
                     : "text-gray-500 hover:text-gray-700"
@@ -215,8 +215,8 @@ export default function CorteHistorial({ usuario }) {
               const faltaComprobante = e.entrega === "DEPOSITO" && !e.comprobante_url;
 
               return (
-                <div key={e.id} className="bg-white rounded-2xl border border-gray-100 shadow-sm px-5 py-3">
-                  <div className="flex items-start justify-between gap-4 flex-wrap">
+                <div key={e.id} className="bg-white rounded-2xl border border-gray-100 shadow-sm px-4 sm:px-5 py-3">
+                  <div className="flex items-start justify-between gap-x-4 gap-y-2 flex-wrap">
                     <div className="min-w-0">
                       <p className="text-sm font-bold text-[#1447e6] capitalize">{fmt(e.fecha_corte)}</p>
                       <div className="flex items-center gap-2 flex-wrap mt-1.5">
@@ -240,7 +240,7 @@ export default function CorteHistorial({ usuario }) {
                         )}
                       </div>
                     </div>
-                    <div className="flex items-center gap-4 shrink-0">
+                    <div className="flex items-center gap-4 shrink-0 w-full sm:w-auto [&>a]:ml-auto sm:[&>a]:ml-0">
                       <div className="text-right">
                         <p className="text-sm font-bold text-[#1447e6]">{count}</p>
                         <p className="text-[10px] text-gray-400">pólizas</p>

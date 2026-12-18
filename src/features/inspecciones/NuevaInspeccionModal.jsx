@@ -94,10 +94,10 @@ export default function NuevaInspeccionModal({ onClose, onCreada }) {
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/40 sm:p-4" onClick={onClose}>
       <div
-        className="bg-white w-full sm:max-w-xl rounded-t-2xl sm:rounded-2xl shadow-2xl max-h-[92vh] overflow-y-auto"
+        className="bg-white w-full sm:max-w-xl rounded-t-2xl sm:rounded-2xl shadow-2xl max-h-[96dvh] sm:max-h-[92vh] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100 sticky top-0 bg-white z-10">
+        <div className="flex items-center justify-between px-4 sm:px-6 py-3 sm:py-4 border-b border-gray-100 sticky top-0 bg-white z-10">
           <div>
             <p className="text-sm font-bold text-[#1447e6]">Nueva inspección</p>
             <p className="text-xs text-gray-400 mt-0.5">Genera el link de autoinspección para el cliente</p>
@@ -110,7 +110,7 @@ export default function NuevaInspeccionModal({ onClose, onCreada }) {
         {resultado ? (
           <ResultadoCreacion resultado={resultado} copiado={copiado} onCopiar={copiar} onClose={onClose} />
         ) : (
-          <form onSubmit={guardar} className="p-6 space-y-4">
+          <form onSubmit={guardar} className="p-4 sm:p-6 space-y-4">
             {error && (
               <div className="bg-red-50 border border-red-200 rounded-xl px-4 py-3 text-sm text-red-700">{error}</div>
             )}
@@ -240,7 +240,7 @@ function ResultadoCreacion({ resultado, copiado, onCopiar, onClose }) {
   const link = resultado.link || linkInspeccion(i.token);
   const wa = linkWhatsApp(i.cliente_telefono, mensajeWhatsApp(i));
   return (
-    <div className="p-6 space-y-4">
+    <div className="p-4 sm:p-6 space-y-4">
       <div className="text-center">
         <div className="w-12 h-12 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto mb-2">
           <Check className="w-6 h-6" />
