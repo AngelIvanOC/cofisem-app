@@ -46,6 +46,11 @@ import SelectTypeahead from "../../components/SelectTypeahead";
 import ModalNuevoVendedor from "../operador/components/ModalNuevoVendedor";
 import ModalEndososPoliza from "./ModalEndososPoliza";
 import { hoyISO } from "../../utils/fecha";
+import { esInformeInspeccion } from "../../services/inspecciones";
+import CampoPoliza from "../inspecciones/CampoPoliza";
+import { useInspeccionesPoliza } from "../inspecciones/usePoliza";
+import { AvisoNuevaPoliza } from "../inspecciones/InspeccionEnPoliza";
+import { datosDeInspeccion, tonoNuevaPoliza } from "../inspecciones/utils";
 import { TIPOS_VEHICULO } from "./comisionesCalculo";
 import {
   RAMO_AUTOS,
@@ -215,6 +220,23 @@ const esPersonaMoral = (tipoPersona) => tipoPersona === "MORAL";
 
 const esAmpliaOLimitada = (cobertura) =>
   /AMPLIA|LIMITADA/i.test(cobertura || "");
+
+// Al cambiar de aseguradora se limpia lo que depende de su catálogo. GAMAN
+// solo emite pólizas de taxi de servicio público — se precargan para no
+// obligar al operador a elegirlas cada vez (sigue siendo editable).
+function conAseguradora(prev, aseguradora) {
+  const esGaman = aseguradora === "GAMAN";
+  return {
+    ...prev,
+    aseguradora,
+    // Estas aseguradoras solo venden autos.
+    ramo: esAseguradoraSoloAutos(aseguradora) ? RAMO_AUTOS : prev.ramo,
+    uso: esGaman ? "SERVICIO" : "",
+    servicio: esGaman ? "PUBLICO" : "",
+    tipo: esGaman ? "TAXI" : prev.tipo,
+    cobertura: "",
+  };
+}
 
 const inpCls =
   "w-full px-3 py-2 rounded-xl border border-gray-200 bg-white text-sm text-gray-700 placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-[#1447e6]/15 focus:border-[#1447e6] transition-all";
@@ -522,6 +544,53 @@ export default function PoliciasDia({ usuario }) {
       : COBERTURA_OPT;
   const soloAutos = esAseguradoraSoloAutos(form.aseguradora);
 
+  // Inspección de esta póliza (por número, o por serie si se generó sin
+  // número). La BD la enlaza al guardar; aquí se avisa, se llenan los datos
+  // que falten y su PDF ya cuenta como "Fotos del vehículo".
+  const insp = useInspeccionesPoliza({
+    numero: form.numero_poliza,
+    aseguradora: form.aseguradora,
+    serie: form.num_serie,
+    activo: vista === "form" && !otrosRamos,
+  });
+  const fotosPath = useMemo(
+    () => [...new Set([...form.fotos_path, ...insp.informes])],
+    [form.fotos_path, insp.informes],
+  );
+  const yaRegistrada =
+    insp.busqueda.polizas.find(
+      (p) => !form.aseguradora || p.aseguradora === form.aseguradora,
+    ) ?? null;
+  const [autoInsp, setAutoInsp] = useState({ id: null, datos: {} });
+  const inspDatos = yaRegistrada
+    ? null
+    : (insp.enlazadas.find(
+        (i) =>
+          i.coincide === "numero" &&
+          insp.enlazadas.every((x) => x.aseguradora === i.aseguradora),
+      ) ?? null);
+  if (vista === "form" && (inspDatos?.id ?? null) !== autoInsp.id) {
+    // Se quita lo que llenó la inspección anterior (si no se editó) y solo se
+    // llena lo que esté vacío: lo que escribió el operador no se toca.
+    let base = { ...form };
+    for (const [k, v] of Object.entries(autoInsp.datos))
+      if (base[k] === v)
+        base =
+          k === "aseguradora"
+            ? conAseguradora(base, "")
+            : { ...base, [k]: FORM_VACIO[k] };
+    const datos = {};
+    if (inspDatos) {
+      for (const [k, v] of Object.entries(
+        datosDeInspeccion(inspDatos, esPersonaMoral(base.tipo_persona)),
+      ))
+        if (v && !base[k]) datos[k] = v;
+      if (datos.aseguradora) base = conAseguradora(base, datos.aseguradora);
+    }
+    setAutoInsp({ id: inspDatos?.id ?? null, datos });
+    setForm({ ...base, ...datos });
+  }
+
   // Cambiar de ramo limpia todo lo que no aplica al otro: cobertura (son
   // catálogos distintos) y los datos/documentos del vehículo.
   function cambiarRamo(ramo) {
@@ -545,6 +614,7 @@ export default function PoliciasDia({ usuario }) {
 
   function handleNueva() {
     setForm({ ...FORM_VACIO });
+    setAutoInsp({ id: null, datos: {} });
     setOficinaVenta(usuario?.oficina_id ?? null);
     setFechaCorteSel(HOY_ISO);
     setConVendedor(false);
@@ -816,7 +886,7 @@ export default function PoliciasDia({ usuario }) {
             fecha_corte: fechaCorteSel,
             oficina_id: oficinaVenta ?? usuario?.oficina_id ?? null,
             creado_por: usuario?.id ?? null,
-            completado: evaluarCompletado(form),
+            completado: evaluarCompletado({ ...form, fotos_path: fotosPath }),
             prima_anual: n(form.prima_anual),
             prima_neta: n(form.prima_neta),
             prima_primer_pago: n(form.prima_primer_pago),
@@ -827,7 +897,7 @@ export default function PoliciasDia({ usuario }) {
             tdc: n(form.tdc),
             comprobante_tdc_url: form.comprobante_tdc_path,
             comprobante_cheque_url: form.comprobante_cheque_path,
-            fotos_url: otrosRamos ? [] : form.fotos_path,
+            fotos_url: otrosRamos ? [] : fotosPath,
             factura_url: otrosRamos ? null : form.factura_path,
             t_circ_url: otrosRamos ? null : form.t_circ_path,
             identif_url: form.identif_path,
@@ -937,7 +1007,9 @@ export default function PoliciasDia({ usuario }) {
         p.poderes_url,
         p.comprobante_domicilio_url,
         p.constancia_fiscal_url,
-      ].filter(Boolean);
+        // El PDF de la inspección no se borra: la inspección sigue existiendo y
+        // se vuelve a enlazar si la póliza se registra de nuevo.
+      ].filter((x) => x && !esInformeInspeccion(x));
       const comprobantesPaths = [
         p.comprobante_tdc_url,
         p.comprobante_cheque_url,
@@ -1216,22 +1288,7 @@ export default function PoliciasDia({ usuario }) {
                   value={form.aseguradora}
                   onChange={(e) => {
                     const aseguradora = e.target.value;
-                    // GAMAN solo emite pólizas de taxi de servicio público —
-                    // se precargan para no obligar al operador a elegirlas
-                    // manualmente cada vez (sigue siendo editable).
-                    const esGaman = aseguradora === "GAMAN";
-                    setForm((prev) => ({
-                      ...prev,
-                      aseguradora,
-                      // Estas aseguradoras solo venden autos.
-                      ramo: esAseguradoraSoloAutos(aseguradora)
-                        ? RAMO_AUTOS
-                        : prev.ramo,
-                      uso: esGaman ? "SERVICIO" : "",
-                      servicio: esGaman ? "PUBLICO" : "",
-                      tipo: esGaman ? "TAXI" : prev.tipo,
-                      cobertura: "",
-                    }));
+                    setForm((prev) => conAseguradora(prev, aseguradora));
                   }}
                   required
                   className={inpCls}
@@ -1281,15 +1338,21 @@ export default function PoliciasDia({ usuario }) {
                 <label className={lblCls}>
                   No. Póliza <span className="text-red-400">*</span>
                 </label>
-                <input
+                <CampoPoliza
                   value={form.numero_poliza}
-                  onChange={(e) =>
-                    setF("numero_poliza", e.target.value.toUpperCase())
-                  }
+                  onChange={(v) => setF("numero_poliza", v)}
                   required
                   placeholder="Ej. 3413241"
-                  className={inpCls}
-                />
+                  tono={tonoNuevaPoliza(insp, yaRegistrada)}
+                  buscando={!otrosRamos && insp.busqueda.estado === "buscando"}
+                >
+                  <AvisoNuevaPoliza
+                    insp={insp}
+                    yaRegistrada={yaRegistrada}
+                    aseguradora={form.aseguradora}
+                    llenado={Object.keys(autoInsp.datos).length > 0}
+                  />
+                </CampoPoliza>
               </div>
               <div>
                 <label className={lblCls}>
@@ -1874,7 +1937,9 @@ export default function PoliciasDia({ usuario }) {
                 {!otrosRamos && (
                   <>
                     <FotosVehiculoField
-                      paths={form.fotos_path}
+                      paths={fotosPath}
+                      inspecciones={insp.enlazadas}
+                      otroNumero={insp.otroNumero}
                       verificado={form.fotos_verificado}
                       nota={form.fotos_verificado_nota}
                       subiendo={subiendoDocumento === "fotos"}
@@ -2063,7 +2128,7 @@ export default function PoliciasDia({ usuario }) {
         )}
 
         <FotosCarrusel
-          paths={form.fotos_path}
+          paths={fotosPath}
           open={carruselFotosAbierto}
           onClose={() => setCarruselFotosAbierto(false)}
           onEliminar={handleEliminarFoto}

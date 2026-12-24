@@ -1,9 +1,11 @@
+import { useState } from "react";
 import { X } from "lucide-react";
 import { fmtFechaHora } from "../../services/inspecciones";
 import { BadgeEstatus, Avance } from "./shared";
 import { nombreAgente, nombreOficina, TIPO_LABEL } from "./utils";
 import GaleriaFotos from "./GaleriaFotos";
 import AccionesInspeccion from "./AccionesInspeccion";
+import EditarPoliza from "./EditarPoliza";
 
 function Dato({ label, children }) {
   return (
@@ -23,7 +25,8 @@ function Bloque({ titulo, children }) {
   );
 }
 
-export default function DetalleInspeccion({ inspeccion: i, onClose, onCambio, puedeGestionar }) {
+export default function DetalleInspeccion({ inspeccion: i, onClose, onCambio, puedeGestionar, puedeAsignar }) {
+  const [editando, setEditando] = useState(false);
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/40 sm:p-4" onClick={onClose}>
       <div
@@ -54,7 +57,23 @@ export default function DetalleInspeccion({ inspeccion: i, onClose, onCambio, pu
             <Dato label="Aseguradora">{i.aseguradoras?.nombre}</Dato>
             <Dato label="Tipo">{TIPO_LABEL[i.tipo_vehiculo]}</Dato>
             <Dato label="Número de serie"><span className="font-mono">{i.serie}</span></Dato>
-            <Dato label="Póliza">{i.poliza_numero}</Dato>
+            <Dato label="Póliza">
+              {i.poliza_numero ? <span className="font-mono">{i.poliza_numero}</span> : <span className="text-amber-700">Sin póliza</span>}
+              {puedeAsignar && i.estatus !== "cancelado" && (
+                <button onClick={() => setEditando((v) => !v)} className="ml-2 text-[11px] font-bold text-[#1447e6] hover:underline">
+                  {i.poliza_numero ? "Cambiar" : "Asignar"}
+                </button>
+              )}
+              {i.poliza_numero && (
+                <p className={`text-[11px] ${i.poliza_cofisem_id ? "text-emerald-700" : "text-blue-700"}`}>
+                  {i.poliza_cofisem_id
+                    ? i.informe_path
+                      ? "Enlazada · PDF en su respaldo"
+                      : "Enlazada · el PDF se agrega al terminar"
+                    : "Se enlazará al registrarla"}
+                </p>
+              )}
+            </Dato>
             <Dato label="Vehículo">{i.vehiculo_descripcion}</Dato>
             <Dato label="Registro">{fmtFechaHora(i.creado_en)}</Dato>
             <Dato label="Vigencia">{fmtFechaHora(i.expira_en)}</Dato>
@@ -66,6 +85,18 @@ export default function DetalleInspeccion({ inspeccion: i, onClose, onCambio, pu
             <Dato label="Correo enviado">{i.correo_enviado_en ? fmtFechaHora(i.correo_enviado_en) : "No"}</Dato>
             <Dato label="Daños">Sin revisión automática</Dato>
           </Bloque>
+
+          {editando && (
+            <EditarPoliza
+              key={i.id}
+              inspeccion={i}
+              onCerrar={() => setEditando(false)}
+              onGuardada={() => {
+                setEditando(false);
+                onCambio?.();
+              }}
+            />
+          )}
 
           <Bloque titulo="Asegurado">
             <Dato label="Nombre">{i.cliente_nombre}</Dato>

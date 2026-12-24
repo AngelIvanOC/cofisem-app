@@ -141,6 +141,17 @@ export default function Autoinspeccion() {
     setEnviando(true);
     setError(null);
     try {
+      // El informe PDF queda listo para la póliza. Si el celular no puede
+      // armarlo, la inspección se envía igual y lo genera la app del agente.
+      try {
+        const { subirInformeCliente } = await import("../../services/inspeccionPDF");
+        await Promise.race([
+          subirInformeCliente(token, ins),
+          new Promise((_, no) => setTimeout(() => no(new Error("tiempo agotado")), 45_000)),
+        ]);
+      } catch (e) {
+        console.warn("Informe PDF pendiente:", e?.message);
+      }
       const r = await apiAutoinspeccion(token, "finalizar");
       setIns(r.inspeccion);
       setPaso("enviado");
@@ -256,8 +267,11 @@ export default function Autoinspeccion() {
         </div>
         {error && <p className="text-sm text-red-600 mt-4">{error}</p>}
         <BtnPrimario onClick={finalizar} disabled={!completas || enviando} className="mt-5">
-          {enviando && <Loader2 className="w-4 h-4 animate-spin" />} Enviar inspección
+          {enviando && <Loader2 className="w-4 h-4 animate-spin" />} {enviando ? "Enviando…" : "Enviar inspección"}
         </BtnPrimario>
+        {enviando && (
+          <p className="text-xs text-gray-500 text-center mt-2">Puede tardar unos segundos. No cierres esta pantalla.</p>
+        )}
       </Pantalla>
     );
 

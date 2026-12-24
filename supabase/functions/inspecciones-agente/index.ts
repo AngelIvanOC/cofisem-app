@@ -4,7 +4,8 @@
 //             link /inspeccion/:token y manda el correo al cliente.
 //   reenviar: vuelve a mandar el correo de una inspección vigente.
 //   eliminar: borra la carpeta de fotos <id>/ del bucket y el registro
-//             (con sus fotos en inspeccion_fotos).
+//             (con sus fotos en inspeccion_fotos). El informe PDF se
+//             conserva si está enlazado a una póliza: es su respaldo.
 //
 // Correo: Resend (secreto RESEND_API_KEY; remitente en
 // INSPECCIONES_EMAIL_FROM). Sin llave, responde correo.enviado=false
@@ -31,6 +32,7 @@ const SERVICE_KEY =
 
 const TIPOS = ["auto", "camioneta", "moto"];
 const BUCKET = "inspecciones";
+const BUCKET_INFORMES = "corte-documentacion";
 
 function origenValido(origen: unknown): string {
   const o = typeof origen === "string" ? origen.trim().replace(/\/+$/, "") : "";
@@ -207,7 +209,7 @@ Deno.serve(async (req) => {
       // cancelar: el agente que la generó o ADMINISTRACION.
       const { data: ins, error } = await userDb
         .from("inspecciones")
-        .select("id, ticket")
+        .select("id, ticket, poliza_cofisem_id, informe_path")
         .eq("id", body.id)
         .maybeSingle();
       if (error) return json({ error: error.message }, 400);
@@ -235,6 +237,10 @@ Deno.serve(async (req) => {
       for (let k = 0; k < lista.length; k += 100) {
         const { error: rErr } = await adminDb.storage.from(BUCKET).remove(lista.slice(k, k + 100));
         if (rErr) return json({ error: `No se pudieron borrar las fotos: ${rErr.message}` }, 500);
+      }
+
+      if (ins.informe_path && !ins.poliza_cofisem_id) {
+        await adminDb.storage.from(BUCKET_INFORMES).remove([ins.informe_path]);
       }
 
       const { error: dErr } = await adminDb.from("inspecciones").delete().eq("id", ins.id);

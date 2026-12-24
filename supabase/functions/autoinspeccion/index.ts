@@ -8,7 +8,11 @@
 //   aceptar        términos aceptados → en_proceso (confirma correo/tel)
 //   firmar_subida  signed upload URL para <id>/<angulo>.jpg
 //   registrar_foto valida que se subió y guarda fecha/ubicación/validación
-//   finalizar      todas las fotos → inspeccionado (+ aviso al agente)
+//   firmar_informe signed upload URL para el PDF del informe (lo arma el
+//                  celular con las fotos reducidas, antes de finalizar)
+//   finalizar      todas las fotos → inspeccionado (+ aviso al agente). Si
+//                  el PDF se subió, se registra y la BD lo enlaza a la póliza
+//                  (supabase/inspecciones_poliza.sql)
 // ============================================================
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
@@ -30,6 +34,12 @@ const db = createClient(
 );
 
 const BUCKET = "inspecciones";
+// El informe va con los documentos de las pólizas ("Fotos del vehículo").
+const BUCKET_INFORMES = "corte-documentacion";
+const rutaInforme = (i: Record<string, any>) => `inspecciones/${i.id}/Inspeccion_${i.ticket}.pdf`;
+
+const CAMPOS =
+  "*, aseguradoras(nombre), oficinas(nombre), agente:usuarios!inspecciones_agente_id_fkey(nombre, apellido, email)";
 
 // Mantener en sync con src/features/autoinspeccion/angulos.js
 const ANGULOS: Record<string, string[]> = {
@@ -49,7 +59,7 @@ async function cargar(token: unknown) {
   if (typeof token !== "string" || !/^[a-f0-9]{64}$/.test(token)) return null;
   const { data } = await db
     .from("inspecciones")
-    .select("*, aseguradoras(nombre)")
+    .select(CAMPOS)
     .eq("token", token)
     .maybeSingle();
   if (!data) return null;
@@ -77,13 +87,18 @@ function publico(i: Record<string, any>) {
     terminos_aceptados: !!i.terminos_aceptados_en,
     completado_en: i.completado_en,
     angulos: angulosDe(i.tipo_vehiculo),
+    // Para armar el informe PDF en el celular.
+    creado_en: i.creado_en,
+    fotos_requeridas: i.fotos_requeridas,
+    oficina: i.oficinas?.nombre ?? "",
+    agente: i.agente ? { nombre: i.agente.nombre, apellido: i.agente.apellido, email: i.agente.email } : null,
   };
 }
 
 async function fotosDe(id: string) {
   const { data } = await db
     .from("inspeccion_fotos")
-    .select("angulo, storage_path, tomada_en, intentos")
+    .select("angulo, storage_path, tomada_en, latitud, longitud, intentos")
     .eq("inspeccion_id", id);
   const fotos = data ?? [];
   if (!fotos.length) return [];
@@ -93,6 +108,8 @@ async function fotosDe(id: string) {
   return fotos.map((f, k) => ({
     angulo: f.angulo,
     tomada_en: f.tomada_en,
+    latitud: f.latitud,
+    longitud: f.longitud,
     intentos: f.intentos,
     url: firmadas?.[k]?.signedUrl ?? null,
   }));
@@ -156,7 +173,7 @@ Deno.serve(async (req) => {
         .from("inspecciones")
         .update(cambios)
         .eq("id", i.id)
-        .select("*, aseguradoras(nombre)")
+        .select(CAMPOS)
         .single();
       return json({ inspeccion: publico(data) });
     }
@@ -211,6 +228,20 @@ Deno.serve(async (req) => {
       return json({ ok: true, fotos_tomadas: count ?? 0, url: firmada?.signedUrl ?? null });
     }
 
+    if (body.accion === "firmar_informe") {
+      if (!i.terminos_aceptados_en) return json({ error: "terminos" }, 409);
+      const fotos = await fotosDe(i.id);
+      const tomadas = new Set(fotos.map((f) => f.angulo));
+      const faltan = angulos.filter((a) => !tomadas.has(a));
+      if (faltan.length) return json({ error: "faltan_fotos", faltan }, 400);
+      const path = rutaInforme(i);
+      const { data, error } = await db.storage
+        .from(BUCKET_INFORMES)
+        .createSignedUploadUrl(path, { upsert: true });
+      if (error) return json({ error: error.message }, 500);
+      return json({ path, token: data.token, fotos });
+    }
+
     if (body.accion === "finalizar") {
       const { data: fotos } = await db
         .from("inspeccion_fotos")
@@ -219,15 +250,22 @@ Deno.serve(async (req) => {
       const tomadas = new Set((fotos ?? []).map((f) => f.angulo));
       const faltan = angulos.filter((a) => !tomadas.has(a));
       if (faltan.length) return json({ error: "faltan_fotos", faltan }, 400);
+      // Sin PDF también se finaliza: lo genera la app del agente después.
+      const ruta = rutaInforme(i);
+      const { data: informes } = await db.storage
+        .from(BUCKET_INFORMES)
+        .list(`inspecciones/${i.id}`, { limit: 10 });
+      const hayInforme = (informes ?? []).some((o) => ruta.endsWith(`/${o.name}`));
       const { data } = await db
         .from("inspecciones")
         .update({
           estatus: "inspeccionado",
           completado_en: new Date().toISOString(),
           fotos_tomadas: tomadas.size,
+          ...(hayInforme ? { informe_path: ruta, informe_poliza: i.poliza_numero } : {}),
         })
         .eq("id", i.id)
-        .select("*, aseguradoras(nombre)")
+        .select(CAMPOS)
         .single();
       await avisarAgente(data);
       return json({ inspeccion: publico(data) });
