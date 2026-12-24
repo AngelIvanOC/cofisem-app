@@ -40,11 +40,11 @@ export async function fetchAseguradorasInspeccion() {
   );
 }
 
-export async function fetchInspecciones({ desde, hasta, estatus, aseguradoraId, busqueda } = {}) {
+export async function fetchInspecciones({ desde, hasta, estatus, aseguradoraId, oficinaId, busqueda } = {}) {
   let q = supabase
     .from("inspecciones")
     .select(
-      "id, ticket, token, aseguradora_id, poliza_numero, agente_id, tipo_vehiculo, serie, vehiculo_descripcion, cliente_nombre, cliente_email, cliente_telefono, estatus, fotos_requeridas, fotos_tomadas, expira_en, creado_en, iniciado_en, completado_en, cancelado_en, correo_enviado_en, ultimo_acceso_en, notas, aseguradoras(nombre), agente:usuarios!inspecciones_agente_id_fkey(nombre, apellido, email, telefono), oficinas(nombre)",
+      "id, ticket, token, aseguradora_id, poliza_numero, agente_id, oficina_id, tipo_vehiculo, serie, vehiculo_descripcion, cliente_nombre, cliente_email, cliente_telefono, estatus, fotos_requeridas, fotos_tomadas, expira_en, creado_en, iniciado_en, completado_en, cancelado_en, correo_enviado_en, ultimo_acceso_en, notas, aseguradoras(nombre), agente:usuarios!inspecciones_agente_id_fkey(nombre, apellido, email, telefono), oficinas(nombre)",
     )
     .order("creado_en", { ascending: false })
     .limit(1000);
@@ -52,6 +52,8 @@ export async function fetchInspecciones({ desde, hasta, estatus, aseguradoraId, 
   if (hasta) q = q.lte("creado_en", `${hasta}T23:59:59.999-06:00`);
   if (estatus) q = q.eq("estatus", estatus);
   if (aseguradoraId) q = q.eq("aseguradora_id", aseguradoraId);
+  if (oficinaId === "sin") q = q.is("oficina_id", null);
+  else if (oficinaId) q = q.eq("oficina_id", Number(oficinaId));
   const b = busqueda?.trim().replace(/[,()%]/g, "");
   if (b) q = q.or(`serie.ilike.%${b}%,poliza_numero.ilike.%${b}%,ticket.ilike.%${b}%,cliente_nombre.ilike.%${b}%`);
   const { data, error } = await q;

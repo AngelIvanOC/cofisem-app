@@ -36,7 +36,7 @@ const VerificarPoliza = lazy(() => import("./pages/VerificarPoliza"));
 // ── Autoinspección vehicular remota ──────────────────────────
 const Inspecciones = lazy(() => import("./pages/Inspecciones"));
 const Autoinspeccion = lazy(() => import("./pages/Autoinspeccion"));
-const ROLES_INSPECCIONES = ["OPERADOR", "VENTAS", "ADMINISTRACION", "SUPERVISOR_SINIESTROS"];
+const ROLES_INSPECCIONES = ["OPERADOR", "ANALISTA", "VENTAS", "ADMINISTRACION", "SUPERVISOR_SINIESTROS"];
 
 // ── OPERADOR ──────────────────────────────────────────────────
 const OperadorDashboard = lazy(

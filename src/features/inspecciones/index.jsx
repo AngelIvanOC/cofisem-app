@@ -1,7 +1,8 @@
 // ============================================================
 // Inspecciones — autoinspección vehicular remota (vista del agente)
-// Operador / Ventas / Administración generan; Administración y
-// Supervisor ven todas (la RLS hace el filtro).
+// Operador / Ventas / Administración generan. El operador ve las de su
+// oficina; Administración, Analista y Supervisor ven todas; Ventas solo
+// las suyas (la RLS hace el filtro, ver supabase/inspecciones.sql).
 // ============================================================
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import * as XLSX from "xlsx-js-style";
@@ -14,13 +15,14 @@ import {
   suscribirInspecciones,
 } from "../../services/inspecciones";
 import { BadgeEstatus, Avance } from "./shared";
-import { nombreAgente, TIPO_LABEL } from "./utils";
+import { fetchOficinas } from "../../services/oficinasCorte";
+import { nombreAgente, nombreOficina, TIPO_LABEL } from "./utils";
 import NuevaInspeccionModal from "./NuevaInspeccionModal";
 import DetalleInspeccion from "./DetalleInspeccion";
 import AccionesInspeccion from "./AccionesInspeccion";
 
 const ROLES_CREAN = ["OPERADOR", "VENTAS", "ADMINISTRACION"];
-const ROLES_VEN_TODAS = ["ADMINISTRACION", "SUPERVISOR_SINIESTROS"];
+const ROLES_VEN_TODAS = ["ADMINISTRACION", "ANALISTA", "SUPERVISOR_SINIESTROS"];
 
 const isoLocal = (d) => {
   const z = new Date(d.getTime() - d.getTimezoneOffset() * 60000);
@@ -34,6 +36,7 @@ export default function Inspecciones({ usuario, rolNombre }) {
     hasta: isoLocal(hoy),
     estatus: "",
     aseguradoraId: "",
+    oficinaId: "",
     busqueda: "",
   });
   const [busquedaTxt, setBusquedaTxt] = useState("");
@@ -41,11 +44,19 @@ export default function Inspecciones({ usuario, rolNombre }) {
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState(null);
   const [aseguradoras, setAseguradoras] = useState([]);
+  const [oficinas, setOficinas] = useState([]);
   const [nueva, setNueva] = useState(false);
   const [detalleId, setDetalleId] = useState(null);
 
   const puedeCrear = ROLES_CREAN.includes(rolNombre);
   const veTodas = ROLES_VEN_TODAS.includes(rolNombre);
+  // Al operador le salen también las de sus compañeros: hay que ver de quién es cada una.
+  const veAgente = veTodas || rolNombre === "OPERADOR";
+  const alcance = veTodas
+    ? "de todas las oficinas"
+    : rolNombre === "OPERADOR" && usuario?.oficinas?.nombre
+      ? `de la oficina ${nombreOficina(usuario)}`
+      : "de tus clientes";
   const puedeGestionar = (i) => i.agente_id === usuario?.id || rolNombre === "ADMINISTRACION";
 
   const filtrosRef = useRef(filtros);
@@ -72,6 +83,10 @@ export default function Inspecciones({ usuario, rolNombre }) {
   useEffect(() => {
     fetchAseguradorasInspeccion().then(setAseguradoras).catch(() => {});
   }, []);
+
+  useEffect(() => {
+    if (veTodas) fetchOficinas().then(setOficinas).catch(() => {});
+  }, [veTodas]);
 
   // Búsqueda con pausa para no consultar en cada tecla.
   useEffect(() => {
@@ -108,7 +123,7 @@ export default function Inspecciones({ usuario, rolNombre }) {
     ];
     const filas = lista.map((i) => [
       i.ticket, i.aseguradoras?.nombre ?? "", i.serie, i.poliza_numero ?? "", TIPO_LABEL[i.tipo_vehiculo] ?? "",
-      i.cliente_nombre, i.cliente_email ?? "", i.cliente_telefono ?? "", nombreAgente(i), i.oficinas?.nombre ?? "",
+      i.cliente_nombre, i.cliente_email ?? "", i.cliente_telefono ?? "", nombreAgente(i), nombreOficina(i),
       fmtFechaHora(i.creado_en), fmtFechaHora(i.expira_en), ESTATUS[i.estatus]?.label ?? i.estatus,
       `${i.fotos_tomadas}/${i.fotos_requeridas}`, i.completado_en ? fmtFechaHora(i.completado_en) : "",
     ]);
@@ -138,7 +153,7 @@ export default function Inspecciones({ usuario, rolNombre }) {
             <Camera className="w-5 h-5 lg:w-6 lg:h-6" /> Inspecciones
           </h1>
           <p className="text-gray-400 text-xs sm:text-sm mt-0.5">
-            Autoinspección remota del vehículo: genera el link y revisa las fotos {veTodas ? "de todos los agentes" : "de tus clientes"}
+            Autoinspección remota del vehículo: {puedeCrear ? "genera el link y revisa" : "revisa"} las fotos {alcance}
           </p>
         </div>
         <div className="flex gap-2 shrink-0">
@@ -218,6 +233,16 @@ export default function Inspecciones({ usuario, rolNombre }) {
               <option key={a.id} value={a.id}>{a.nombre}</option>
             ))}
           </select>
+          {veTodas && (
+            <select className={`${inputCls} col-span-2`} value={filtros.oficinaId}
+              onChange={(e) => setFiltros((f) => ({ ...f, oficinaId: e.target.value }))}>
+              <option value="">Todas las oficinas</option>
+              {oficinas.map((o) => (
+                <option key={o.id} value={o.id}>{nombreOficina({ oficinas: o })}</option>
+              ))}
+              <option value="sin">Sin oficina</option>
+            </select>
+          )}
         </div>
       </div>
 
@@ -238,36 +263,47 @@ export default function Inspecciones({ usuario, rolNombre }) {
               <table className="w-full text-xs">
                 <thead>
                   <tr className="bg-gray-50 border-b border-gray-100">
-                    {["Ticket", "Aseguradora", "Serie", "Cliente", ...(veTodas ? ["Agente"] : []), "Registro", "Vigencia", "Estatus", "Avance", "Fotografías", "Acciones"].map((h) => (
-                      <th key={h} className="text-left text-[10px] font-bold text-gray-400 uppercase tracking-wide px-4 py-3 whitespace-nowrap">{h}</th>
+                    {["Ticket", "Cliente", ...(veAgente ? [veTodas ? "Agente / oficina" : "Agente"] : []), "Registro", "Vigencia", "Estatus", "Informe", "Acciones"].map((h) => (
+                      <th key={h} className="text-left text-[10px] font-bold text-gray-400 uppercase tracking-wide px-3 py-2.5 whitespace-nowrap">{h}</th>
                     ))}
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-50">
                   {lista.map((i) => (
                     <tr key={i.id} className="hover:bg-gray-50/60 cursor-pointer" onClick={() => setDetalleId(i.id)}>
-                      <td className="px-4 py-3 font-mono font-bold text-[#1447e6] whitespace-nowrap">{i.ticket}</td>
-                      <td className="px-4 py-3 text-gray-700 whitespace-nowrap">{i.aseguradoras?.nombre}</td>
-                      <td className="px-4 py-3 font-mono text-gray-700 whitespace-nowrap">{i.serie}</td>
-                      <td className="px-4 py-3 text-gray-700 max-w-[180px] truncate">{i.cliente_nombre}</td>
-                      {veTodas && <td className="px-4 py-3 text-gray-600 whitespace-nowrap max-w-[150px] truncate">{nombreAgente(i)}</td>}
-                      <td className="px-4 py-3 text-gray-500 whitespace-nowrap">{fmtFechaHora(i.creado_en)}</td>
-                      <td className="px-4 py-3 text-gray-500 whitespace-nowrap">{fmtFechaHora(i.expira_en)}</td>
-                      <td className="px-4 py-3"><BadgeEstatus estatus={i.estatus} /></td>
-                      <td className="px-4 py-3"><Avance tomadas={i.fotos_tomadas} requeridas={i.fotos_requeridas} /></td>
-                      <td className="px-4 py-3 whitespace-nowrap">
+                      <td className="px-3 py-2.5 whitespace-nowrap">
+                        <p className="font-mono font-bold text-[#1447e6]">{i.ticket}</p>
+                        <p className="text-[11px] text-gray-400">{i.aseguradoras?.nombre}</p>
+                      </td>
+                      <td className="px-3 py-2.5 max-w-[190px]">
+                        <p className="text-gray-700 truncate">{i.cliente_nombre}</p>
+                        <p className="text-[11px] text-gray-400 font-mono truncate">{i.serie}</p>
+                      </td>
+                      {veAgente && (
+                        <td className="px-3 py-2.5 max-w-[150px]">
+                          <p className="text-gray-700 truncate">{nombreAgente(i)}</p>
+                          {veTodas && <p className="text-[11px] text-gray-400 truncate">{nombreOficina(i)}</p>}
+                        </td>
+                      )}
+                      <td className="px-3 py-2.5 text-gray-500 min-w-[92px]">{fmtFechaHora(i.creado_en)}</td>
+                      <td className="px-3 py-2.5 text-gray-500 min-w-[92px]">{fmtFechaHora(i.expira_en)}</td>
+                      <td className="px-3 py-2.5 space-y-1">
+                        <BadgeEstatus estatus={i.estatus} />
+                        <Avance tomadas={i.fotos_tomadas} requeridas={i.fotos_requeridas} />
+                      </td>
+                      <td className="px-3 py-2.5 whitespace-nowrap">
                         {i.estatus === "inspeccionado" ? (
                           <button
                             onClick={(e) => { e.stopPropagation(); setDetalleId(i.id); }}
                             className="px-3 py-1.5 rounded-lg border border-[#1447e6]/20 text-[#1447e6] hover:bg-[#1447e6]/5 text-[11px] font-bold inline-flex items-center gap-1.5"
                           >
-                            <Images className="w-3.5 h-3.5" /> Ver informe y fotografías
+                            <Images className="w-3.5 h-3.5" /> Ver informe
                           </button>
                         ) : (
                           <span className="text-gray-300">—</span>
                         )}
                       </td>
-                      <td className="px-4 py-3">
+                      <td className="px-3 py-2.5">
                         <div className="flex items-center gap-1">
                           <button
                             title="Ver detalle"
@@ -301,7 +337,8 @@ export default function Inspecciones({ usuario, rolNombre }) {
                   <div className="flex items-center justify-between flex-wrap gap-x-2 gap-y-1.5 text-[11px] text-gray-400">
                     <span className="min-w-0 truncate">
                       Vence {fmtFechaHora(i.expira_en)}
-                      {veTodas && <> · {nombreAgente(i)}</>}
+                      {veTodas && <> · {nombreOficina(i)}</>}
+                      {veAgente && <> · {nombreAgente(i)}</>}
                     </span>
                     {puedeGestionar(i) && (
                       <div className="ml-auto" onClick={(e) => e.stopPropagation()}>
