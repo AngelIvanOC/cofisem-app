@@ -890,7 +890,7 @@ export default function CorteOperador({
       className={[
         "text-center text-[10px] font-bold uppercase tracking-wide px-3 border-r border-gray-100 last:border-r-0 whitespace-nowrap",
         blue
-          ? "text-blue-500 bg-blue-50/40 py-1.5"
+          ? "text-gray-400 py-1.5"
           : "text-gray-500 py-2 align-middle",
         colSpan ? "text-center border-b border-gray-200" : "",
       ].join(" ")}
@@ -982,7 +982,7 @@ export default function CorteOperador({
               )}
           </div>
           {entregaEfectivo?.observaciones && (
-            <p className="text-xs text-red-700 mt-2 bg-red-50 border border-red-100 rounded-lg px-2.5 py-1.5 inline-block">
+            <p className="text-xs text-red-700 mt-2 bg-gray-50 border border-gray-200 rounded-lg px-2.5 py-1.5 inline-block">
               <strong>Motivo del regreso:</strong> {entregaEfectivo.observaciones}
             </p>
           )}
@@ -995,10 +995,10 @@ export default function CorteOperador({
             </p>
           )}
           {otrasOficinas.length > 0 && (
-            <p className="text-xs text-violet-700 mt-2 sm:ml-2 bg-violet-50 border border-violet-200 rounded-lg px-2.5 py-1.5 inline-block">
+            <p className="text-xs text-gray-600 mt-2 sm:ml-2 bg-gray-50 border border-gray-200 rounded-lg px-2.5 py-1.5 inline-block">
               Este corte incluye las pólizas de{" "}
               <strong>{otrasOficinas.map((o) => o.nombre).join(", ")}</strong>{" "}
-              (en morado).
+              (en azul).
             </p>
           )}
           {entregaEfectivo?.notas_admin && (
@@ -1026,7 +1026,7 @@ export default function CorteOperador({
               type="button"
               onClick={handleCerrarCorte}
               disabled={cerrando || filasTabla.length === 0}
-              className="order-first sm:order-none flex-1 sm:flex-none justify-center whitespace-nowrap flex items-center gap-2 px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-bold disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+              className="order-first sm:order-none flex-1 sm:flex-none justify-center whitespace-nowrap flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#1447e6] hover:bg-[#0f36b3] text-white text-sm font-bold disabled:opacity-40 disabled:cursor-not-allowed transition-all"
             >
               🔒 Cerrar corte
             </button>
@@ -1052,7 +1052,7 @@ export default function CorteOperador({
       </div>
 
       {errorMsg && (
-        <div className="bg-red-50 border border-red-200 rounded-xl px-4 py-3 text-sm text-red-700 flex items-center justify-between">
+        <div className="bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm text-red-700 flex items-center justify-between">
           {errorMsg}
           <button
             onClick={() => setErrorMsg(null)}
@@ -1072,7 +1072,7 @@ export default function CorteOperador({
               {filasTabla.length} registros
             </span>
             {pendientes > 0 && (
-              <span className="text-[11px] font-bold text-amber-300 bg-amber-500/10 border border-amber-500/30 px-2.5 py-1 rounded-full whitespace-nowrap">
+              <span className="text-[11px] font-bold text-white/70 bg-white/10 border border-white/20 px-2.5 py-1 rounded-full whitespace-nowrap">
                 {pendientes} por completar
               </span>
             )}
@@ -1162,19 +1162,15 @@ export default function CorteOperador({
                   <tr
                     key={r.id}
                     className={`transition-colors ${
-                      r._cuotaPorCobrar
-                        ? "bg-blue-100 hover:bg-blue-100/80"
-                        : nombreOtraOficina(r.oficina_id)
-                          ? "bg-violet-50 hover:bg-violet-100/70"
-                          : r._esCuotaSubsecuente
-                            ? "bg-amber-50/20 hover:bg-gray-50/60"
-                            : "hover:bg-gray-50/60"
+                      nombreOtraOficina(r.oficina_id)
+                          ? "bg-white border border-gray-200 hover:bg-gray-50/60"
+                        : "hover:bg-gray-50/60"
                     }`}
                   >
                     <td
                       className={`px-3 py-2.5 text-center font-bold ${
                         nombreOtraOficina(r.oficina_id)
-                          ? "text-white bg-violet-500"
+                          ? "text-white bg-[#1447e6]"
                           : "text-[#1447e6]"
                       }`}
                       title={nombreOtraOficina(r.oficina_id) ?? undefined}
@@ -1187,7 +1183,7 @@ export default function CorteOperador({
                     <td className="px-3 py-2.5 text-center whitespace-nowrap font-mono font-bold text-[#1447e6]">
                       {r.numero_poliza || "—"}
                       {nombreOtraOficina(r.oficina_id) && (
-                        <span className="ml-1.5 inline-flex items-center text-[9px] font-bold px-1.5 py-0.5 rounded-full align-middle whitespace-nowrap bg-violet-600 text-white font-sans">
+                        <span className="ml-1.5 inline-flex items-center text-[9px] font-bold px-1.5 py-0.5 rounded-full align-middle whitespace-nowrap bg-[#1447e6] text-white font-sans">
                           {nombreOtraOficina(r.oficina_id)}
                         </span>
                       )}
@@ -1195,8 +1191,8 @@ export default function CorteOperador({
                         <span
                           className={`ml-1.5 inline-flex items-center text-[9px] font-bold px-1.5 py-0.5 rounded-full align-middle whitespace-nowrap ${
                             r._cuotaPorCobrar
-                              ? "bg-blue-600 text-white"
-                              : "bg-amber-100 text-amber-700"
+                              ? "bg-amber-50 text-amber-700"
+                              : "bg-blue-50 text-blue-700"
                           }`}
                         >
                           {r._porCompletarGaman
@@ -1212,10 +1208,10 @@ export default function CorteOperador({
                     <td className="px-3 py-2.5 text-center text-gray-600 whitespace-nowrap">
                       {fmt(r.fecha_emision)}
                     </td>
-                    <td className="px-3 py-2.5 text-center text-gray-600 whitespace-nowrap bg-blue-50/20">
+                    <td className="px-3 py-2.5 text-center text-gray-600 whitespace-nowrap">
                       {fmt(r.vigencia_inicio)}
                     </td>
-                    <td className="px-3 py-2.5 text-center text-gray-600 whitespace-nowrap bg-blue-50/20">
+                    <td className="px-3 py-2.5 text-center text-gray-600 whitespace-nowrap">
                       {fmt(r.vigencia_fin)}
                     </td>
                     <td className="px-3 py-2.5 text-center font-mono text-gray-600">
@@ -1236,22 +1232,22 @@ export default function CorteOperador({
                     <td className="px-3 py-2.5 text-center font-bold text-gray-500">
                       {r.num_cuota_pago ?? 1}
                     </td>
-                    <td className="px-3 py-2.5 text-center font-bold text-emerald-700">
+                    <td className="px-3 py-2.5 text-center font-bold text-[#13193a]">
                       {$(r.prima_primer_pago)}
                     </td>
                     <td className="px-3 py-2.5 text-center text-gray-600 max-w-[110px] truncate">
                       {r.cobertura || "—"}
                     </td>
-                    <td className="px-3 py-2.5 text-center font-mono text-gray-600 bg-blue-50/20">
+                    <td className="px-3 py-2.5 text-center font-mono text-gray-600">
                       {r.placas || "—"}
                     </td>
-                    <td className="px-3 py-2.5 text-center text-gray-600 bg-blue-50/20">
+                    <td className="px-3 py-2.5 text-center text-gray-600">
                       {r.tipo || "—"}
                     </td>
-                    <td className="px-3 py-2.5 text-center text-gray-600 bg-blue-50/20">
+                    <td className="px-3 py-2.5 text-center text-gray-600">
                       {r.uso || "—"}
                     </td>
-                    <td className="px-3 py-2.5 text-center text-gray-600 bg-blue-50/20">
+                    <td className="px-3 py-2.5 text-center text-gray-600">
                       {r.servicio || "—"}
                     </td>
                     <td className="px-3 py-2.5 text-center text-gray-700 whitespace-nowrap">
@@ -1262,62 +1258,62 @@ export default function CorteOperador({
 
                 {/* Comisiones (vales) pagadas hoy — vienen de
                     comisiones_cofisem filtradas por fecha_pago, no de las
-                    pólizas del día. Salen aparte al final, en rojo
-                    pastel, con "−" en la columna No. */}
+                    pólizas del día. Salen aparte al final, con solo
+                    el monto en rojo y "−" en la columna No. */}
                 {comisionesDia.map((c) => {
                   const pc = c.polizas_cofisem ?? {};
                   return (
                     <tr
                       key={`comision-${c.id}`}
-                      className="bg-red-50/50 hover:bg-red-50/80 transition-colors"
+                      className="hover:bg-gray-50/60 transition-colors"
                     >
                       <td className="px-3 py-2.5 text-center font-bold text-red-400">
                         −
                       </td>
-                      <td className="px-3 py-2.5 text-center font-semibold text-red-500/80">
+                      <td className="px-3 py-2.5 text-center font-semibold text-gray-600">
                         {pc.aseguradora || "—"}
                       </td>
-                      <td className="px-3 py-2.5 text-center whitespace-nowrap font-mono font-bold text-red-500/80">
+                      <td className="px-3 py-2.5 text-center whitespace-nowrap font-mono font-bold text-gray-600">
                         {pc.numero_poliza || "—"}
                         {nombreOtraOficina(pc.oficina_id) && (
-                          <span className="ml-1.5 inline-flex items-center text-[9px] font-bold px-1.5 py-0.5 rounded-full align-middle whitespace-nowrap bg-violet-600 text-white font-sans">
+                          <span className="ml-1.5 inline-flex items-center text-[9px] font-bold px-1.5 py-0.5 rounded-full align-middle whitespace-nowrap bg-[#1447e6] text-white font-sans">
                             {nombreOtraOficina(pc.oficina_id)}
                           </span>
                         )}
-                        <span className="ml-1.5 inline-flex items-center text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-red-200/50 text-red-600 align-middle whitespace-nowrap">
+                        <span className="ml-1.5 inline-flex items-center text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-red-50 text-red-700 align-middle whitespace-nowrap">
                           {c.num_cuota ? `comisión · cuota ${c.num_cuota}` : "comisión"}
                         </span>
                       </td>
-                      <td className="px-3 py-2.5 text-center text-red-400/80 whitespace-nowrap">
+                      <td className="px-3 py-2.5 text-center text-gray-500 whitespace-nowrap">
                         {fmt(c.fecha_pago)}
                       </td>
-                      <td className="px-3 py-2.5 text-center text-red-300 whitespace-nowrap bg-red-50/40">
+                      <td className="px-3 py-2.5 text-center text-gray-300 whitespace-nowrap">
                         —
                       </td>
-                      <td className="px-3 py-2.5 text-center text-red-300 whitespace-nowrap bg-red-50/40">
+                      <td className="px-3 py-2.5 text-center text-gray-300 whitespace-nowrap">
                         —
                       </td>
-                      <td className="px-3 py-2.5 text-center font-mono text-red-400/80">
+                      <td className="px-3 py-2.5 text-center font-mono text-gray-500">
                         {c.folio || "—"}
                       </td>
-                      <td className="px-3 py-2.5 text-center text-red-500/80 whitespace-nowrap">
+                      <td className="px-3 py-2.5 text-center text-gray-600 whitespace-nowrap">
                         {pc.vendedor_nombre || "—"}
                       </td>
-                      <td className="px-3 py-2.5 text-center text-red-500/80 whitespace-nowrap">
+                      <td className="px-3 py-2.5 text-center text-gray-600 whitespace-nowrap">
                         {pc.asegurado_nombre || "—"}
                       </td>
-                      <td className="px-3 py-2.5 text-center text-red-300">
+                      <td className="px-3 py-2.5 text-center text-gray-300">
                         —
                       </td>
-                      <td className="px-3 py-2.5 text-center text-red-300">
+                      <td className="px-3 py-2.5 text-center text-gray-300">
                         —
                       </td>
-                      <td className="px-3 py-2.5 text-center font-bold text-red-300">
+                      <td className="px-3 py-2.5 text-center font-bold text-gray-300">
                         —
                       </td>
                       <td className="px-3 py-2.5 text-center font-bold text-red-600">
                         -{$(c.monto)}
-                        <span className="block text-[10px] font-semibold text-red-400">
+                        <span className="block text-[10px] font-semibold text-gray-400">
                           de {origenVale(c)}
                         </span>
                         {c.comprobante_url && (
@@ -1325,28 +1321,28 @@ export default function CorteOperador({
                             type="button"
                             onClick={() => verComprobante(c.comprobante_url)}
                             title="Ver comprobante"
-                            className="ml-1 align-middle text-red-500 hover:text-red-700 inline-flex"
+                            className="ml-1 align-middle text-[#1447e6] hover:text-[#0f36b3] inline-flex"
                           >
                             <Paperclip className="w-3.5 h-3.5" />
                           </button>
                         )}
                       </td>
-                      <td className="px-3 py-2.5 text-center text-red-300 max-w-[110px] truncate">
+                      <td className="px-3 py-2.5 text-center text-gray-300 max-w-[110px] truncate">
                         —
                       </td>
-                      <td className="px-3 py-2.5 text-center font-mono text-red-300 bg-red-50/40">
+                      <td className="px-3 py-2.5 text-center font-mono text-gray-300">
                         —
                       </td>
-                      <td className="px-3 py-2.5 text-center text-red-300 bg-red-50/40">
+                      <td className="px-3 py-2.5 text-center text-gray-300">
                         —
                       </td>
-                      <td className="px-3 py-2.5 text-center text-red-300 bg-red-50/40">
+                      <td className="px-3 py-2.5 text-center text-gray-300">
                         —
                       </td>
-                      <td className="px-3 py-2.5 text-center text-red-300 bg-red-50/40">
+                      <td className="px-3 py-2.5 text-center text-gray-300">
                         —
                       </td>
-                      <td className="px-3 py-2.5 text-center text-red-300">—</td>
+                      <td className="px-3 py-2.5 text-center text-gray-300">—</td>
                     </tr>
                   );
                 })}
@@ -1401,7 +1397,7 @@ export default function CorteOperador({
                       {$(sumaPrimaNeta)}
                     </td>
                     <td />
-                    <td className="px-3 py-3 text-right text-xs font-bold text-emerald-700">
+                    <td className="px-3 py-3 text-right text-xs font-bold text-[#13193a]">
                       {$(sumaPrimerPago)}
                     </td>
                     <td colSpan={6} />
@@ -1461,19 +1457,15 @@ export default function CorteOperador({
                   <tr
                     key={r.id}
                     className={`transition-colors ${
-                      r._cuotaPorCobrar
-                        ? "bg-blue-100 hover:bg-blue-100/80"
-                        : nombreOtraOficina(r.oficina_id)
-                          ? "bg-violet-50 hover:bg-violet-100/70"
-                          : r._esCuotaSubsecuente
-                            ? "bg-amber-50/20 hover:bg-gray-50/60"
-                            : "hover:bg-gray-50/60"
+                      nombreOtraOficina(r.oficina_id)
+                          ? "bg-white border border-gray-200 hover:bg-gray-50/60"
+                        : "hover:bg-gray-50/60"
                     }`}
                   >
                     <td
                       className={`px-3 py-2.5 text-center font-bold ${
                         nombreOtraOficina(r.oficina_id)
-                          ? "text-white bg-violet-500"
+                          ? "text-white bg-[#1447e6]"
                           : "text-[#1447e6]"
                       }`}
                       title={nombreOtraOficina(r.oficina_id) ?? undefined}
@@ -1483,10 +1475,10 @@ export default function CorteOperador({
                     <td className="px-3 py-2.5 text-center text-gray-600 whitespace-nowrap">
                       {r.forma_pago || "—"}
                     </td>
-                    <td className="px-3 py-2.5 text-center font-bold text-emerald-700 bg-emerald-50/20">
+                    <td className="px-3 py-2.5 text-center font-bold text-[#13193a]">
                       {$(r.efectivo)}
                     </td>
-                    <td className="px-3 py-2.5 text-center text-gray-500 bg-emerald-50/20">
+                    <td className="px-3 py-2.5 text-center text-gray-500">
                       {n(r.cheque) > 0 ? $(r.cheque) : "—"}
                       {r.comprobante_cheque_url && (
                         <button
@@ -1503,7 +1495,7 @@ export default function CorteOperador({
                         </button>
                       )}
                     </td>
-                    <td className="px-3 py-2.5 text-center text-gray-500 bg-emerald-50/20">
+                    <td className="px-3 py-2.5 text-center text-gray-500">
                       {n(r.tdc) > 0 ? $(r.tdc) : "—"}
                       {r.comprobante_tdc_url && (
                         <button
@@ -1520,7 +1512,7 @@ export default function CorteOperador({
                         </button>
                       )}
                     </td>
-                    <td className="px-3 py-2.5 text-center text-gray-500 bg-emerald-50/20">
+                    <td className="px-3 py-2.5 text-center text-gray-500">
                       {r.autorizacion || "—"}
                     </td>
                     <td className="px-3 py-2.5 text-center text-gray-400">
@@ -1542,7 +1534,7 @@ export default function CorteOperador({
                     ].map((path, j) => (
                       <td
                         key={j}
-                        className="px-3 py-2.5 text-center bg-amber-50/20"
+                        className="px-3 py-2.5 text-center"
                       >
                         {(Array.isArray(path) ? path.length > 0 : !!path) ? (
                           <button
@@ -1563,7 +1555,7 @@ export default function CorteOperador({
                                     ? `Otro: ${r.otro_nota}`
                                     : "Ver documento"
                             }
-                            className="text-amber-600 hover:text-amber-700 font-bold inline-flex"
+                            className="text-[#1447e6] hover:text-[#0f36b3] font-bold inline-flex"
                           >
                             <Paperclip className="w-3.5 h-3.5" />
                           </button>
@@ -1602,7 +1594,7 @@ export default function CorteOperador({
                                 !bloqueado && setModalCuota(r._cuotaRaw)
                               }
                               disabled={bloqueado}
-                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-500 text-white text-[11px] font-bold hover:bg-amber-600 disabled:opacity-50 transition-colors"
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#1447e6] text-white text-[11px] font-bold hover:bg-[#0f36b3] disabled:opacity-50 transition-colors"
                             >
                               {r._porCompletarGaman
                                 ? "Completar pago"
@@ -1634,12 +1626,12 @@ export default function CorteOperador({
                                   ? "Corte cerrado"
                                   : "Editar este cobro"
                             }
-                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-[11px] font-bold hover:bg-emerald-100 disabled:opacity-50 disabled:hover:bg-emerald-50 transition-colors"
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-gray-200 text-[#1447e6] text-[11px] font-bold hover:bg-gray-50 disabled:opacity-50 transition-colors"
                           >
                             ✓ Cobrado
                           </button>
                         ) : (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-[11px] font-bold">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-gray-50 text-emerald-700 text-[11px] font-bold">
                             ✓ Cobrado
                           </span>
                         )
@@ -1661,7 +1653,7 @@ export default function CorteOperador({
                     >
                       TOTAL
                     </td>
-                    <td className="px-3 py-3 text-right text-xs font-bold text-emerald-700">
+                    <td className="px-3 py-3 text-right text-xs font-bold text-[#13193a]">
                       {$(totalEfectivo)}
                     </td>
                     <td colSpan={13} />
@@ -1900,9 +1892,7 @@ export default function CorteOperador({
                       className={`h-full flex flex-col items-center justify-center gap-1.5 rounded-xl border-2 border-dashed transition-colors ${
                         subiendoEfectivo
                           ? "border-gray-200 bg-gray-50 cursor-wait"
-                          : corteCerrado
-                            ? "border-amber-300 hover:border-amber-400 bg-amber-50/60 cursor-pointer"
-                            : "border-gray-300 hover:border-gray-400 bg-gray-50/60 cursor-pointer"
+                          : "border-gray-300 hover:border-gray-400 bg-gray-50/60 cursor-pointer"
                       }`}
                     >
                       {corteCerrado && !subiendoEfectivo && (
@@ -1965,13 +1955,7 @@ export default function CorteOperador({
                 </div>
                 {tabEntregaMostrada === "PERSONAL" && (
                   <div
-                    className={`flex justify-between items-center p-3 rounded-xl border-2 ${
-                      diferencia === 0
-                        ? "bg-emerald-50 border-emerald-200"
-                        : diferencia > 0
-                          ? "bg-blue-50 border-blue-200"
-                          : "bg-red-50 border-red-200"
-                    }`}
+                    className="flex justify-between items-center p-3 rounded-xl border-2 bg-gray-50 border-gray-200"
                   >
                     <p className="text-xs font-bold">
                       {diferencia === 0
@@ -2053,7 +2037,7 @@ export default function CorteOperador({
               <button
                 type="button"
                 onClick={() => confirmarCierre()}
-                className="px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-bold transition-all"
+                className="px-5 py-2.5 rounded-xl bg-[#1447e6] hover:bg-[#0f36b3] text-white text-sm font-bold transition-all"
               >
                 Sí, cerrar corte
               </button>
@@ -2092,7 +2076,7 @@ export default function CorteOperador({
                     <p className="text-sm font-mono font-bold text-[#1447e6] truncate">
                       {r.numero_poliza || "—"}
                       {r._esCuotaSubsecuente && (
-                        <span className="ml-1.5 font-sans text-[10px] font-semibold text-orange-600">
+                        <span className="ml-1.5 font-sans text-[10px] font-semibold text-amber-700">
                           pago {r.num_cuota_pago} cobrado en GAMAN
                         </span>
                       )}
@@ -2130,7 +2114,7 @@ export default function CorteOperador({
                 type="button"
                 onClick={handleSolicitarCierreIncompleto}
                 disabled={!notaIncompleto.trim() || cerrando}
-                className="px-5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-bold disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+                className="px-5 py-2.5 rounded-xl bg-[#1447e6] hover:bg-[#0f36b3] text-white text-sm font-bold disabled:opacity-40 disabled:cursor-not-allowed transition-all"
               >
                 Solicitar cierre incompleto
               </button>

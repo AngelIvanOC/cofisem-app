@@ -31,7 +31,7 @@ export function BotonesContacto({ poliza, compacto = false }) {
           target="_blank"
           rel="noopener noreferrer"
           title="Enviar WhatsApp"
-          className={`${base} ${tam} bg-emerald-500 text-white hover:bg-emerald-600 shadow-sm shadow-emerald-500/20`}
+          className={`${base} ${tam} border border-gray-200 text-gray-600 hover:bg-gray-50`}
         >
           <MessageCircle className="w-3.5 h-3.5" />
           {!compacto && "WhatsApp"}

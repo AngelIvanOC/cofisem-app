@@ -322,32 +322,31 @@ export default function AnalistaRenovaciones() {
         {[
           {
             label: "Total del mes", value: polizas.length, Icon: Calendar,
-            num: "text-[#13193a]", ico: "text-[#13193a]/60",
+            ico: "text-[#13193a]/60",
             onClick: () => { setFiltroRenovacion("Todos"); setFiltroAdeudo("Todos"); setFiltroEstatus("Todos"); },
           },
           {
             label: "Pendientes por renovar", value: nPendientes, Icon: RefreshCw,
-            num: "text-amber-500", ico: "text-amber-400",
+            ico: "text-amber-400",
             onClick: () => { setFiltroRenovacion("PENDIENTE"); setFiltroAdeudo("Todos"); },
           },
           {
             label: "Ya renovadas", value: nRenovadas, Icon: CheckCircle2,
-            num: "text-emerald-600", ico: "text-emerald-500",
+            ico: "text-emerald-500",
             onClick: () => { setFiltroRenovacion("RENOVADA"); setFiltroAdeudo("Todos"); },
           },
           {
             label: "Con adeudo", value: nAdeudo, Icon: CreditCard,
-            num: "text-blue-600", ico: "text-blue-500",
+            ico: "text-amber-400",
             onClick: () => setFiltroAdeudo("CON_ADEUDO"),
           },
           {
             label: "Vencidas sin renovar", value: nVencidasSinRenovar, Icon: AlertTriangle,
-            num: "text-red-500", ico: "text-red-400",
+            ico: "text-red-400",
             onClick: () => { setFiltroEstatus("VENCIDA"); setFiltroRenovacion("PENDIENTE"); },
           },
           {
             label: "Tasa de renovación", value: `${tasaRenovacion}%`, Icon: TrendingUp,
-            num: tasaRenovacion >= 60 ? "text-emerald-600" : tasaRenovacion >= 40 ? "text-amber-500" : "text-red-500",
             ico: "text-gray-300",
             onClick: () => { setFiltroRenovacion("Todos"); setFiltroAdeudo("Todos"); setFiltroEstatus("Todos"); },
           },
@@ -358,10 +357,10 @@ export default function AnalistaRenovaciones() {
             className="bg-white border border-gray-100 rounded-2xl p-4 text-left hover:shadow-sm transition-all"
           >
             <div className="flex items-start justify-between mb-1">
-              <p className={`text-2xl font-bold tabular-nums ${m.num}`}>{m.value}</p>
+              <p className="text-2xl font-bold tabular-nums text-[#13193a]">{m.value}</p>
               <m.Icon className={`w-5 h-5 ${m.ico} mt-0.5 shrink-0`} />
             </div>
-            <p className={`text-xs font-semibold ${m.num}`}>{m.label}</p>
+            <p className="text-xs font-semibold text-gray-500">{m.label}</p>
           </button>
         ))}
       </div>
@@ -386,7 +385,7 @@ export default function AnalistaRenovaciones() {
                 className={`tabular-nums font-bold ${
                   filtroOficina === o.oficina
                     ? "text-white"
-                    : o.pct >= 60 ? "text-emerald-600" : o.pct >= 40 ? "text-amber-500" : "text-red-500"
+                    : "text-[#13193a]"
                 }`}
               >
                 {o.pct}%
@@ -473,7 +472,7 @@ export default function AnalistaRenovaciones() {
               <>
                 <button
                   onClick={exportarExcel}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-green-600 text-green-700 text-xs font-medium hover:bg-green-50 transition-all"
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-gray-200 bg-white text-gray-700 text-xs font-medium hover:bg-gray-50 transition-all"
                 >
                   <Download className="w-3.5 h-3.5" />
                   Excel
@@ -481,7 +480,7 @@ export default function AnalistaRenovaciones() {
                 <button
                   onClick={exportarPDF}
                   disabled={exportando}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-red-600 text-red-700 text-xs font-medium hover:bg-red-50 transition-all disabled:opacity-50"
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-gray-200 bg-white text-gray-700 text-xs font-medium hover:bg-gray-50 transition-all disabled:opacity-50"
                 >
                   {exportando ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <FileText className="w-3.5 h-3.5" />}
                   PDF

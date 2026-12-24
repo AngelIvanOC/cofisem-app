@@ -24,7 +24,7 @@ function Calificacion({ calif }) {
   const pct = Math.round((calif.excelente / calif.total) * 100);
   return (
     <div className="text-right">
-      <p className="text-sm font-bold text-emerald-600 tabular-nums">{pct}%</p>
+      <p className="text-sm font-bold text-[#13193a] tabular-nums">{pct}%</p>
       <p className="text-[10px] text-gray-400">excelente ({calif.total})</p>
     </div>
   );
@@ -36,7 +36,7 @@ function BarraCarga({ activos, max }) {
       {Array.from({ length: max }).map((_, i) => (
         <div key={i} className={`h-2.5 flex-1 rounded-full transition-colors ${
           i < activos
-            ? activos === max ? "bg-red-500" : activos >= max - 1 ? "bg-amber-500" : "bg-blue-500"
+            ? "bg-[#1447e6]"
             : "bg-gray-100"
         }`}/>
       ))}
@@ -45,9 +45,10 @@ function BarraCarga({ activos, max }) {
 }
 
 const STATUS_CLS = {
-  "Pendiente de arribo": "bg-amber-50  text-amber-700  border-amber-200",
+  "Arribo":              "bg-blue-50   text-blue-700   border-blue-200",
+  "Pendiente de arribo": "bg-blue-50   text-blue-700   border-blue-200",
   "En proceso":          "bg-blue-50   text-blue-700   border-blue-200",
-  "Asignado":            "bg-gray-100  text-gray-600   border-gray-200",
+  "Asignado":            "bg-blue-50   text-blue-700   border-blue-200",
 };
 
 export default function SupervisorAjustadores() {
@@ -131,19 +132,16 @@ export default function SupervisorAjustadores() {
       {/* Métricas globales */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         {[
-          { l:"Siniestros activos",  v:totalActivos,     a:"blue"    },
-          { l:"Con capacidad",       v:totalDisponibles, a:"emerald" },
-          { l:"Sin capacidad",       v:llenos,           a:"red"     },
-          { l:"Calificación prom.",  v:promCalif,        a:"amber"   },
-        ].map(m => {
-          const c = { blue:"bg-blue-50 border-blue-200 text-blue-700", emerald:"bg-emerald-50 border-emerald-200 text-emerald-700", red:"bg-red-50 border-red-200 text-red-600", amber:"bg-amber-50 border-amber-200 text-amber-700" };
-          return (
-            <div key={m.l} className={`${c[m.a]} border rounded-2xl p-4`}>
-              <p className="text-2xl font-bold tabular-nums">{m.v}</p>
-              <p className="text-xs font-semibold mt-0.5 opacity-80">{m.l}</p>
+          { l:"Siniestros activos",  v:totalActivos },
+          { l:"Con capacidad",       v:totalDisponibles },
+          { l:"Sin capacidad",       v:llenos },
+          { l:"Calificación prom.",  v:promCalif },
+        ].map((m) => (
+            <div key={m.l} className="bg-white border border-gray-200 rounded-2xl p-4">
+              <p className="text-2xl font-bold tabular-nums text-[#13193a]">{m.v}</p>
+              <p className="text-xs font-semibold mt-0.5 text-gray-500">{m.l}</p>
             </div>
-          );
-        })}
+        ))}
       </div>
 
       {lista.length === 0 ? (
@@ -167,7 +165,7 @@ export default function SupervisorAjustadores() {
                 <div className="flex items-start gap-4">
                   {/* Avatar */}
                   <div className={`w-11 h-11 rounded-2xl flex items-center justify-center text-sm font-bold text-white shrink-0 ${
-                    lleno ? "bg-red-500" : aj.activos === 0 ? "bg-gray-400" : "bg-[#13193a]"
+                    aj.activos === 0 ? "bg-gray-400" : "bg-[#13193a]"
                   }`}>
                     {aj.nombre.split(" ").map(w=>w[0]).join("").slice(0,2)}
                   </div>
@@ -177,7 +175,7 @@ export default function SupervisorAjustadores() {
                     <div className="flex items-center gap-2 flex-wrap">
                       <p className="text-sm font-bold text-[#13193a]">{aj.nombre}</p>
                       {lleno && (
-                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-red-100 text-red-600 border border-red-200">Sin capacidad</span>
+                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-red-50 text-red-700 border border-red-200">Sin capacidad</span>
                       )}
                     </div>
                     <p className="text-xs text-gray-400 mt-0.5">{aj.zona} · {aj.telefono ?? "-"}</p>
@@ -186,7 +184,7 @@ export default function SupervisorAjustadores() {
                     <div className="mt-3 space-y-1.5">
                       <div className="flex justify-between text-[11px]">
                         <span className="text-gray-500">Carga</span>
-                        <span className={`font-bold ${lleno ? "text-red-600" : aj.activos === 0 ? "text-gray-400" : "text-blue-600"}`}>
+                        <span className={`font-bold ${lleno ? "text-red-600" : aj.activos === 0 ? "text-gray-400" : "text-[#13193a]"}`}>
                           {aj.activos}/{MAX_ACTIVOS} siniestros
                         </span>
                       </div>
@@ -223,8 +221,8 @@ export default function SupervisorAjustadores() {
               {/* Estadísticas */}
               <div className="grid grid-cols-3 gap-3">
                 {[
-                  { l:"Activos",     v:seleccionado.activos,        color:"text-blue-700"    },
-                  { l:"Cerrados",    v:seleccionado.completados,    color:"text-emerald-700" },
+                  { l:"Activos",     v:seleccionado.activos,        color:"text-[#13193a]"   },
+                  { l:"Cerrados",    v:seleccionado.completados,    color:"text-[#13193a]"   },
                   { l:"Tiempo prom.",v:seleccionado.tiempoPromedio, color:"text-[#13193a]"   },
                 ].map(s => (
                   <div key={s.l} className="bg-gray-50 rounded-xl p-3 border border-gray-100 text-center">

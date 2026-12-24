@@ -163,7 +163,7 @@ function ModalEndososManuales({ poliza, usuario, corteCerrado, onClose }) {
 
         <div className="flex-1 overflow-y-auto min-h-0 px-5 py-4 space-y-4">
           {corteCerrado && (
-            <p className="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">
+            <p className="text-[11px] text-amber-700 bg-gray-50 border border-gray-200 rounded-xl px-3 py-2">
               El corte de esta fecha ya está cerrado — solo lectura.
             </p>
           )}
@@ -327,7 +327,7 @@ function ModalEndososGaman({ poliza, usuario, onClose }) {
         </div>
 
         <div className="flex-1 overflow-y-auto min-h-0 px-5 py-4 space-y-4">
-          <p className="text-[11px] text-blue-700 bg-blue-50 border border-blue-100 rounded-xl px-3 py-2">
+          <p className="text-[11px] text-blue-700 bg-gray-50 border border-gray-200 rounded-xl px-3 py-2">
             Póliza de GAMAN: sus endosos se generan en GAMAN y llegan solos al corte con su
             fecha y su nota. Aquí solo se les agrega el folio y el archivo.
           </p>
@@ -350,7 +350,7 @@ function ModalEndososGaman({ poliza, usuario, onClose }) {
           {anteriores.length > 0 && (
             <div className="space-y-2">
               <p className={lbl}>Capturados en COFISEM antes</p>
-              <p className="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">
+              <p className="text-[11px] text-amber-700 bg-gray-50 border border-gray-200 rounded-xl px-3 py-2">
                 Estos endosos se capturaron a mano aquí. Si el mismo endoso ya está arriba (viene
                 de GAMAN), está duplicado en el corte: bórralo de aquí.
               </p>

@@ -110,12 +110,12 @@ export function estadoCorte(corte, fecha, hoy) {
   if (!corte) {
     return fecha > hoy
       ? { label: "Próximo", cls: "bg-gray-50 text-gray-500 border-gray-200" }
-      : { label: "Abierto", cls: "bg-sky-50 text-sky-700 border-sky-200" };
+      : { label: "Abierto", cls: "bg-blue-50 text-blue-700 border-blue-200" };
   }
   if (!corte.cerrado) {
     return corte.estatus_revision === "REGRESADO"
       ? { label: "Regresado", cls: "bg-red-50 text-red-700 border-red-200" }
-      : { label: "Abierto", cls: "bg-sky-50 text-sky-700 border-sky-200" };
+      : { label: "Abierto", cls: "bg-blue-50 text-blue-700 border-blue-200" };
   }
   const r = corte.estatus_revision;
   if (r === "APROBADO")

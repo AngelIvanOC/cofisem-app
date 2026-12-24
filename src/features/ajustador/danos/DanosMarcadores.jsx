@@ -290,10 +290,10 @@ function PopoverMarcador({ anclaEl, xPct, yPct, numero, monto, nota, onMonto, on
       />
 
       <div className="flex items-center gap-2">
-        <button type="button" onClick={onConfirmar} className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl bg-emerald-50 text-emerald-600 hover:bg-emerald-100">
+        <button type="button" onClick={onConfirmar} className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl bg-white border border-gray-200 text-[#13193a] hover:bg-gray-50">
           <Check size={16} />
         </button>
-        <button type="button" onClick={onBorrar} className="shrink-0 p-2 rounded-xl bg-red-50 text-red-500 hover:bg-red-100">
+        <button type="button" onClick={onBorrar} className="shrink-0 p-2 rounded-xl bg-white border border-gray-200 text-red-600 hover:bg-gray-50">
           <Trash2 size={18} />
         </button>
       </div>

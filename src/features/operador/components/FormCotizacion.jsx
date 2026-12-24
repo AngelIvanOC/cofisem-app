@@ -1149,7 +1149,7 @@ export default function FormCotizacion({
                     </span>
                   )}
                   {modoManual && cvePreview > 0 && (
-                    <span className="ml-1 normal-case font-normal text-green-600 text-[10px]">
+                    <span className="ml-1 normal-case font-normal text-emerald-600 text-[10px]">
                       CVE existente — se reutilizará
                     </span>
                   )}
@@ -1734,12 +1734,12 @@ export default function FormCotizacion({
               </div>
             )}
 
-            <div className="bg-blue-50 border border-blue-100 rounded-xl px-4 py-3">
-              <p className="text-sm text-blue-800">
+            <div className="bg-gray-50 border border-gray-200 rounded-xl px-4 py-3">
+              <p className="text-sm text-[#13193a]">
                 <span className="font-semibold">Prima estimada: </span>
                 <span className="font-black text-base">{fmt$(total)}</span>
                 {form.formaPago === "4 PARCIALES" && (
-                  <span className="text-xs text-blue-600 ml-2">
+                  <span className="text-xs text-gray-500 ml-2">
                     (1er pago {fmt$(primerPago)}, después {nSubs}×
                     {fmt$(pagoSubs)})
                   </span>
@@ -1847,7 +1847,7 @@ export default function FormCotizacion({
                 </p>
                 <button
                   onClick={() => setPaso(3)}
-                  className="text-xs text-blue-500 hover:underline font-semibold"
+                  className="text-xs text-[#1447e6] hover:underline font-semibold"
                 >
                   Editar
                 </button>
@@ -1903,7 +1903,7 @@ export default function FormCotizacion({
                 </p>
                 <button
                   onClick={() => setPaso(2)}
-                  className="text-xs text-blue-500 hover:underline font-semibold"
+                  className="text-xs text-[#1447e6] hover:underline font-semibold"
                 >
                   Editar
                 </button>
@@ -1968,7 +1968,7 @@ export default function FormCotizacion({
                 </p>
                 <button
                   onClick={() => setPaso(4)}
-                  className="text-xs text-blue-500 hover:underline font-semibold"
+                  className="text-xs text-[#1447e6] hover:underline font-semibold"
                 >
                   Ver
                 </button>

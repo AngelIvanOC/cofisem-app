@@ -416,7 +416,7 @@ export default function Documentos({ siniestro, onFinalizar }) {
         <button
           onClick={handleFinalizar}
           disabled={cerrando}
-          className="w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 disabled:cursor-wait text-white text-sm font-bold transition-all active:scale-[0.98] shadow-lg shadow-emerald-600/20 flex items-center justify-center gap-2"
+          className="w-full py-3.5 rounded-2xl bg-[#13193a] hover:bg-[#1e2a50] disabled:opacity-60 disabled:cursor-wait text-white text-sm font-bold transition-all active:scale-[0.98] shadow-lg shadow-[#13193a]/20 flex items-center justify-center gap-2"
         >
           {cerrando ? (
             <>

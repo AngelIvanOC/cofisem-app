@@ -12,20 +12,20 @@ import {
 const ESTATUS_CONFIG = {
   VIGENTE: {
     color: "text-emerald-700",
-    bg: "bg-emerald-50",
-    border: "border-emerald-300",
+    bg: "bg-white",
+    border: "border-gray-200",
     icon: "check",
   },
   "POR VENCER": {
     color: "text-amber-700",
-    bg: "bg-amber-50",
-    border: "border-amber-300",
+    bg: "bg-white",
+    border: "border-gray-200",
     icon: "warning",
   },
   VENCIDA: {
     color: "text-red-700",
-    bg: "bg-red-50",
-    border: "border-red-300",
+    bg: "bg-white",
+    border: "border-gray-200",
     icon: "x",
   },
   CANCELADA: {
@@ -119,7 +119,7 @@ function estatusCuotaDisplay(cuota, formaPago) {
 
 const CUOTA_BADGE = {
   PAGADO:   { cls: "bg-emerald-50 text-emerald-700 border-emerald-200", label: "Al corriente" },
-  ADEUDO:   { cls: "bg-amber-50 text-amber-700 border-amber-200",       label: "Adeudo"       },
+  ADEUDO:   { cls: "bg-blue-50 text-blue-700 border-blue-200",         label: "Adeudo"       },
   VENCIDO:  { cls: "bg-red-50 text-red-600 border-red-200",             label: "Vencido"      },
   PENDIENTE:{ cls: "bg-gray-50 text-gray-500 border-gray-200",          label: "Pendiente"    },
   ANULADA:  { cls: "bg-gray-100 text-gray-500 border-gray-300",         label: "ANULADA"      },
@@ -274,13 +274,13 @@ export default function VerificarPoliza() {
                   const hayVencido = pagos.some(p => estatusCuotaDisplay(p, formaPago) === 'VENCIDO');
                   if (poliza.estatus === 'ANULADA') return null;
                   if (hayVencido) return (
-                    <div className="flex items-center gap-2 px-4 py-2 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold mt-1">
+                    <div className="flex items-center gap-2 px-4 py-2 rounded-xl bg-gray-50 border border-gray-200 text-red-700 text-xs font-semibold mt-1">
                       <AlertTriangle className="w-4 h-4 shrink-0" />
                       Esta póliza tiene pagos vencidos
                     </div>
                   );
                   if (hayAdeudo) return (
-                    <div className="flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-700 text-xs font-semibold mt-1">
+                    <div className="flex items-center gap-2 px-4 py-2 rounded-xl bg-gray-50 border border-gray-200 text-blue-700 text-xs font-semibold mt-1">
                       <Clock className="w-4 h-4 shrink-0" />
                       Pago en proceso de confirmación (ADEUDO)
                     </div>
@@ -378,7 +378,7 @@ export default function VerificarPoliza() {
                         ...cob.subCoberturas.map((sub, si) => (
                           <tr
                             key={`sub-${cob.id}-${si}`}
-                            className="border-b border-gray-100 bg-slate-50/60"
+                            className="border-b border-gray-100 bg-gray-50/60"
                           >
                             <td className="px-2.5 py-1 pl-6 text-gray-500 italic leading-tight">
                               {sub.numero}. {sub.concepto}

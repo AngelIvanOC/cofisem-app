@@ -389,13 +389,7 @@ function ModalHistorial({ poliza, onClose, onAplicar, operador, usuarioId }) {
                       "flex items-center justify-between gap-3 p-4 rounded-2xl border transition-all",
                       filaBloqueada
                         ? "bg-gray-50 border-gray-200 opacity-60"
-                        : c.estatus === "PAGADO"
-                          ? "bg-emerald-50/50 border-emerald-100"
-                          : c.estatus === "ADEUDO"
-                            ? "bg-blue-50/50 border-blue-100"
-                            : est === "VENCIDO"
-                              ? "bg-red-50/50 border-red-100"
-                              : "bg-white border-gray-200 hover:border-gray-300",
+                        : "bg-white border-gray-200 hover:border-gray-300",
                     ].join(" ")}
                   >
                     <div className="flex items-center gap-3 min-w-0">
@@ -470,7 +464,7 @@ function ModalHistorial({ poliza, onClose, onAplicar, operador, usuarioId }) {
                             className={[
                               "flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all",
                               yaDescargado
-                                ? "text-emerald-700 border border-emerald-200 bg-emerald-50 hover:bg-emerald-100"
+                                ? "text-[#13193a] border border-gray-200 bg-white hover:bg-gray-50"
                                 : "text-gray-600 border border-gray-200 hover:bg-gray-50",
                             ].join(" ")}
                           >
@@ -1061,7 +1055,7 @@ export default function OperadorPagos({ usuario }) {
                           </span>
                         </div>
                       </td>
-                      <td className="px-5 py-1 text-xs font-bold text-emerald-700">
+                      <td className="px-5 py-1 text-xs font-bold text-[#13193a]">
                         {cargadas ? `$${cobrado.toFixed(2)}` : "—"}
                       </td>
                       <td className="px-5 py-1">
@@ -1069,7 +1063,7 @@ export default function OperadorPagos({ usuario }) {
                           <span className="text-xs text-gray-300">—</span>
                         ) : porCobrar > 0 ? (
                           <span
-                            className={`text-xs font-bold ${hayVencida ? "text-red-600" : "text-amber-700"}`}
+                            className={`text-xs font-bold ${hayVencida ? "text-red-600" : "text-[#13193a]"}`}
                           >
                             ${porCobrar.toFixed(2)}
                           </span>

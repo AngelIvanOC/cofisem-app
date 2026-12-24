@@ -1228,7 +1228,7 @@ export default function PoliciasDia({ usuario }) {
         </div>
 
         {errorMsg && (
-          <div className="mb-4 bg-red-50 border border-red-200 rounded-xl px-4 py-3 text-sm text-red-700 flex items-center justify-between">
+          <div className="mb-4 bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm text-red-700 flex items-center justify-between">
             {errorMsg}
             <button
               onClick={() => setErrorMsg(null)}
@@ -1305,7 +1305,7 @@ export default function PoliciasDia({ usuario }) {
                   <select
                     value={oficinaVenta ?? ""}
                     onChange={(e) => setOficinaVenta(Number(e.target.value))}
-                    className={`${inpCls} ${oficinaVenta !== usuario?.oficina_id ? "!border-violet-400 !bg-violet-50 !text-violet-800" : ""}`}
+                    className={`${inpCls} ${oficinaVenta !== usuario?.oficina_id ? "!border-[#1447e6] !text-[#1447e6]" : ""}`}
                   >
                     {oficinasCorte.map((o) => (
                       <option key={o.id} value={o.id}>
@@ -2270,8 +2270,8 @@ export default function PoliciasDia({ usuario }) {
               </span>
             )}
             {otrasOficinas.length > 0 && (
-              <span className="text-[11px] font-semibold text-violet-700 bg-violet-50 border border-violet-200 px-2.5 py-1 rounded-full">
-                En morado: pólizas de {otrasOficinas.map((o) => o.nombre).join(", ")}
+              <span className="text-[11px] font-semibold text-blue-700 bg-blue-50 border border-blue-200 px-2.5 py-1 rounded-full">
+                En azul: pólizas de {otrasOficinas.map((o) => o.nombre).join(", ")}
               </span>
             )}
           </div>
@@ -2370,7 +2370,7 @@ export default function PoliciasDia({ usuario }) {
       )}
 
       {errorMsg && (
-        <div className="bg-red-50 border border-red-200 rounded-xl px-4 py-3 text-sm text-red-700 flex items-center justify-between">
+        <div className="bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm text-red-700 flex items-center justify-between">
           {errorMsg}
           <button
             onClick={() => setErrorMsg(null)}
@@ -2409,7 +2409,7 @@ export default function PoliciasDia({ usuario }) {
                       cancelada
                         ? "opacity-60 bg-gray-50"
                         : otra
-                          ? "bg-violet-50 border-l-4 border-violet-500"
+                          ? "bg-blue-50 border-l-4 border-[#1447e6]"
                           : "bg-white"
                     }`}
                   >
@@ -2423,7 +2423,7 @@ export default function PoliciasDia({ usuario }) {
                         </p>
                       </div>
                       <div className="shrink-0 text-right">
-                        <p className="text-sm font-bold text-emerald-700 tabular-nums">
+                        <p className="text-sm font-bold text-[#13193a] tabular-nums">
                           {$(p.prima_primer_pago)}
                         </p>
                         <p className="text-[11px] text-gray-400 tabular-nums">
@@ -2536,14 +2536,14 @@ export default function PoliciasDia({ usuario }) {
                       cancelada
                         ? "opacity-60 bg-gray-50/80"
                         : nombreOtraOficina(p.oficina_id)
-                          ? "bg-violet-50 hover:bg-violet-100/70"
+                          ? "bg-white border border-gray-200 hover:bg-gray-50/60"
                           : "hover:bg-gray-50/60"
                     }`}
                   >
                     <td
                       className={`px-4 font-mono font-bold text-[#1447e6] truncate ${
                         nombreOtraOficina(p.oficina_id)
-                          ? "border-l-4 border-violet-500"
+                          ? "border-l-4 border-[#1447e6]"
                           : ""
                       }`}
                       title={
@@ -2590,7 +2590,7 @@ export default function PoliciasDia({ usuario }) {
                     <td className="px-4 text-right text-gray-700 tabular-nums">
                       {$(p.prima_anual)}
                     </td>
-                    <td className="px-4 text-right font-bold text-emerald-700 tabular-nums">
+                    <td className="px-4 text-right font-bold text-[#13193a] tabular-nums">
                       {$(p.prima_primer_pago)}
                     </td>
                     <td className="px-4">
@@ -2620,7 +2620,7 @@ export default function PoliciasDia({ usuario }) {
           <span className="text-gray-500">
             <strong className="text-gray-700">{polizasFiltradas.length}</strong>{" "}
             registros · 1er pago total{" "}
-            <strong className="text-emerald-700 tabular-nums">
+            <strong className="text-[#13193a] tabular-nums">
               {$(totalPrimerPago)}
             </strong>
           </span>

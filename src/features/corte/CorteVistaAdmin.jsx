@@ -69,7 +69,7 @@ export default function CorteVistaAdmin() {
         </Link>
       </div>
       {errorMsg ? (
-        <div className="m-6 bg-red-50 border border-red-200 rounded-xl px-4 py-3 text-sm text-red-700">
+        <div className="m-6 bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm text-red-700">
           {errorMsg}
         </div>
       ) : usuarioOficina ? (

@@ -7,10 +7,11 @@ import { fetchSiniestros, fetchCostosTodos } from "../../services/siniestros";
 import { CATEGORIAS_CONFIG, calcTotalesCostos } from "./SupervisorSiniestros";
 
 const STATUS_CLS = {
-  "Reportado":           "bg-red-50    text-red-600    border-red-200",
+  "Reportado":           "bg-amber-50  text-amber-700  border-amber-200",
   "Asignado":            "bg-blue-50   text-blue-700   border-blue-200",
-  "Pendiente de arribo": "bg-amber-50  text-amber-700  border-amber-200",
-  "En proceso":          "bg-indigo-50 text-indigo-700 border-indigo-200",
+  "Arribo":              "bg-blue-50   text-blue-700   border-blue-200",
+  "Pendiente de arribo": "bg-blue-50   text-blue-700   border-blue-200",
+  "En proceso":          "bg-blue-50   text-blue-700   border-blue-200",
   "Cerrado":             "bg-emerald-50 text-emerald-700 border-emerald-200",
 };
 
@@ -82,11 +83,11 @@ function ModalDetalle({ s, onClose }) {
           <div className="grid grid-cols-3 gap-3">
             <div className="bg-white border border-gray-200 rounded-xl p-3 text-center">
               <p className="text-[10px] font-semibold text-gray-400 uppercase tracking-wide">Pagado</p>
-              <p className="text-base font-bold text-emerald-600 tabular-nums mt-0.5">${pagado.toLocaleString("es-MX")}</p>
+              <p className="text-base font-bold text-[#13193a] tabular-nums mt-0.5">${pagado.toLocaleString("es-MX")}</p>
             </div>
             <div className="bg-white border border-gray-200 rounded-xl p-3 text-center">
               <p className="text-[10px] font-semibold text-gray-400 uppercase tracking-wide">Pendiente</p>
-              <p className="text-base font-bold text-amber-600 tabular-nums mt-0.5">${pendiente.toLocaleString("es-MX")}</p>
+              <p className="text-base font-bold text-[#13193a] tabular-nums mt-0.5">${pendiente.toLocaleString("es-MX")}</p>
             </div>
             <div className="bg-white border border-[#13193a]/20 rounded-xl p-3 text-center">
               <p className="text-[10px] font-semibold text-gray-400 uppercase tracking-wide">Total</p>
@@ -237,15 +238,15 @@ export default function SupervisorCostos() {
           <p className="text-xs font-semibold text-white/60 mt-0.5">Total erogado real</p>
         </div>
         <div className="bg-white border border-gray-200 rounded-2xl p-4">
-          <p className="text-2xl font-bold text-emerald-600 tabular-nums">${totalPagado.toLocaleString("es-MX")}</p>
+          <p className="text-2xl font-bold text-[#13193a] tabular-nums">${totalPagado.toLocaleString("es-MX")}</p>
           <p className="text-xs font-semibold text-gray-400 mt-0.5">Pagado</p>
         </div>
         <div className="bg-white border border-gray-200 rounded-2xl p-4">
-          <p className="text-2xl font-bold text-amber-600 tabular-nums">${totalPendiente.toLocaleString("es-MX")}</p>
+          <p className="text-2xl font-bold text-[#13193a] tabular-nums">${totalPendiente.toLocaleString("es-MX")}</p>
           <p className="text-xs font-semibold text-gray-400 mt-0.5">Pendiente de pago</p>
         </div>
         <div className="bg-white border border-gray-200 rounded-2xl p-4">
-          <p className="text-2xl font-bold text-blue-600 tabular-nums">${totalEstimado.toLocaleString("es-MX")}</p>
+          <p className="text-2xl font-bold text-[#13193a] tabular-nums">${totalEstimado.toLocaleString("es-MX")}</p>
           <p className="text-xs font-semibold text-gray-400 mt-0.5">Estimado (ajustador)</p>
         </div>
         <div className="bg-white border border-gray-200 rounded-2xl p-4">

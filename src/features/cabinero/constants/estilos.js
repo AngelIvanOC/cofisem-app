@@ -12,11 +12,16 @@ export const STATUS_CLS = {
   Pendiente:  "bg-amber-50   text-amber-700   border border-amber-200",
   Cancelado:  "bg-red-50     text-red-600     border border-red-200",
   Activo:     "bg-blue-50    text-blue-700    border border-blue-200",
-  Asignado:   "bg-purple-50  text-purple-700  border border-purple-200",
+  Asignado:   "bg-blue-50    text-blue-700    border border-blue-200",
+  Reportado:  "bg-amber-50   text-amber-700   border border-amber-200",
+  Arribo:     "bg-blue-50    text-blue-700    border border-blue-200",
+  "Pendiente de arribo": "bg-blue-50 text-blue-700 border border-blue-200",
+  "En proceso": "bg-blue-50  text-blue-700    border border-blue-200",
+  Cerrado:    "bg-emerald-50 text-emerald-700 border border-emerald-200",
 };
 
 export const STATUS_COLOR = {
   "En proceso": "bg-blue-50 text-blue-700",
-  "Sin asignar": "bg-red-50 text-red-600",
+  "Sin asignar": "bg-amber-50 text-amber-700",
   Cerrado: "bg-emerald-50 text-emerald-700",
 };

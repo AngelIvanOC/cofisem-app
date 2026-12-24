@@ -11,8 +11,8 @@ const OFICINA_EZAPATA_ID = 1;
 const TZ_OFFSET = "-06:00";
 
 const COLOR_VENTAS = "#13193a";
-const COLOR_NUEVAS = "#059669";
-const COLOR_RENOVADAS = "#3b82f6";
+const COLOR_NUEVAS = "#1447e6";
+const COLOR_RENOVADAS = "#93c5fd";
 
 function fmt$(n) {
   return (

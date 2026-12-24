@@ -64,10 +64,10 @@ function DiasChip({ dias }) {
     cls = "bg-red-50 text-red-700";
     txt = `Venció hace ${Math.abs(dias)} d.`;
   } else if (dias === 0) {
-    cls = "bg-red-100 text-red-700";
+    cls = "bg-red-50 text-red-700";
     txt = "Vence hoy";
   } else if (dias <= 7) {
-    cls = "bg-amber-100 text-amber-700";
+    cls = "bg-amber-50 text-amber-700";
   }
   return (
     <span className={`inline-block text-[10px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap ${cls}`}>
@@ -352,11 +352,11 @@ export default function SeguimientoRenovaciones({ usuario }) {
       {/* Métricas */}
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 shrink-0">
         {[
-          { label: "Vencen en 7 días", value: kpis.en7, Icon: AlertTriangle, num: "text-red-500", ico: "text-red-400", go: "porVencer" },
-          { label: "Vencen en 30 días", value: kpis.en30, Icon: Clock, num: "text-amber-500", ico: "text-amber-400", go: "porVencer" },
-          { label: "Vencidas sin renovar", value: kpis.vencidas, Icon: RefreshCw, num: "text-[#13193a]", ico: "text-[#13193a]/50", go: "vencidas" },
-          { label: "Sin contactar", value: kpis.sinContactar, Icon: PhoneOff, num: "text-gray-600", ico: "text-gray-400", go: null },
-          { label: "Prometieron venir", value: kpis.prometieron, Icon: CalendarCheck, num: "text-blue-600", ico: "text-blue-400", go: null },
+          { label: "Vencen en 7 días", value: kpis.en7, Icon: AlertTriangle, ico: "text-red-400", go: "porVencer" },
+          { label: "Vencen en 30 días", value: kpis.en30, Icon: Clock, ico: "text-amber-400", go: "porVencer" },
+          { label: "Vencidas sin renovar", value: kpis.vencidas, Icon: RefreshCw, ico: "text-[#13193a]/50", go: "vencidas" },
+          { label: "Sin contactar", value: kpis.sinContactar, Icon: PhoneOff, ico: "text-gray-400", go: null },
+          { label: "Prometieron venir", value: kpis.prometieron, Icon: CalendarCheck, ico: "text-gray-400", go: null },
         ].map((m) => (
           <button
             key={m.label}
@@ -364,12 +364,12 @@ export default function SeguimientoRenovaciones({ usuario }) {
             className="bg-white border border-gray-100 rounded-2xl p-3 md:p-4 text-left hover:shadow-sm transition-all"
           >
             <div className="flex items-start justify-between mb-1">
-              <p className={`text-xl md:text-2xl font-bold tabular-nums ${m.num}`}>
+              <p className="text-xl md:text-2xl font-bold tabular-nums text-[#13193a]">
                 {cargando ? "—" : m.value}
               </p>
               <m.Icon className={`w-5 h-5 ${m.ico} mt-0.5 shrink-0`} />
             </div>
-            <p className={`text-[11px] md:text-xs font-semibold ${m.num}`}>{m.label}</p>
+            <p className="text-[11px] md:text-xs font-semibold text-gray-500">{m.label}</p>
           </button>
         ))}
       </div>
@@ -449,7 +449,7 @@ export default function SeguimientoRenovaciones({ usuario }) {
                     </button>
                     <button
                       onClick={() => irARenovar(p)}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-emerald-200 text-emerald-700 text-xs font-semibold"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-gray-200 text-[#13193a] text-xs font-semibold"
                     >
                       <RefreshCw className="w-3.5 h-3.5" />
                       Renovar
@@ -506,7 +506,7 @@ export default function SeguimientoRenovaciones({ usuario }) {
                           <button
                             onClick={() => irARenovar(p)}
                             title="Ir a Pólizas para renovar"
-                            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-emerald-200 text-emerald-700 text-xs font-semibold hover:bg-emerald-50 whitespace-nowrap"
+                            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-gray-200 text-[#13193a] text-xs font-semibold hover:bg-gray-50 whitespace-nowrap"
                           >
                             <RefreshCw className="w-3.5 h-3.5" />
                             Renovar

@@ -151,7 +151,7 @@ function colorCuota(c) {
   if (c.comision) return "bg-emerald-500";
   if (CAPTURABLE.includes(c.modo)) return "bg-amber-400";
   if (c.modo === "EN_REVISION") return "bg-blue-300";
-  if (c.calc.cobrada) return "bg-rose-400";
+  if (c.calc.cobrada) return "bg-red-400";
   return "bg-gray-200";
 }
 function estadoCuotaTxt(c) {
@@ -339,7 +339,7 @@ export default function Comisiones({ usuario }) {
       </div>
 
       {errorMsg && (
-        <div className="bg-red-50 border border-red-200 rounded-xl px-4 py-3 text-sm text-red-700 flex items-center justify-between">
+        <div className="bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm text-red-700 flex items-center justify-between">
           {errorMsg}
           <button
             onClick={() => setErrorMsg(null)}
@@ -377,7 +377,7 @@ export default function Comisiones({ usuario }) {
                   {f.label}
                   {f.k === "PENDIENTE" && pendientesCount > 0 && (
                     <span
-                      className={`ml-1.5 text-[10px] font-bold px-1.5 py-0.5 rounded-full ${filtro === f.k ? "bg-white/20" : "bg-amber-100 text-amber-700"}`}
+                      className={`ml-1.5 text-[10px] font-bold px-1.5 py-0.5 rounded-full ${filtro === f.k ? "bg-white/20" : "bg-amber-50 text-amber-700"}`}
                     >
                       {pendientesCount}
                     </span>
@@ -432,7 +432,7 @@ export default function Comisiones({ usuario }) {
                         onClick={() => setModalPolizaId(p.id)}
                         className={`shrink-0 px-3 py-2 rounded-lg text-xs font-bold whitespace-nowrap ${
                           capturar
-                            ? "bg-amber-500 active:bg-amber-600 text-white"
+                            ? "bg-[#1447e6] active:bg-[#0f36b3] text-white"
                             : "border border-[#1447e6]/20 text-[#1447e6] active:bg-[#1447e6]/5"
                         }`}
                       >
@@ -451,7 +451,7 @@ export default function Comisiones({ usuario }) {
                       <span className="text-gray-400 tabular-nums whitespace-nowrap">
                         {fmt(g.ultimoCobro)}
                         {g.totalVales > 0 && (
-                          <strong className="ml-2 text-emerald-700">{$(g.totalVales)}</strong>
+                          <strong className="ml-2 text-[#13193a]">{$(g.totalVales)}</strong>
                         )}
                       </span>
                     </div>
@@ -508,7 +508,7 @@ export default function Comisiones({ usuario }) {
                           </span>
                         </div>
                       </td>
-                      <td className="px-4 py-2 text-right font-bold text-emerald-700 whitespace-nowrap">
+                      <td className="px-4 py-2 text-right font-bold text-[#13193a] whitespace-nowrap">
                         {g.totalVales > 0 ? (
                           $(g.totalVales)
                         ) : (
@@ -524,7 +524,7 @@ export default function Comisiones({ usuario }) {
                           onClick={() => setModalPolizaId(p.id)}
                           className={`px-3 py-1.5 rounded-lg text-[11px] font-bold whitespace-nowrap ${
                             pendientes > 0 && !esSoloLecturaCofisem(usuario)
-                              ? "bg-amber-500 hover:bg-amber-600 text-white"
+                              ? "bg-[#1447e6] hover:bg-[#0f36b3] text-white"
                               : "border border-[#1447e6]/20 text-[#1447e6] hover:bg-[#1447e6]/5"
                           }`}
                         >
@@ -693,11 +693,11 @@ function ListaCuotas({ grupo, soloLectura = false, onVale, onSolicitar, onElimin
           const capturable = CAPTURABLE.includes(c.modo);
           const bloqueadaCobrada = !v && !capturable && c.calc.cobrada && c.modo !== "EN_REVISION";
           const circulo = v
-            ? "bg-emerald-100 text-emerald-700"
+            ? "bg-emerald-50 text-emerald-700"
             : capturable
-              ? "bg-amber-100 text-amber-700"
+              ? "bg-amber-50 text-amber-700"
               : bloqueadaCobrada
-                ? "bg-rose-100 text-rose-600"
+                ? "bg-red-50 text-red-700"
                 : "bg-gray-100 text-gray-400";
           const monto = v ? v.monto : c.aprobada ? c.aprobada.monto : c.calc.monto;
           // Línea secundaria: un solo dato, el más útil según el estado.
@@ -705,7 +705,7 @@ function ListaCuotas({ grupo, soloLectura = false, onVale, onSolicitar, onElimin
           if (v) sub = <>Pagado {fmt(v.fecha_pago)}{v.folio && <> · <span className="font-mono">{v.folio}</span></>}</>;
           else if (c.pendiente) sub = <span className="text-amber-700">Monto manual de {$(c.pendiente.monto)} en revisión</span>;
           else if (c.rechazada) sub = <span className="text-red-600">Monto manual rechazado{c.rechazada.nota_resolucion ? `: ${c.rechazada.nota_resolucion}` : ""}</span>;
-          else if (bloqueadaCobrada) sub = <span className="text-rose-600">{c.calc.motivo}</span>;
+          else if (bloqueadaCobrada) sub = <span className="text-red-600">{c.calc.motivo}</span>;
           else if (c.calc.cobrada) sub = <>Cobrado {fmt(c.calc.fechaCobro)}{c.aprobada && " · monto autorizado"}</>;
           else sub = "Aún no se cobra";
           return (
@@ -761,7 +761,7 @@ function ListaCuotas({ grupo, soloLectura = false, onVale, onSolicitar, onElimin
                   <button
                     type="button"
                     onClick={() => onVale(c)}
-                    className="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-[11px] font-bold whitespace-nowrap"
+                    className="px-3 py-1.5 rounded-lg bg-[#1447e6] hover:bg-[#0f36b3] text-white text-[11px] font-bold whitespace-nowrap"
                   >
                     Capturar
                   </button>
@@ -925,14 +925,14 @@ function FormVale({ poliza, cuota, usuario, onCancel, onSaved, onSolicitar }) {
         <strong className="text-gray-700">{fmt(cuota.calc.fechaCobro)}</strong>
       </p>
       {origen === "MANUAL" && !existente && (
-        <p className="text-xs text-amber-700 bg-amber-50 border border-amber-100 rounded-xl px-3 py-2">
+        <p className="text-xs text-amber-700 bg-gray-50 border border-gray-200 rounded-xl px-3 py-2">
           Póliza anterior al cálculo automático ({cuota.calc.motivo.toLowerCase()}): el
           monto se captura a mano.
         </p>
       )}
 
       {error && (
-        <div className="bg-red-50 border border-red-200 rounded-xl px-3 py-2 text-xs text-red-700">
+        <div className="bg-gray-50 border border-gray-200 rounded-xl px-3 py-2 text-xs text-red-700">
           {error}
         </div>
       )}
@@ -977,7 +977,7 @@ function FormVale({ poliza, cuota, usuario, onCancel, onSaved, onSolicitar }) {
               {$(montoFijo)}
               <span
                 className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full ${
-                  origen === "SOLICITUD" ? "bg-blue-100 text-blue-700" : "bg-emerald-100 text-emerald-700"
+                  origen === "SOLICITUD" ? "bg-blue-50 text-blue-700" : "bg-emerald-50 text-emerald-700"
                 }`}
               >
                 {origen === "SOLICITUD" ? "Autorizado" : "Automático"}
@@ -1122,7 +1122,7 @@ function FormSolicitud({ poliza, cuota, usuario, onCancel, onSaved }) {
         )}
       </p>
       {error && (
-        <div className="bg-red-50 border border-red-200 rounded-xl px-3 py-2 text-xs text-red-700">
+        <div className="bg-gray-50 border border-gray-200 rounded-xl px-3 py-2 text-xs text-red-700">
           {error}
         </div>
       )}

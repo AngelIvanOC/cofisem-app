@@ -175,10 +175,10 @@ function MiniHistorialV({ historial, meta }) {
                   ? "bg-gray-100"
                   : esActual
                     ? sobreMeta
-                      ? "bg-emerald-500"
+                      ? "bg-[#1447e6]"
                       : "bg-[#13193a]"
                     : sobreMeta
-                      ? "bg-emerald-300"
+                      ? "bg-blue-300"
                       : "bg-gray-300"
               }`}
               style={{
@@ -271,7 +271,7 @@ function PerfilModal({ v, onClose }) {
                 <p className="text-xs text-gray-500">
                   Meta: <strong className="text-[#13193a]">{v.meta}</strong>
                 </p>
-                <p className="text-xs text-emerald-600 font-bold">
+                <p className="text-xs text-[#13193a] font-bold">
                   ${v.primaNeta.toLocaleString("es-MX")} prima neta
                 </p>
               </div>
@@ -287,7 +287,7 @@ function PerfilModal({ v, onClose }) {
               </div>
               <div className="h-3 bg-white border border-gray-200 rounded-full overflow-hidden">
                 <div
-                  className={`h-3 rounded-full transition-all duration-700 ${pct >= 100 ? "bg-emerald-500" : pct >= 80 ? "bg-blue-500" : pct >= 50 ? "bg-amber-500" : "bg-red-500"}`}
+                  className="h-3 rounded-full transition-all duration-700 bg-[#1447e6]"
                   style={{ width: `${Math.min(pct, 100)}%` }}
                 />
               </div>
@@ -404,36 +404,25 @@ export default function VentasVendedores() {
           {
             l: "Vendedores activos",
             v: VENDEDORES.filter((v) => v.activo).length,
-            a: "blue",
           },
           {
             l: "Meta global alcanzada",
             v: `${Math.round((VENDEDORES.reduce((s, v) => s + v.actual, 0) / VENDEDORES.reduce((s, v) => s + v.meta, 0)) * 100)}%`,
-            a: "emerald",
           },
           {
             l: "Sobre su meta",
             v: VENDEDORES.filter((v) => v.actual >= v.meta).length,
-            a: "emerald",
           },
           {
             l: "Sin ventas este mes",
             v: VENDEDORES.filter((v) => v.actual === 0).length,
-            a: "red",
           },
-        ].map((m) => {
-          const c = {
-            blue: "bg-blue-50 border-blue-200 text-blue-700",
-            emerald: "bg-emerald-50 border-emerald-200 text-emerald-700",
-            red: "bg-red-50 border-red-200 text-red-600",
-          };
-          return (
-            <div key={m.l} className={`${c[m.a]} border rounded-2xl p-4`}>
-              <p className="text-2xl font-bold tabular-nums">{m.v}</p>
-              <p className="text-xs font-semibold mt-0.5 opacity-80">{m.l}</p>
+        ].map((m) => (
+            <div key={m.l} className="bg-white border border-gray-200 rounded-2xl p-4">
+              <p className="text-2xl font-bold tabular-nums text-[#13193a]">{m.v}</p>
+              <p className="text-xs font-semibold mt-0.5 text-gray-500">{m.l}</p>
             </div>
-          );
-        })}
+        ))}
       </div>
 
       <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
@@ -515,7 +504,7 @@ export default function VentasVendedores() {
                   <tr
                     key={v.id}
                     onClick={() => setSeleccionado(v)}
-                    className={`hover:bg-gray-50/60 transition-colors cursor-pointer ${v.actual === 0 ? "bg-red-50/20" : ""}`}
+                    className="hover:bg-gray-50/60 transition-colors cursor-pointer"
                   >
                     <td className="px-4 py-3.5 text-xs font-bold text-gray-400">
                       {i + 1}
@@ -554,7 +543,7 @@ export default function VentasVendedores() {
                       <div className="space-y-0.5">
                         <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
                           <div
-                            className={`h-2 rounded-full transition-all ${pct >= 100 ? "bg-emerald-500" : pct >= 80 ? "bg-blue-500" : pct >= 50 ? "bg-amber-500" : "bg-red-400"}`}
+                            className="h-2 rounded-full transition-all bg-[#1447e6]"
                             style={{ width: `${Math.min(pct, 100)}%` }}
                           />
                         </div>
@@ -565,7 +554,7 @@ export default function VentasVendedores() {
                         </p>
                       </div>
                     </td>
-                    <td className="px-4 py-3.5 text-xs font-bold text-emerald-700 tabular-nums">
+                    <td className="px-4 py-3.5 text-xs font-bold text-[#13193a] tabular-nums">
                       {v.primaNeta ? (
                         `$${v.primaNeta.toLocaleString("es-MX")}`
                       ) : (

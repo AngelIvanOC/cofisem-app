@@ -184,7 +184,7 @@ export function cobradoEnGaman(c) {
 // hasta que se complete, ese dinero no cuadra en el corte de su día.
 const META_POR_COMPLETAR = {
   label: "Cobrado en GAMAN — por completar",
-  cls: "bg-orange-50 text-orange-700 border-orange-200",
+  cls: "bg-amber-50 text-amber-700 border-amber-200",
 };
 
 export function infoFila(c, p) {

@@ -160,7 +160,7 @@ export default function ModalVerificarCliente({ cliente, serie, onClose, onActua
             ))}
           </div>
           {errorGuardar && (
-            <p className="text-xs text-red-500 bg-red-50 rounded-lg px-3 py-2">
+            <p className="text-xs text-red-700 bg-gray-50 rounded-lg px-3 py-2">
               {errorGuardar}
             </p>
           )}

@@ -167,8 +167,9 @@ export const METRICAS = [
 ];
 
 export const ESTATUS_CLS = {
-  Asignado:             "bg-[#13193a]/8  text-[#13193a]   border border-[#13193a]/15",
-  "Pendiente de arribo":"bg-amber-50     text-amber-700   border border-amber-200",
+  Asignado:             "bg-blue-50      text-blue-700    border border-blue-200",
+  Arribo:               "bg-blue-50      text-blue-700    border border-blue-200",
+  "Pendiente de arribo":"bg-blue-50      text-blue-700    border border-blue-200",
   "En proceso":         "bg-blue-50      text-blue-700    border border-blue-200",
   Atendido:             "bg-emerald-50   text-emerald-700 border border-emerald-200",
   Cerrado:              "bg-emerald-50   text-emerald-700 border border-emerald-200",
@@ -279,7 +280,7 @@ export function CampoSistema({ label, value, placeholder = "No registrado" }) {
           Sistema
         </span>
       </div>
-      <div className="w-full px-3 py-2.5 rounded-xl border border-blue-100 bg-blue-50/40 text-sm font-semibold text-[#13193a]">
+      <div className="w-full px-3 py-2.5 rounded-xl border border-gray-200 bg-gray-50 text-sm font-semibold text-[#13193a]">
         {value || <span className="text-gray-300 font-normal italic text-xs">{placeholder}</span>}
       </div>
     </div>

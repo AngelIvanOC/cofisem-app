@@ -75,7 +75,7 @@ export default function PolizaCard({ poliza, onConfirmar, onLimpiar }) {
       {/* Cuerpo */}
       <div className="p-5 space-y-5">
         {poliza.siniestros.length > 0 && (
-          <div className="bg-amber-50 border border-amber-200 rounded-xl p-4">
+          <div className="bg-gray-50 border border-gray-200 rounded-xl p-4">
             <p className="text-[11px] font-bold text-amber-700 uppercase tracking-widest mb-3 flex items-center gap-1.5">
               <svg
                 className="w-3.5 h-3.5"
@@ -104,7 +104,7 @@ export default function PolizaCard({ poliza, onConfirmar, onLimpiar }) {
                   ].map((h) => (
                     <th
                       key={h}
-                      className="text-left pb-2 text-amber-600 font-semibold"
+                      className="text-left pb-2 text-gray-400 font-semibold"
                     >
                       {h}
                     </th>
@@ -114,16 +114,16 @@ export default function PolizaCard({ poliza, onConfirmar, onLimpiar }) {
               <tbody>
                 {poliza.siniestros.map((s, i) => (
                   <tr key={i}>
-                    <td className="py-1.5 font-mono text-amber-800 font-semibold">
+                    <td className="py-1.5 font-mono text-gray-700 font-semibold">
                       {s.reporte}
                     </td>
-                    <td className="py-1.5 font-mono text-amber-800">
+                    <td className="py-1.5 font-mono text-gray-700">
                       {s.folio}
                     </td>
-                    <td className="py-1.5 text-amber-700">{s.fecha}</td>
-                    <td className="py-1.5 text-amber-700">{s.ajustador}</td>
+                    <td className="py-1.5 text-gray-600">{s.fecha}</td>
+                    <td className="py-1.5 text-gray-600">{s.ajustador}</td>
                     <td className="py-1.5">
-                      <span className="text-[11px] font-semibold bg-amber-100 text-amber-700 border border-amber-200 px-2.5 py-0.5 rounded-full">
+                      <span className="text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200 px-2.5 py-0.5 rounded-full">
                         {s.estatus}
                       </span>
                     </td>

@@ -182,7 +182,7 @@ export default function OperadorDashboard({ usuario }) {
               <span className="font-light">{usuario?.nombre ?? "Operador"}</span>
             </h1>
             <p className="text-xs text-gray-400 mt-0.5 flex items-center gap-1.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block" />
+              <span className="w-1.5 h-1.5 rounded-full bg-[#1447e6] inline-block" />
               {usuario?.oficinas?.nombre ?? "—"}
             </p>
           </div>
@@ -200,10 +200,10 @@ export default function OperadorDashboard({ usuario }) {
         {/* ── FILA 1: KPIs — compactas, estilo tarjeta de Pólizas ── */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 shrink-0">
           {[
-            { label: "Pólizas emitidas hoy", value: loading ? "—" : kpiHoy, Icon: FileText, color: "#13193a", path: "/gaman/polizas" },
-            { label: "Cotizaciones guardadas", value: cotizaciones.length, Icon: ClipboardList, color: "#d97706", path: "/gaman/polizas" },
-            { label: "Pólizas por vencer", value: loading ? "—" : kpiVencer, Icon: Clock, color: "#ef4444", path: "/gaman/seguimiento-renovaciones" },
-            { label: "Clientes nuevos (mes)", value: loading ? "—" : kpiClientes, Icon: UserPlus, color: "#059669", path: "/gaman/clientes" },
+            { label: "Pólizas emitidas hoy", value: loading ? "—" : kpiHoy, Icon: FileText, color: "#9ca3af", path: "/gaman/polizas" },
+            { label: "Cotizaciones guardadas", value: cotizaciones.length, Icon: ClipboardList, color: "#9ca3af", path: "/gaman/polizas" },
+            { label: "Pólizas por vencer", value: loading ? "—" : kpiVencer, Icon: Clock, color: "#d97706", path: "/gaman/seguimiento-renovaciones" },
+            { label: "Clientes nuevos (mes)", value: loading ? "—" : kpiClientes, Icon: UserPlus, color: "#9ca3af", path: "/gaman/clientes" },
           ].map((k) => (
             <button
               key={k.label}
@@ -229,7 +229,7 @@ export default function OperadorDashboard({ usuario }) {
           <div className="lg:col-span-4 min-h-0 bg-white rounded-2xl border border-gray-100 overflow-hidden flex flex-col">
             <div className="flex items-center justify-between px-5 py-4 border-b border-gray-50 shrink-0">
               <p className="text-sm font-bold text-[#13193a]">Pólizas emitidas hoy</p>
-              <button onClick={() => navigate("/gaman/polizas")} className="text-xs text-blue-500 font-semibold hover:underline">
+              <button onClick={() => navigate("/gaman/polizas")} className="text-xs text-[#1447e6] font-semibold hover:underline">
                 Ver todas
               </button>
             </div>
@@ -253,7 +253,7 @@ export default function OperadorDashboard({ usuario }) {
                       <p className="text-[11px] text-gray-400 truncate">{p.tipo_poliza || "TAXI BÁSICA"} · {hora}</p>
                     </div>
                     <div className="text-right shrink-0">
-                      <p className="text-xs font-bold text-emerald-700">{fmt$(p.coberturas?.prima_total)}</p>
+                      <p className="text-xs font-bold text-[#13193a]">{fmt$(p.coberturas?.prima_total)}</p>
                       <span className={`text-[10px] font-semibold px-1.5 py-0.5 rounded-full ${STATUS_ROW[p.estatus] ?? "bg-gray-100 text-gray-500"}`}>
                         {p.estatus}
                       </span>
@@ -265,18 +265,18 @@ export default function OperadorDashboard({ usuario }) {
           </div>
 
           {/* Próximas a vencer */}
-          <div className="lg:col-span-3 min-h-0 bg-white rounded-2xl border border-amber-100 overflow-hidden flex flex-col">
-            <div className="flex items-center gap-2 px-4 py-4 border-b border-amber-50 bg-amber-50/50 shrink-0">
+          <div className="lg:col-span-3 min-h-0 bg-white rounded-2xl border border-gray-100 overflow-hidden flex flex-col">
+            <div className="flex items-center gap-2 px-4 py-4 border-b border-gray-50 shrink-0">
               <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0" />
-              <p className="text-sm font-bold text-amber-800 flex-1">Por vencer</p>
+              <p className="text-sm font-bold text-[#13193a] flex-1">Por vencer</p>
               <button
                 onClick={() => navigate("/gaman/seguimiento-renovaciones")}
-                className="text-xs text-blue-500 font-semibold hover:underline"
+                className="text-xs text-[#1447e6] font-semibold hover:underline"
               >
                 Dar seguimiento
               </button>
             </div>
-            <div className="flex-1 min-h-0 overflow-y-auto divide-y divide-amber-50/50">
+            <div className="flex-1 min-h-0 overflow-y-auto divide-y divide-gray-50">
               {loading ? (
                 <p className="text-center text-sm text-gray-400 py-6">Cargando...</p>
               ) : vencen.length === 0 ? (
@@ -290,7 +290,7 @@ export default function OperadorDashboard({ usuario }) {
                       <p className="text-xs font-semibold text-[#13193a] truncate">{asegurado || "—"}</p>
                       <p className="text-[10px] font-mono text-gray-400 truncate">{p.constancia || p.numero_poliza}</p>
                     </div>
-                    <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full shrink-0 ${dias <= 3 ? "bg-red-100 text-red-700" : "bg-amber-100 text-amber-700"}`}>
+                    <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full shrink-0 ${dias <= 3 ? "bg-red-50 text-red-700" : "bg-amber-50 text-amber-700"}`}>
                       {dias}d
                     </span>
                   </div>
@@ -308,12 +308,12 @@ export default function OperadorDashboard({ usuario }) {
               <p className="text-sm font-bold text-[#13193a]">
                 Cotizaciones
                 {cotizaciones.length > 0 && (
-                  <span className="ml-2 bg-amber-100 text-amber-700 text-[10px] font-bold px-1.5 py-0.5 rounded-full">
+                  <span className="ml-2 bg-amber-50 text-amber-700 text-[10px] font-bold px-1.5 py-0.5 rounded-full">
                     {cotizaciones.length}
                   </span>
                 )}
               </p>
-              <button onClick={() => navigate("/gaman/polizas")} className="text-xs text-blue-500 font-semibold hover:underline">
+              <button onClick={() => navigate("/gaman/polizas")} className="text-xs text-[#1447e6] font-semibold hover:underline">
                 Ver todas
               </button>
             </div>
@@ -330,14 +330,14 @@ export default function OperadorDashboard({ usuario }) {
                     onClick={() => navigate("/gaman/polizas")}
                     className="w-full flex items-center gap-2.5 px-4 py-2.5 hover:bg-gray-50/60 transition-colors text-left"
                   >
-                    <div className="w-7 h-7 rounded-lg bg-amber-50 flex items-center justify-center shrink-0">
-                      <ClipboardList className="w-3.5 h-3.5 text-amber-500" />
+                    <div className="w-7 h-7 rounded-lg bg-gray-100 flex items-center justify-center shrink-0">
+                      <ClipboardList className="w-3.5 h-3.5 text-[#13193a]" />
                     </div>
                     <div className="flex-1 min-w-0">
                       <p className="text-xs font-semibold text-[#13193a] truncate">{c.cliente || "—"}</p>
                       <p className="text-[11px] text-gray-400 truncate">{c.cobertura || "—"}</p>
                     </div>
-                    <p className="text-xs font-bold text-amber-600 shrink-0">{fmt$(c.total)}</p>
+                    <p className="text-xs font-bold text-[#13193a] shrink-0">{fmt$(c.total)}</p>
                   </button>
                 ))}
               </div>
@@ -365,7 +365,7 @@ export default function OperadorDashboard({ usuario }) {
                     </div>
                   </div>
                   <div className="text-center">
-                    <p className="text-sm font-bold text-emerald-700 tabular-nums">{fmt$(cobranza.pagado)}</p>
+                    <p className="text-sm font-bold text-[#13193a] tabular-nums">{fmt$(cobranza.pagado)}</p>
                     <p className="text-[10px] text-gray-400">cobrado de {fmt$(cobranza.total)}</p>
                   </div>
                 </>
@@ -397,7 +397,7 @@ export default function OperadorDashboard({ usuario }) {
                       onClick={() => navigate("/gaman/seguimiento-renovaciones")}
                       className="w-full flex items-center gap-3 px-5 py-3 text-left hover:bg-gray-50/70 transition-colors group"
                     >
-                      <RefreshCw className="w-3.5 h-3.5 shrink-0 text-red-400" />
+                      <RefreshCw className="w-3.5 h-3.5 shrink-0 text-amber-500" />
                       <p className="flex-1 text-xs font-semibold text-gray-800 leading-snug">
                         {renovPendientes} {renovPendientes === 1 ? "póliza vence" : "pólizas vencen"} en los próximos 30 días sin renovar — contacta a los clientes
                       </p>

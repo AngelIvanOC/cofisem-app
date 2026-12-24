@@ -146,19 +146,16 @@ export default function SupervisorReportes() {
       {/* KPIs globales */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         {[
-          { l:"Total siniestros",   v:totalSiniestros, a:"blue"    },
-          { l:"Cerrados",           v:cerrados,         a:"emerald" },
-          { l:"Sin asignar",        v:sinAsignar,       a:"red"     },
-          { l:"% resuelto",         v:`${pctCerrados}%`,a:"amber"   },
-        ].map(m => {
-          const c = { blue:"bg-blue-50 border-blue-200 text-blue-700", emerald:"bg-emerald-50 border-emerald-200 text-emerald-700", amber:"bg-amber-50 border-amber-200 text-amber-700", red:"bg-red-50 border-red-200 text-red-600" };
-          return (
-            <div key={m.l} className={`${c[m.a]} border rounded-2xl p-4`}>
-              <p className="text-2xl font-bold tabular-nums">{m.v}</p>
-              <p className="text-xs font-semibold mt-0.5 opacity-80">{m.l}</p>
+          { l:"Total siniestros",   v:totalSiniestros },
+          { l:"Cerrados",           v:cerrados },
+          { l:"Sin asignar",        v:sinAsignar },
+          { l:"% resuelto",         v:`${pctCerrados}%` },
+        ].map((m) => (
+            <div key={m.l} className="bg-white border border-gray-200 rounded-2xl p-4">
+              <p className="text-2xl font-bold tabular-nums text-[#13193a]">{m.v}</p>
+              <p className="text-xs font-semibold mt-0.5 text-gray-500">{m.l}</p>
             </div>
-          );
-        })}
+        ))}
       </div>
 
       <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
@@ -201,14 +198,14 @@ export default function SupervisorReportes() {
                       <tr key={d.tipo} className="hover:bg-gray-50/60">
                         <td className="px-4 py-2.5 text-xs font-semibold text-gray-700">{d.tipo}</td>
                         <td className="px-4 py-2.5 text-xs font-bold text-[#13193a]">{d.total}</td>
-                        <td className="px-4 py-2.5 text-xs text-emerald-700 font-semibold">{d.completados}</td>
+                        <td className="px-4 py-2.5 text-xs text-gray-700 font-semibold">{d.completados}</td>
                         <td className="px-4 py-2.5 text-xs text-gray-600">{Math.round((d.completados/d.total)*100)}%</td>
                       </tr>
                     ))}
                     <tr className="bg-gray-50/60 border-t-2 border-gray-200">
                       <td className="px-4 py-2.5 text-xs font-bold text-[#13193a]">TOTAL</td>
                       <td className="px-4 py-2.5 text-xs font-bold text-[#13193a]">{totalSiniestros}</td>
-                      <td className="px-4 py-2.5 text-xs font-bold text-emerald-700">{cerrados}</td>
+                      <td className="px-4 py-2.5 text-xs font-bold text-[#13193a]">{cerrados}</td>
                       <td className="px-4 py-2.5 text-xs font-bold text-gray-700">{pctCerrados}%</td>
                     </tr>
                   </tbody>
@@ -250,7 +247,7 @@ export default function SupervisorReportes() {
                       <td className="px-5 py-3.5 text-xs">
                         {d.pctExcelente == null
                           ? <span className="text-gray-300">Sin calificar</span>
-                          : <span className="font-semibold text-emerald-600">{d.pctExcelente}% ({d.calificados})</span>}
+                          : <span className="font-semibold text-[#13193a]">{d.pctExcelente}% ({d.calificados})</span>}
                       </td>
                       <td className="px-5 py-3.5">
                         <div className="flex items-center gap-2">
@@ -363,7 +360,7 @@ export default function SupervisorReportes() {
 
 function AvisoJuridicos({ count }) {
   return (
-    <div className="bg-purple-50 border border-purple-200 rounded-xl p-4 text-xs text-purple-800 font-medium">
+    <div className="bg-gray-50 border border-gray-200 rounded-xl p-4 text-xs text-gray-600 font-medium">
       {count} casos jurídicos detectados — la canalización a jurídico está en desarrollo, este número siempre será 0 hasta que se conecte a la base de datos.
     </div>
   );

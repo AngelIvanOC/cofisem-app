@@ -427,8 +427,8 @@ export default function ModalDetalle({ s, onClose, onAsignar }) {
                     {live.estatus}
                   </span>
                   {!live.ajustador && (
-                    <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-red-50 text-red-600 border border-red-200">
-                      <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse" /> Sin ajustador
+                    <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200">
+                      <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" /> Sin ajustador
                     </span>
                   )}
                 </div>
@@ -578,9 +578,9 @@ export default function ModalDetalle({ s, onClose, onAsignar }) {
                   </>
                 ) : !live.ajustador && !modoAsignar ? (
                   <div className="space-y-2">
-                    <div className="flex items-center gap-2 p-2.5 bg-red-50 rounded-xl border border-red-200">
-                      <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse shrink-0" />
-                      <p className="text-xs text-red-700 font-bold">Sin ajustador</p>
+                    <div className="flex items-center gap-2 p-2.5 bg-gray-50 rounded-xl border border-gray-200">
+                      <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse shrink-0" />
+                      <p className="text-xs text-amber-700 font-bold">Sin ajustador</p>
                     </div>
                     <button onClick={() => setModoAsignar(true)} className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-[#13193a] hover:bg-[#1e2a50] text-white text-xs font-bold transition-all">
                       <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">

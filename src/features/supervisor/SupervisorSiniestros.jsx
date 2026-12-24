@@ -30,10 +30,11 @@ const TIPOS_SINIESTRO = ["Colisión","Robo total","Robo parcial","Cristales","Da
 const TIPOS_CANALIZ    = ["Asistencia jurídica","Abogado externo","Mediación","Demanda formal"];
 
 const STATUS_CLS = {
-  "Reportado":           "bg-red-50    text-red-600    border-red-200",
+  "Reportado":           "bg-amber-50  text-amber-700  border-amber-200",
   "Asignado":            "bg-blue-50   text-blue-700   border-blue-200",
-  "Pendiente de arribo": "bg-amber-50  text-amber-700  border-amber-200",
-  "En proceso":          "bg-indigo-50 text-indigo-700 border-indigo-200",
+  "Arribo":              "bg-blue-50   text-blue-700   border-blue-200",
+  "Pendiente de arribo": "bg-blue-50   text-blue-700   border-blue-200",
+  "En proceso":          "bg-blue-50   text-blue-700   border-blue-200",
   "Cerrado":             "bg-emerald-50 text-emerald-700 border-emerald-200",
 };
 
@@ -42,17 +43,17 @@ const STATUS_CLS = {
 // El catálogo se conserva aquí para SupervisorCostos.jsx y para el
 // tab "Costos" del modal, que por ahora se muestra deshabilitado.
 export const CATEGORIAS_CONFIG = [
-  { id:"taller",    nombre:"Taller / Reparación",  dot:"bg-blue-500",
+  { id:"taller",    nombre:"Taller / Reparación",  dot:"bg-[#1447e6]",
     chips:["Carrocería","Mecánica","Pintura","Cristales","Llantas","Refacciones","Hojalatería"] },
-  { id:"grua",      nombre:"Grúa / Traslado",       dot:"bg-amber-500",
+  { id:"grua",      nombre:"Grúa / Traslado",       dot:"bg-blue-400",
     chips:["Servicio de grúa","Traslado a taller","Almacenaje corralón","Pensión"] },
-  { id:"medico",    nombre:"Médico / Hospital",      dot:"bg-rose-500",
+  { id:"medico",    nombre:"Médico / Hospital",      dot:"bg-[#13193a]",
     chips:["Urgencias","Hospitalización","Cirugía","Medicamentos","Ambulancia","Rehabilitación","Estudios"] },
-  { id:"finiquito", nombre:"Finiquito directo",      dot:"bg-emerald-500",
+  { id:"finiquito", nombre:"Finiquito directo",      dot:"bg-blue-300",
     chips:["Pago al asegurado","Pago al afectado","Indemnización pérdida total","Depreciación"] },
-  { id:"legal",     nombre:"Legal / Jurídico",       dot:"bg-purple-500",
+  { id:"legal",     nombre:"Legal / Jurídico",       dot:"bg-gray-500",
     chips:["Honorarios abogado","Fianza vehicular","Fianza penal","Pago a oficial de tránsito","Multa","Notaría","Peritaje legal","Gastos MP"] },
-  { id:"admin",     nombre:"Administrativo",         dot:"bg-slate-400",
+  { id:"admin",     nombre:"Administrativo",         dot:"bg-gray-300",
     chips:["Peritaje","Valuación","Gastos de trámite","Investigación","Comisión"] },
 ];
 
@@ -68,7 +69,7 @@ const CATEGORIA_TIPO_SERVICIO = {
 
 function AvisoProximamente({ children }) {
   return (
-    <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-800 font-medium">
+    <div className="bg-gray-50 border border-gray-200 rounded-xl p-3 text-xs text-amber-700 font-medium">
       {children}
     </div>
   );
@@ -308,11 +309,11 @@ function TabCostos({ siniestroId, costos, onCostosChange }) {
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <div className="bg-white border border-gray-200 rounded-xl p-3 text-center">
             <p className="text-[10px] font-semibold text-gray-400 uppercase tracking-wide">Pagado</p>
-            <p className="text-base font-bold text-emerald-600 tabular-nums mt-0.5">${pagado.toLocaleString("es-MX")}</p>
+            <p className="text-base font-bold text-[#13193a] tabular-nums mt-0.5">${pagado.toLocaleString("es-MX")}</p>
           </div>
           <div className="bg-white border border-gray-200 rounded-xl p-3 text-center">
             <p className="text-[10px] font-semibold text-gray-400 uppercase tracking-wide">Pendiente</p>
-            <p className="text-base font-bold text-amber-600 tabular-nums mt-0.5">${pendiente.toLocaleString("es-MX")}</p>
+            <p className="text-base font-bold text-[#13193a] tabular-nums mt-0.5">${pendiente.toLocaleString("es-MX")}</p>
           </div>
           <div className="bg-white border border-gray-200 rounded-xl p-3 text-center">
             <p className="text-[10px] font-semibold text-gray-400 uppercase tracking-wide">Estimado (ajustador)</p>
@@ -1023,7 +1024,7 @@ function ModalDesglose({ s, ajustadores, carga, onClose, onReasignar }) {
                     )}
                   </div>
                 ) : (
-                  <p className="text-sm text-red-500 font-semibold">Sin asignar</p>
+                  <p className="text-sm text-amber-700 font-semibold">Sin asignar</p>
                 )}
               </div>
 
@@ -1132,7 +1133,7 @@ function ModalDesglose({ s, ajustadores, carga, onClose, onReasignar }) {
                   <div>
                     <p className="text-sm font-semibold text-[#13193a]">Ajustador asignado</p>
                     <p className="text-xs text-gray-400 mt-0.5">
-                      {s.ajustador ? s.ajustador : <span className="text-red-500">Sin asignar</span>}
+                      {s.ajustador ? s.ajustador : <span className="text-amber-700">Sin asignar</span>}
                     </p>
                   </div>
                   <button onClick={() => setModoReasig(!modoReasig)}
@@ -1184,19 +1185,19 @@ function ModalDesglose({ s, ajustadores, carga, onClose, onReasignar }) {
               </div>
 
               {/* Canalizar jurídico — próximamente */}
-              <div className="border border-purple-200 rounded-xl p-4 opacity-70">
+              <div className="border border-gray-200 rounded-xl p-4 opacity-70">
                 <div className="flex items-center justify-between mb-3">
                   <div>
                     <p className="text-sm font-semibold text-[#13193a]">Canalizar a asistencia jurídica</p>
                     <p className="text-xs text-gray-400 mt-0.5">Derivar a abogado o asistencia legal</p>
                   </div>
                   <button onClick={() => setModoCanaliz(!modoCanaliz)}
-                    className="text-xs font-semibold text-purple-700 border border-purple-200 px-3 py-1.5 rounded-xl hover:bg-purple-50 transition-all">
+                    className="text-xs font-semibold text-[#13193a] border border-gray-200 px-3 py-1.5 rounded-xl hover:bg-gray-50 transition-all">
                     Canalizar
                   </button>
                 </div>
                 {modoCanaliz && (
-                  <div className="space-y-3 pt-3 border-t border-purple-100">
+                  <div className="space-y-3 pt-3 border-t border-gray-100">
                     <AvisoProximamente>
                       Próximamente — la canalización a jurídico está en desarrollo y todavía no se guarda en la base de datos.
                     </AvisoProximamente>
@@ -1334,8 +1335,8 @@ export default function SupervisorSiniestros() {
           <p className="text-2xl font-bold text-[#13193a] tabular-nums">{siniestros.filter(s=>s.estatus!=="Cerrado").length}</p>
           <p className="text-xs font-semibold text-gray-400 mt-0.5">Total activos</p>
         </div>
-        <div className="bg-white border border-red-200 rounded-2xl p-4">
-          <p className="text-2xl font-bold text-red-600 tabular-nums">{sinAsignarCount}</p>
+        <div className="bg-white border border-gray-200 rounded-2xl p-4">
+          <p className="text-2xl font-bold text-[#13193a] tabular-nums">{sinAsignarCount}</p>
           <p className="text-xs font-semibold text-gray-400 mt-0.5">Sin asignar</p>
         </div>
         <div className="bg-white border border-gray-200 rounded-2xl p-4">
@@ -1353,7 +1354,7 @@ export default function SupervisorSiniestros() {
         <div className="flex items-center border-b border-gray-100 px-2 overflow-x-auto">
           {[
             { k:"activos",     l:"Activos" },
-            { k:"sin_asignar", l:"Sin asignar", badge:sinAsignarCount, badgeCls:"bg-red-100 text-red-700" },
+            { k:"sin_asignar", l:"Sin asignar", badge:sinAsignarCount, badgeCls:"bg-amber-50 text-amber-700" },
             { k:"juridicos",   l:"Jurídicos" },
             { k:"todos",       l:"Todos" },
           ].map(t => (
@@ -1401,7 +1402,7 @@ export default function SupervisorSiniestros() {
                   const cs = costosPorSiniestro[s.id];
                   return (
                   <tr key={s.id} onClick={() => setSeleccionado(s)}
-                    className={`hover:bg-gray-50/60 transition-colors cursor-pointer ${!s.ajustadorId?"bg-red-50/20":""}`}>
+                    className="hover:bg-gray-50/60 transition-colors cursor-pointer">
                     <td className="px-4 py-2 font-mono text-xs font-bold text-[#13193a]">{s.folio}</td>
                     <td className="px-4 py-2 text-xs text-gray-400 whitespace-nowrap">{s.fecha}</td>
                     <td className="px-4 py-2 text-xs font-semibold text-gray-700 whitespace-nowrap">{s.asegurado}</td>
@@ -1410,14 +1411,14 @@ export default function SupervisorSiniestros() {
                     <td className="px-4 py-2 text-xs">
                       {s.ajustador
                         ? <span className="font-semibold text-gray-700">{s.ajustador}</span>
-                        : <span className="flex items-center gap-1.5 text-red-500 font-semibold">
-                            <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse shrink-0"/>Sin asignar
+                        : <span className="flex items-center gap-1.5 text-amber-700 font-semibold">
+                            <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse shrink-0"/>Sin asignar
                           </span>}
                     </td>
                     <td className="px-4 py-2">
                       <div className="flex items-center gap-1.5">
                         <span className={`inline-flex text-[11px] font-semibold px-2.5 py-1 rounded-full border ${STATUS_CLS[s.estatus]??STATUS_CLS["Reportado"]}`}>{s.estatus}</span>
-                        {s.juridico && <span className="text-[10px] font-semibold text-purple-600 bg-purple-50 border border-purple-200 px-1.5 py-0.5 rounded-full">Jur.</span>}
+                        {s.juridico && <span className="text-[10px] font-semibold text-gray-600 bg-gray-100 border border-gray-200 px-1.5 py-0.5 rounded-full">Jur.</span>}
                       </div>
                     </td>
                     <td className="px-4 py-2">

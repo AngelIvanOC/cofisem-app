@@ -205,7 +205,7 @@ export default function PaginaLanding() {
       <section className="relative bg-[#0a2472] pt-28 pb-16 lg:pt-16 lg:pb-0 lg:h-screen lg:max-h-screen overflow-hidden">
         <div className="absolute inset-0 pointer-events-none overflow-hidden">
           <div className="absolute -top-40 -right-40 w-[700px] h-[700px] rounded-full bg-blue-600/6 blur-3xl" />
-          <div className="absolute bottom-0 -left-40 w-[500px] h-[500px] rounded-full bg-indigo-600/6 blur-3xl" />
+          <div className="absolute bottom-0 -left-40 w-[500px] h-[500px] rounded-full bg-blue-600/6 blur-3xl" />
         </div>
 
         <div className="relative max-w-6xl mx-auto px-6 flex flex-col lg:flex-row gap-10 lg:gap-14 lg:h-full lg:py-10">
@@ -217,7 +217,7 @@ export default function PaginaLanding() {
             <h1 className="text-4xl lg:text-5xl font-bold text-white leading-tight mb-5">
               Tu protección,
               <br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-indigo-400">
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-blue-300">
                 nuestra prioridad
               </span>
             </h1>

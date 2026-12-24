@@ -297,7 +297,7 @@ export default function CorteAnalista({ usuario }) {
       : null;
   const OficinaBadge = ({ oficinaId }) =>
     nombreOtraOficina(oficinaId) ? (
-      <span className="ml-1.5 inline-flex items-center text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-violet-600 text-white align-middle whitespace-nowrap font-sans">
+      <span className="ml-1.5 inline-flex items-center text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-[#1447e6] text-white align-middle whitespace-nowrap font-sans">
         {nombreOtraOficina(oficinaId)}
       </span>
     ) : null;
@@ -435,7 +435,7 @@ export default function CorteAnalista({ usuario }) {
       </div>
 
       {errorMsg && (
-        <div className="bg-red-50 border border-red-200 rounded-xl px-4 py-3 text-sm text-red-700 flex items-center justify-between">
+        <div className="bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm text-red-700 flex items-center justify-between">
           {errorMsg}
           <button onClick={() => setErrorMsg(null)} className="text-red-400 hover:text-red-600 ml-3">✕</button>
         </div>
@@ -444,16 +444,16 @@ export default function CorteAnalista({ usuario }) {
       {/* Liberaciones de corte — solicitudes de cierre incompleto pendientes */}
       <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
         <div className="flex items-center gap-2 px-3 sm:px-5 py-3 sm:py-4 border-b border-gray-50">
-          <Inbox className="w-4 h-4 text-violet-500" />
+          <Inbox className="w-4 h-4 text-gray-400" />
           <p className="text-sm font-bold text-[#1447e6]">Liberaciones de corte</p>
           {liberaciones.length > 0 && (
-            <span className="bg-violet-100 text-violet-700 text-[10px] font-bold px-1.5 py-0.5 rounded-full">
+            <span className="bg-blue-50 text-blue-700 text-[10px] font-bold px-1.5 py-0.5 rounded-full">
               {liberaciones.length}
             </span>
           )}
         </div>
         {errorLiberaciones && (
-          <div className="mx-5 mt-3 bg-red-50 border border-red-200 rounded-xl px-3 py-2 text-xs text-red-700 flex items-center justify-between">
+          <div className="mx-5 mt-3 bg-gray-50 border border-gray-200 rounded-xl px-3 py-2 text-xs text-red-700 flex items-center justify-between">
             {errorLiberaciones}
             <button onClick={() => setErrorLiberaciones(null)} className="text-red-400 hover:text-red-600 ml-3">✕</button>
           </div>
@@ -495,7 +495,7 @@ export default function CorteAnalista({ usuario }) {
                   type="button"
                   onClick={() => handleLiberar(row)}
                   disabled={liberandoId === row.id}
-                  className="shrink-0 flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-violet-50 text-violet-700 text-[11px] font-semibold hover:bg-violet-100 disabled:opacity-50 transition-colors"
+                  className="shrink-0 flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-gray-200 bg-white text-[#1447e6] text-[11px] font-semibold hover:bg-gray-50 disabled:opacity-50 transition-colors"
                 >
                   {liberandoId === row.id ? <Loader2 className="w-3 h-3 animate-spin" /> : "Liberar"}
                 </button>
@@ -583,7 +583,7 @@ export default function CorteAnalista({ usuario }) {
                         {entrega?.cerrado_at && <> · Cerrado el {fmtDateTime(entrega.cerrado_at)}</>}
                       </p>
                       {estatusRevision === "REGRESADO" && entrega?.observaciones && (
-                        <p className="text-xs text-red-700 mt-1 bg-red-50 border border-red-100 rounded-lg px-2.5 py-1.5 inline-block">
+                        <p className="text-xs text-red-700 mt-1 bg-gray-50 border border-gray-200 rounded-lg px-2.5 py-1.5 inline-block">
                           <strong>Motivo del regreso:</strong> {entrega.observaciones}
                         </p>
                       )}
@@ -615,13 +615,13 @@ export default function CorteAnalista({ usuario }) {
                           </button>
                           {estatusRevision === "PENDIENTE" && (
                             <button type="button" onClick={() => handleAprobar(entrega)} disabled={guardando}
-                              className="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold disabled:opacity-40">
+                              className="px-3.5 py-2 rounded-xl bg-[#1447e6] hover:bg-[#0f36b3] text-white text-xs font-bold disabled:opacity-40">
                               Dar el visto bueno
                             </button>
                           )}
                           {estatusRevision === "APROBADO" && (
                             <button type="button" onClick={() => handleRecibido(entrega)} disabled={guardando}
-                              className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold disabled:opacity-40">
+                              className="px-3.5 py-2 rounded-xl bg-[#1447e6] hover:bg-[#0f36b3] text-white text-xs font-bold disabled:opacity-40">
                               Dar de recibido
                             </button>
                           )}
@@ -636,12 +636,12 @@ export default function CorteAnalista({ usuario }) {
                       <p className="text-sm font-bold text-white">Pólizas del corte</p>
                       <span className="text-white/50 text-xs">{registros.length} emisiones</span>
                       {cuotas.length > 0 && (
-                        <span className="text-[11px] font-bold text-amber-300 bg-amber-500/10 border border-amber-500/30 px-2.5 py-1 rounded-full">
+                        <span className="text-[11px] font-bold text-white/70 bg-white/10 border border-white/20 px-2.5 py-1 rounded-full">
                           {cuotas.length} pago{cuotas.length === 1 ? "" : "s"} subsecuente{cuotas.length === 1 ? "" : "s"}
                         </span>
                       )}
                       {comisiones.length > 0 && (
-                        <span className="text-[11px] font-bold text-red-200 bg-red-500/10 border border-red-500/30 px-2.5 py-1 rounded-full">
+                        <span className="text-[11px] font-bold text-white/70 bg-white/10 border border-white/20 px-2.5 py-1 rounded-full">
                           {comisiones.length} vale{comisiones.length === 1 ? "" : "s"} pagado{comisiones.length === 1 ? "" : "s"}
                         </span>
                       )}
@@ -677,7 +677,7 @@ export default function CorteAnalista({ usuario }) {
                                   <td className="px-3 py-2.5 text-gray-700 whitespace-nowrap">{r.vendedor_nombre || "—"}</td>
                                   <td className="px-3 py-2.5 text-gray-600 max-w-40 truncate">{r.cobertura || "—"}</td>
                                   <td className="px-3 py-2.5 text-gray-600 whitespace-nowrap">{r.forma_pago || "—"}</td>
-                                  <td className="px-3 py-2.5 text-right font-semibold text-emerald-700">{n(r.efectivo) > 0 ? $(r.efectivo) : "—"}</td>
+                                  <td className="px-3 py-2.5 text-right font-semibold text-[#13193a]">{n(r.efectivo) > 0 ? $(r.efectivo) : "—"}</td>
                                   <td className="px-3 py-2.5 text-right text-gray-600">
                                     {n(r.cheque) > 0 ? $(r.cheque) : "—"}
                                     {r.comprobante_cheque_url && (
@@ -699,7 +699,7 @@ export default function CorteAnalista({ usuario }) {
                                   <td className="px-3 py-2.5 text-right font-semibold text-[#1447e6]">{$(r.prima_anual)}</td>
                                   <td className="px-3 py-2.5 text-right text-gray-700">{$(r.prima_neta)}</td>
                                   <td className="px-3 py-2.5 text-center font-bold text-gray-500">{r.num_cuota_pago ?? 1}</td>
-                                  <td className="px-3 py-2.5 text-right font-bold text-emerald-700">{$(r.prima_primer_pago)}</td>
+                                  <td className="px-3 py-2.5 text-right font-bold text-[#13193a]">{$(r.prima_primer_pago)}</td>
                                   <td className="px-3 py-2.5 text-gray-400 max-w-40 truncate">{r.observaciones || "—"}</td>
                                   <td className="px-3 py-2.5">
                                     <button
@@ -716,16 +716,16 @@ export default function CorteAnalista({ usuario }) {
                             })}
 
                             {/* Cuotas subsecuentes cobradas ese día — mismas
-                                columnas, tinte ámbar. Suman a efectivo/cheque/
+                                columnas, etiqueta azul. Suman a efectivo/cheque/
                                 tdc y "Pago", no a Prima Anual/Neta. */}
                             {cuotas.map((r, ci) => (
-                              <tr key={r.id} className="bg-amber-50/30 hover:bg-amber-50/50 transition-colors">
+                              <tr key={r.id} className="hover:bg-gray-50/60 transition-colors">
                                 <td className="px-3 py-2.5 font-bold text-[#1447e6]">{registros.length + ci + 1}</td>
                                 <td className="px-3 py-2.5 font-semibold text-gray-700 whitespace-nowrap">{r.aseguradora || "—"}</td>
                                 <td className="px-3 py-2.5 font-mono font-bold text-[#1447e6] whitespace-nowrap">
                                   {r.numero_poliza || "—"}
                                   <OficinaBadge oficinaId={r.oficina_id} />
-                                  <span className="ml-1.5 inline-flex items-center text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-700 align-middle whitespace-nowrap">
+                                  <span className="ml-1.5 inline-flex items-center text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-blue-50 text-blue-700 align-middle whitespace-nowrap">
                                     {r._esPagoTardio ? "pago tardío" : "pago subsecuente"}
                                   </span>
                                 </td>
@@ -734,7 +734,7 @@ export default function CorteAnalista({ usuario }) {
                                 <td className="px-3 py-2.5 text-gray-700 whitespace-nowrap">{r.vendedor_nombre || "—"}</td>
                                 <td className="px-3 py-2.5 text-gray-600 max-w-40 truncate">{r.cobertura || "—"}</td>
                                 <td className="px-3 py-2.5 text-gray-600 whitespace-nowrap">{r.forma_pago || "—"}</td>
-                                <td className="px-3 py-2.5 text-right font-semibold text-emerald-700">{n(r.efectivo) > 0 ? $(r.efectivo) : "—"}</td>
+                                <td className="px-3 py-2.5 text-right font-semibold text-[#13193a]">{n(r.efectivo) > 0 ? $(r.efectivo) : "—"}</td>
                                 <td className="px-3 py-2.5 text-right text-gray-600">
                                   {n(r.cheque) > 0 ? $(r.cheque) : "—"}
                                   {r.comprobante_cheque_url && (
@@ -756,45 +756,45 @@ export default function CorteAnalista({ usuario }) {
                                 <td className="px-3 py-2.5 text-right text-gray-400">—</td>
                                 <td className="px-3 py-2.5 text-right text-gray-400">—</td>
                                 <td className="px-3 py-2.5 text-center font-bold text-gray-500">{r.num_cuota_pago}</td>
-                                <td className="px-3 py-2.5 text-right font-bold text-emerald-700">{$(r.prima_primer_pago)}</td>
+                                <td className="px-3 py-2.5 text-right font-bold text-[#13193a]">{$(r.prima_primer_pago)}</td>
                                 <td className="px-3 py-2.5 text-gray-400 max-w-40 truncate">{r.observaciones || "—"}</td>
                                 <td className="px-3 py-2.5 text-gray-300">—</td>
                               </tr>
                             ))}
 
-                            {/* Comisiones (vales) pagadas ese día — filas rojas
+                            {/* Comisiones (vales) pagadas ese día — filas con monto rojo
                                 en negativo, restan del efectivo. */}
                             {comisiones.map((c) => {
                               const pc = c.polizas_cofisem ?? {};
                               return (
-                                <tr key={`comision-${c.id}`} className="bg-red-50/50 hover:bg-red-50/80 transition-colors">
+                                <tr key={`comision-${c.id}`} className="hover:bg-gray-50/60 transition-colors">
                                   <td className="px-3 py-2.5 font-bold text-red-400">−</td>
-                                  <td className="px-3 py-2.5 font-semibold text-red-500/80 whitespace-nowrap">{pc.aseguradora || "—"}</td>
-                                  <td className="px-3 py-2.5 font-mono font-bold text-red-500/80 whitespace-nowrap">
+                                  <td className="px-3 py-2.5 font-semibold text-gray-600 whitespace-nowrap">{pc.aseguradora || "—"}</td>
+                                  <td className="px-3 py-2.5 font-mono font-bold text-gray-600 whitespace-nowrap">
                                     {pc.numero_poliza || "—"}
                                     <OficinaBadge oficinaId={pc.oficina_id} />
-                                    <span className="ml-1.5 inline-flex items-center text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-red-200/50 text-red-600 align-middle whitespace-nowrap">{c.num_cuota ? `comisión · cuota ${c.num_cuota}` : "comisión"}</span>
+                                    <span className="ml-1.5 inline-flex items-center text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-red-50 text-red-700 align-middle whitespace-nowrap">{c.num_cuota ? `comisión · cuota ${c.num_cuota}` : "comisión"}</span>
                                   </td>
-                                  <td className="px-3 py-2.5 font-mono text-red-400/80">{c.folio || "—"}</td>
-                                  <td className="px-3 py-2.5 text-red-500/80 whitespace-nowrap">{pc.asegurado_nombre || "—"}</td>
-                                  <td className="px-3 py-2.5 text-red-500/80 whitespace-nowrap">{pc.vendedor_nombre || "—"}</td>
-                                  <td className="px-3 py-2.5 text-red-300">—</td>
-                                  <td className="px-3 py-2.5 text-red-300">—</td>
+                                  <td className="px-3 py-2.5 font-mono text-gray-500">{c.folio || "—"}</td>
+                                  <td className="px-3 py-2.5 text-gray-600 whitespace-nowrap">{pc.asegurado_nombre || "—"}</td>
+                                  <td className="px-3 py-2.5 text-gray-600 whitespace-nowrap">{pc.vendedor_nombre || "—"}</td>
+                                  <td className="px-3 py-2.5 text-gray-300">—</td>
+                                  <td className="px-3 py-2.5 text-gray-300">—</td>
                                   <td className="px-3 py-2.5 text-right font-bold text-red-600">
                                     -{$(c.monto)}
                                     {c.comprobante_url && (
-                                      <button type="button" onClick={() => verComprobante(c.comprobante_url)} className="ml-1 align-middle text-red-500 hover:text-red-700 inline-flex"><Paperclip className="w-3.5 h-3.5" /></button>
+                                      <button type="button" onClick={() => verComprobante(c.comprobante_url)} className="ml-1 align-middle text-[#1447e6] hover:text-[#0f36b3] inline-flex"><Paperclip className="w-3.5 h-3.5" /></button>
                                     )}
                                   </td>
-                                  <td className="px-3 py-2.5 text-right text-red-300">—</td>
-                                  <td className="px-3 py-2.5 text-right text-red-300">—</td>
-                                  <td className="px-3 py-2.5 text-right text-red-300">—</td>
-                                  <td className="px-3 py-2.5 text-right text-red-300">—</td>
-                                  <td className="px-3 py-2.5 text-right text-red-300">—</td>
-                                  <td className="px-3 py-2.5 text-center text-red-300">—</td>
-                                  <td className="px-3 py-2.5 text-right text-red-300">—</td>
-                                  <td className="px-3 py-2.5 text-red-300">—</td>
-                                  <td className="px-3 py-2.5 text-red-300">—</td>
+                                  <td className="px-3 py-2.5 text-right text-gray-300">—</td>
+                                  <td className="px-3 py-2.5 text-right text-gray-300">—</td>
+                                  <td className="px-3 py-2.5 text-right text-gray-300">—</td>
+                                  <td className="px-3 py-2.5 text-right text-gray-300">—</td>
+                                  <td className="px-3 py-2.5 text-right text-gray-300">—</td>
+                                  <td className="px-3 py-2.5 text-center text-gray-300">—</td>
+                                  <td className="px-3 py-2.5 text-right text-gray-300">—</td>
+                                  <td className="px-3 py-2.5 text-gray-300">—</td>
+                                  <td className="px-3 py-2.5 text-gray-300">—</td>
                                 </tr>
                               );
                             })}
@@ -832,14 +832,14 @@ export default function CorteAnalista({ usuario }) {
 
                             <tr className="bg-[#1447e6]/5 font-bold border-t-2 border-[#1447e6]/20">
                               <td colSpan={8} className="px-3 py-3 text-right text-xs font-bold text-[#1447e6]">TOTALES</td>
-                              <td className="px-3 py-3 text-right text-xs font-bold text-emerald-700">{$(t.efectivo)}</td>
+                              <td className="px-3 py-3 text-right text-xs font-bold text-[#13193a]">{$(t.efectivo)}</td>
                               <td className="px-3 py-3 text-right text-xs font-bold text-[#1447e6]">{$(t.cheque)}</td>
                               <td className="px-3 py-3 text-right text-xs font-bold text-[#1447e6]">{$(t.tdc)}</td>
                               <td className="px-3 py-3 text-right text-xs font-bold text-[#1447e6]">{$(t.vale)}</td>
                               <td className="px-3 py-3 text-right text-xs font-bold text-[#1447e6]">{$(t.primaAnual)}</td>
                               <td className="px-3 py-3 text-right text-xs font-bold text-[#1447e6]">{$(t.primaNeta)}</td>
                               <td />
-                              <td className="px-3 py-3 text-right text-xs font-bold text-emerald-700">{$(t.primerPago)}</td>
+                              <td className="px-3 py-3 text-right text-xs font-bold text-[#13193a]">{$(t.primerPago)}</td>
                               <td colSpan={2} />
                             </tr>
 
@@ -850,7 +850,7 @@ export default function CorteAnalista({ usuario }) {
                                     <>Efectivo incluye {cuotas.length} pago{cuotas.length === 1 ? "" : "s"} subsecuente{cuotas.length === 1 ? "" : "s"}. </>
                                   )}
                                   Subtotal efectivo{" "}
-                                  <span className="text-emerald-700 font-bold">{$(t.subEfectivo)}</span>
+                                  <span className="text-[#13193a] font-bold">{$(t.subEfectivo)}</span>
                                   {comisiones.length > 0 && (
                                     <> · Vales pagados <span className="text-red-600 font-bold">-{$(t.valesPagados)}</span> (en efectivo -{$(t.valesEfectivo)}, ya restados del subtotal)</>
                                   )}
@@ -903,14 +903,14 @@ export default function CorteAnalista({ usuario }) {
                         <td className="px-3 sm:px-5 py-3.5 text-sm font-semibold text-[#1447e6]">
                           {o.nombre}
                           {o.corte_oficina_id && (
-                            <span className="block text-[10px] font-semibold text-violet-600">
+                            <span className="block text-[10px] font-semibold text-[#1447e6]">
                               Su corte lo hace {oficinas.find((x) => x.id === o.corte_oficina_id)?.nombre ?? "otra oficina"}
                             </span>
                           )}
                         </td>
                         <td className="px-3 sm:px-5 py-3.5 text-xs font-bold text-[#1447e6]">{opsOf.size}</td>
                         <td className="px-3 sm:px-5 py-3.5 text-xs font-bold text-[#1447e6]">{regs.length}</td>
-                        <td className="px-3 sm:px-5 py-3.5 text-xs font-bold text-emerald-700 tabular-nums">{$(to.primerPago)}</td>
+                        <td className="px-3 sm:px-5 py-3.5 text-xs font-bold text-[#13193a] tabular-nums">{$(to.primerPago)}</td>
                         <td className="px-3 sm:px-5 py-3.5">
                           {pendientes > 0 ? (
                             <span className="inline-flex items-center text-[11px] font-semibold px-2.5 py-1 rounded-full border bg-amber-50 text-amber-700 border-amber-200">

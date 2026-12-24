@@ -51,7 +51,7 @@ const desdeTxt = (d) => (d <= "2000-01-01" ? "Inicial" : fmt(d));
 
 // Paleta "Excel".
 const XL = {
-  verde: "#217346",
+  marca: "#1447e6",
   borde: "#d4d4d4",
   encabezado: "#f3f3f3",
   font: { fontFamily: "Calibri, 'Segoe UI', Arial, sans-serif" },
@@ -192,7 +192,7 @@ export default function ConfiguracionComisiones() {
       </div>
 
       {error && (
-        <div className="bg-red-50 border border-red-200 rounded-xl px-4 py-3 text-sm text-red-700">{error}</div>
+        <div className="bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm text-red-700">{error}</div>
       )}
 
       {/* "Libro" estilo Excel: barra de fórmulas, hoja y pestañas abajo */}
@@ -262,13 +262,13 @@ export default function ConfiguracionComisiones() {
                 }`}
                 style={{
                   borderColor: activa ? XL.borde : "transparent",
-                  color: activa ? XL.verde : undefined,
-                  boxShadow: activa ? `inset 0 -2px 0 ${XL.verde}` : undefined,
+                  color: activa ? XL.marca : undefined,
+                  boxShadow: activa ? `inset 0 -2px 0 ${XL.marca}` : undefined,
                 }}
               >
                 {h.label}
                 {cuenta > 0 && (
-                  <span className="ml-1.5 text-[10px] font-bold px-1.5 py-px rounded-full bg-amber-100 text-amber-700">
+                  <span className="ml-1.5 text-[10px] font-bold px-1.5 py-px rounded-full bg-amber-50 text-amber-700">
                     {cuenta}
                   </span>
                 )}
@@ -316,7 +316,7 @@ function Grid({ columnas, children }) {
           {columnas.map((c, i) => (
             <td
               key={i}
-              className={`border px-2 py-1 font-bold text-gray-700 bg-[#e8f1ec] ${c.align === "right" ? "text-right" : ""}`}
+              className={`border px-2 py-1 font-bold text-gray-700 bg-gray-100 ${c.align === "right" ? "text-right" : ""}`}
               style={{ borderColor: XL.borde }}
             >
               {c.label}
@@ -348,7 +348,7 @@ function Celda({ children, align, sel, onClick, onDoubleClick, className = "", s
       className={`border px-2 py-1 whitespace-nowrap ${align === "right" ? "text-right" : ""} ${className}`}
       style={{
         borderColor: XL.borde,
-        outline: sel ? `2px solid ${XL.verde}` : undefined,
+        outline: sel ? `2px solid ${XL.marca}` : undefined,
         outlineOffset: -2,
         ...style,
       }}
@@ -413,7 +413,7 @@ function HojaReglas({ ambito, unidad, filas, reglas, onGuardado, onFormula }) {
     const actual = vigente(fila.clave)?.porcentaje;
     const nuevo = t === "" ? null : Number(t);
     if (t !== "" && Number.isNaN(nuevo)) {
-      Swal.fire({ icon: "warning", title: "Valor no válido", text: "Escribe solo el número.", confirmButtonColor: XL.verde });
+      Swal.fire({ icon: "warning", title: "Valor no válido", text: "Escribe solo el número.", confirmButtonColor: XL.marca });
       return;
     }
     if (nuevo === (actual == null ? null : Number(actual))) return; // sin cambio
@@ -466,7 +466,7 @@ function HojaReglas({ ambito, unidad, filas, reglas, onGuardado, onFormula }) {
                 onClick={() => seleccionar(i)}
                 onDoubleClick={() => empezarEdicion(i)}
                 className="cursor-cell font-semibold"
-                style={{ background: esSel ? "#eaf5ee" : undefined }}
+                style={{ background: esSel ? "#eff6ff" : undefined }}
               >
                 {enEdicion ? (
                   <input
@@ -482,9 +482,9 @@ function HojaReglas({ ambito, unidad, filas, reglas, onGuardado, onFormula }) {
                     style={XL.font}
                   />
                 ) : v?.porcentaje != null ? (
-                  <span style={{ color: XL.verde }}>{valorTxt(v.porcentaje, unidad)}</span>
+                  <span style={{ color: XL.marca }}>{valorTxt(v.porcentaje, unidad)}</span>
                 ) : (
-                  <span className="text-[11px] font-bold px-1.5 py-px rounded bg-amber-100 text-amber-700">
+                  <span className="text-[11px] font-bold px-1.5 py-px rounded bg-amber-50 text-amber-700">
                     Sin valor
                   </span>
                 )}
@@ -564,14 +564,14 @@ function ModalConfirmarCambio({ ambito, unidad, fila, valor, actual, onClose, on
         style={{ ...XL.font, borderColor: XL.borde }}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="px-5 py-3 text-white rounded-t-lg" style={{ background: XL.verde }}>
+        <div className="px-5 py-3 text-white rounded-t-lg" style={{ background: XL.marca }}>
           <p className="text-sm font-semibold">Confirmar cambio</p>
           <p className="text-xs opacity-90 truncate">{fila.etiqueta}</p>
         </div>
         <div className="p-5 space-y-4 text-sm">
           <p className="text-gray-700">
             <span className="text-gray-400 line-through mr-2">{valorTxt(actual, unidad) || "sin valor"}</span>
-            → <strong style={{ color: XL.verde }}>{valorTxt(valor, unidad) || "sin valor"}</strong>
+            → <strong style={{ color: XL.marca }}>{valorTxt(valor, unidad) || "sin valor"}</strong>
           </p>
           {error && <p className="text-xs text-red-600">{error}</p>}
           <label className="block">
@@ -612,7 +612,7 @@ function ModalConfirmarCambio({ ambito, unidad, fila, valor, actual, onClose, on
               onClick={guardar}
               disabled={guardando}
               className="px-4 py-1.5 rounded text-white font-semibold disabled:opacity-50"
-              style={{ background: XL.verde }}
+              style={{ background: XL.marca }}
             >
               {guardando ? "Guardando…" : "Guardar"}
             </button>
@@ -661,9 +661,9 @@ function EjemploCalculo({ reglas }) {
             const total = k === filas.length - 1;
             return (
               <tr key={k} className={total ? "font-bold" : ""}>
-                <td className="border px-3 py-1 text-gray-700" style={{ borderColor: XL.borde, background: total ? "#e8f1ec" : undefined }}>{a}</td>
+                <td className="border px-3 py-1 text-gray-700" style={{ borderColor: XL.borde, background: total ? "#f3f4f6" : undefined }}>{a}</td>
                 <td className="border px-3 py-1 text-gray-400 italic" style={{ borderColor: XL.borde }}>{b}</td>
-                <td className="border px-3 py-1 text-right" style={{ borderColor: XL.borde, color: total ? XL.verde : undefined }}>{c}</td>
+                <td className="border px-3 py-1 text-right" style={{ borderColor: XL.borde, color: total ? XL.marca : undefined }}>{c}</td>
               </tr>
             );
           })}
@@ -735,7 +735,7 @@ function HojaPorRevisar({ onCuenta, onFormula }) {
       inputValue: "0",
       inputLabel: "Neto a pagar (puede ser $0)",
       showCancelButton: true,
-      confirmButtonColor: XL.verde,
+      confirmButtonColor: XL.marca,
       confirmButtonText: "Asignar",
       cancelButtonText: "Cancelar",
     });
@@ -763,7 +763,7 @@ function HojaPorRevisar({ onCuenta, onFormula }) {
       if (e2) throw e2;
       await cargar();
     } catch (e) {
-      Swal.fire({ icon: "error", title: "Error", text: e.message, confirmButtonColor: XL.verde });
+      Swal.fire({ icon: "error", title: "Error", text: e.message, confirmButtonColor: XL.marca });
     }
   }
 
@@ -816,7 +816,7 @@ function HojaPorRevisar({ onCuenta, onFormula }) {
               <button
                 onClick={() => asignar(f)}
                 className="px-2.5 py-0.5 rounded text-white text-xs font-semibold"
-                style={{ background: XL.verde }}
+                style={{ background: XL.marca }}
               >
                 Asignar monto
               </button>
@@ -887,7 +887,7 @@ function HojaSolicitudes({ onCuenta, onFormula }) {
         title: "Autorizar monto",
         html: `Se podrá capturar el vale del pago <b>${s.num_cuota}</b> de la póliza <b>${s.polizas_cofisem?.numero_poliza ?? "—"}</b> con un neto de <b>${$(s.monto)}</b>.`,
         showCancelButton: true,
-        confirmButtonColor: XL.verde,
+        confirmButtonColor: XL.marca,
         confirmButtonText: "Autorizar",
         cancelButtonText: "Cancelar",
       });
@@ -910,7 +910,7 @@ function HojaSolicitudes({ onCuenta, onFormula }) {
       if (!data?.length) throw new Error("No se pudo actualizar (¿ya estaba resuelta o no tienes permiso?).");
       await cargar();
     } catch (e) {
-      Swal.fire({ icon: "error", title: "Error", text: e.message, confirmButtonColor: XL.verde });
+      Swal.fire({ icon: "error", title: "Error", text: e.message, confirmButtonColor: XL.marca });
     } finally {
       setResolviendo(null);
     }
@@ -933,9 +933,9 @@ function HojaSolicitudes({ onCuenta, onFormula }) {
 
   const nombre = (u) => [u?.nombre, u?.apellido].filter(Boolean).join(" ") || "—";
   const ESTADO = {
-    PENDIENTE: { txt: "Pendiente", cls: "bg-amber-100 text-amber-700" },
-    APROBADA: { txt: "Autorizada", cls: "bg-emerald-100 text-emerald-700" },
-    RECHAZADA: { txt: "Rechazada", cls: "bg-red-100 text-red-600" },
+    PENDIENTE: { txt: "Pendiente", cls: "bg-amber-50 text-amber-700" },
+    APROBADA: { txt: "Autorizada", cls: "bg-emerald-50 text-emerald-700" },
+    RECHAZADA: { txt: "Rechazada", cls: "bg-red-50 text-red-700" },
   };
 
   return (
@@ -985,7 +985,7 @@ function HojaSolicitudes({ onCuenta, onFormula }) {
                     disabled={resolviendo === s.id}
                     onClick={() => resolver(s, "APROBADA")}
                     className="flex items-center gap-1 px-2 py-0.5 rounded text-white text-xs font-semibold"
-                    style={{ background: XL.verde }}
+                    style={{ background: XL.marca }}
                   >
                     <Check className="w-3 h-3" /> Autorizar
                   </button>

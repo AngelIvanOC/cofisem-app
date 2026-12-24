@@ -188,7 +188,7 @@ export default function SeccionAlmacenamiento() {
           />
         </div>
         {error && (
-          <p className="text-xs text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2 mb-3">{error}</p>
+          <p className="text-xs text-red-700 bg-gray-50 border border-gray-200 rounded-lg px-3 py-2 mb-3">{error}</p>
         )}
         <table className="w-full text-xs">
           <thead>

@@ -146,7 +146,7 @@ function ModalNuevoCosto({ onClose, onGuardado, usuario }) {
         </div>
 
         <div className="p-6 space-y-4">
-          <div className="bg-amber-50 border border-amber-200 rounded-xl px-4 py-3 text-xs text-amber-800">
+          <div className="bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-xs text-amber-700">
             Solo afectará a pólizas emitidas a partir de la fecha seleccionada.
             Las pólizas anteriores conservan sus valores originales.
           </div>
@@ -232,7 +232,7 @@ function ModalNuevoCosto({ onClose, onGuardado, usuario }) {
               ))}
               <div className="flex justify-between text-xs pt-1.5 border-t border-gray-200 mt-1">
                 <span className="font-bold text-[#13193a]">= Prima total</span>
-                <span className="font-mono font-bold text-emerald-700">
+                <span className="font-mono font-bold text-[#13193a]">
                   $
                   {(
                     (1755.17 + Number(derechos)) *
@@ -355,8 +355,8 @@ function ModalNuevaVersionCobertura({ cobertura, onClose, onGuardado }) {
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center gap-3 px-6 py-4 border-b border-gray-100">
-          <div className="w-9 h-9 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-center shrink-0">
-            <Plus className="w-5 h-5 text-amber-600" />
+          <div className="w-9 h-9 rounded-xl bg-gray-100 flex items-center justify-center shrink-0">
+            <Plus className="w-5 h-5 text-[#13193a]" />
           </div>
           <div className="flex-1">
             <h2 className="text-sm font-bold text-[#13193a]">
@@ -375,7 +375,7 @@ function ModalNuevaVersionCobertura({ cobertura, onClose, onGuardado }) {
         </div>
 
         <div className="p-6 space-y-4">
-          <div className="bg-amber-50 border border-amber-200 rounded-xl px-4 py-3 text-xs text-amber-800">
+          <div className="bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-xs text-amber-700">
             Solo afecta pólizas emitidas a partir de la fecha elegida. Los
             rubros se copian automáticamente.
           </div>
@@ -1117,8 +1117,8 @@ export default function AdminConfiguracion({ usuario }) {
                             : "—"}
                         </p>
                       </div>
-                      <div className="w-10 h-10 rounded-xl bg-emerald-50 flex items-center justify-center shrink-0">
-                        <DollarSign className="w-5 h-5 text-emerald-600" />
+                      <div className="w-10 h-10 rounded-xl bg-gray-100 flex items-center justify-center shrink-0">
+                        <DollarSign className="w-5 h-5 text-gray-500" />
                       </div>
                     </div>
                   </div>
@@ -1137,8 +1137,8 @@ export default function AdminConfiguracion({ usuario }) {
                           {ivaActual ? fmtFecha(ivaActual.vigente_desde) : "—"}
                         </p>
                       </div>
-                      <div className="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center shrink-0">
-                        <Percent className="w-5 h-5 text-blue-600" />
+                      <div className="w-10 h-10 rounded-xl bg-gray-100 flex items-center justify-center shrink-0">
+                        <Percent className="w-5 h-5 text-gray-500" />
                       </div>
                     </div>
                   </div>
@@ -1250,7 +1250,7 @@ export default function AdminConfiguracion({ usuario }) {
                                   <p className="text-[10px] text-gray-400 uppercase tracking-wide">
                                     Prima total
                                   </p>
-                                  <p className="text-sm font-bold text-emerald-700 tabular-nums">
+                                  <p className="text-sm font-bold text-[#13193a] tabular-nums">
                                     {fmt$(cob.prima_total)}
                                   </p>
                                 </div>

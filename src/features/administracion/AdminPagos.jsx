@@ -272,8 +272,8 @@ function ModalCuotasPoliza({ poliza, onClose, onRecibir, onAplicar, onVerRecibo,
                     <span>{Math.round(((pagadas + enAdeudo) / totalCuotas) * 100)}%</span>
                   </div>
                   <div className="h-2 bg-gray-100 rounded-full overflow-hidden flex">
-                    <div className="h-full bg-emerald-500 transition-all" style={{ width: `${(pagadas / totalCuotas) * 100}%` }} />
-                    <div className="h-full bg-blue-400 transition-all" style={{ width: `${(enAdeudo / totalCuotas) * 100}%` }} />
+                    <div className="h-full bg-[#1447e6] transition-all" style={{ width: `${(pagadas / totalCuotas) * 100}%` }} />
+                    <div className="h-full bg-blue-300 transition-all" style={{ width: `${(enAdeudo / totalCuotas) * 100}%` }} />
                   </div>
                 </div>
 
@@ -307,13 +307,7 @@ function ModalCuotasPoliza({ poliza, onClose, onRecibir, onAplicar, onVerRecibo,
                           "flex items-center justify-between gap-3 p-4 rounded-2xl border transition-all",
                           filaBloqueada
                             ? "bg-gray-50 border-gray-200 opacity-60"
-                            : c.estatus === "PAGADO"
-                              ? "bg-emerald-50/50 border-emerald-100"
-                              : c.estatus === "ADEUDO"
-                                ? "bg-blue-50/50 border-blue-100"
-                                : est === "VENCIDO"
-                                  ? "bg-red-50/50 border-red-100"
-                                  : "bg-white border-gray-200 hover:border-gray-300",
+                            : "bg-white border-gray-200 hover:border-gray-300",
                         ].join(" ")}
                       >
                         <div className="flex items-center gap-3 min-w-0">
@@ -375,7 +369,7 @@ function ModalCuotasPoliza({ poliza, onClose, onRecibir, onAplicar, onVerRecibo,
                             <button
                               onClick={() => onAplicar(c.id)}
                               disabled={aplicando === c.id}
-                              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 disabled:opacity-50 transition-all"
+                              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#13193a] text-white text-xs font-bold hover:bg-[#1e2a50] disabled:opacity-50 transition-all"
                             >
                               {aplicando === c.id
                                 ? <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -390,7 +384,7 @@ function ModalCuotasPoliza({ poliza, onClose, onRecibir, onAplicar, onVerRecibo,
                               className={[
                                 "flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all",
                                 c.descargado
-                                  ? "text-emerald-700 border border-emerald-200 bg-emerald-50 hover:bg-emerald-100"
+                                  ? "text-[#13193a] border border-gray-200 bg-white hover:bg-gray-50"
                                   : "text-gray-600 border border-gray-200 hover:bg-gray-50",
                               ].join(" ")}
                             >
@@ -655,12 +649,12 @@ export default function AdminPagos({ usuario }) {
         <div className="flex items-center gap-5">
           <div className="text-right">
             <p className="text-[11px] text-gray-400 uppercase tracking-wide">Por recibir</p>
-            <p className="text-lg font-bold text-gray-500 tabular-nums">{nPend}</p>
+            <p className="text-lg font-bold text-[#13193a] tabular-nums">{nPend}</p>
           </div>
           <div className="w-px h-8 bg-gray-200" />
           <div className="text-right">
             <p className="text-[11px] text-gray-400 uppercase tracking-wide">Por aplicar</p>
-            <p className="text-lg font-bold text-amber-500 tabular-nums">{nAdeudo}</p>
+            <p className="text-lg font-bold text-[#13193a] tabular-nums">{nAdeudo}</p>
           </div>
           <div className="w-px h-8 bg-gray-200" />
           <div className="text-right">
@@ -670,7 +664,7 @@ export default function AdminPagos({ usuario }) {
           <div className="w-px h-8 bg-gray-200" />
           <div className="text-right">
             <p className="text-[11px] text-gray-400 uppercase tracking-wide">Aplicados</p>
-            <p className="text-lg font-bold text-emerald-600 tabular-nums">{nPagado}</p>
+            <p className="text-lg font-bold text-[#13193a] tabular-nums">{nPagado}</p>
           </div>
         </div>
       </div>
@@ -719,7 +713,7 @@ export default function AdminPagos({ usuario }) {
               onClick={() => exportar("excel")}
               disabled={!puedeExportar}
               title={!pagosListos ? "Cargando pagos..." : "Exportar lo filtrado a Excel"}
-              className={`${btnExpCls} border-emerald-200 text-emerald-700 bg-emerald-50 hover:bg-emerald-100`}
+              className={`${btnExpCls} border-gray-200 text-gray-700 bg-white hover:bg-gray-50`}
             >
               {exportando === "excel" ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <FileSpreadsheet className="w-3.5 h-3.5" />}
               Excel
@@ -728,7 +722,7 @@ export default function AdminPagos({ usuario }) {
               onClick={() => exportar("pdf")}
               disabled={!puedeExportar}
               title={!pagosListos ? "Cargando pagos..." : "Exportar lo filtrado a PDF"}
-              className={`${btnExpCls} border-red-200 text-red-700 bg-red-50 hover:bg-red-100`}
+              className={`${btnExpCls} border-gray-200 text-gray-700 bg-white hover:bg-gray-50`}
             >
               {exportando === "pdf" ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <FileText className="w-3.5 h-3.5" />}
               PDF
@@ -770,7 +764,7 @@ export default function AdminPagos({ usuario }) {
                   const nPendR   = cuotasCargadas ? r.cuotas.filter((c) => c.estatus === "PENDIENTE").length : 0;
                   const polizaBloqR = ESTATUS_BLOQUEADOS.includes(r.estatusPoliza);
                   return (
-                    <tr key={r.polizaId} className={`hover:bg-gray-50/60 transition-colors ${nAdeudoR > 0 ? "bg-blue-50/30" : ""}`}>
+                    <tr key={r.polizaId} className="hover:bg-gray-50/60 transition-colors">
                       <td className="px-5 py-2 font-mono text-xs font-bold text-[#13193a]">{r.id}</td>
                       <td className="px-5 py-2 text-xs font-semibold text-gray-700">{r.asegurado}</td>
                       <td className="px-5 py-2 text-xs text-gray-500">{r.oficina}</td>
@@ -801,7 +795,7 @@ export default function AdminPagos({ usuario }) {
                         ) : (
                           <span className={`inline-flex items-center text-[11px] font-bold px-2.5 py-1 rounded-full border ${
                             nAdeudoR > 0
-                              ? "bg-amber-50 text-amber-700 border-amber-200"
+                              ? "bg-blue-50 text-blue-700 border-blue-200"
                               : nPendR > 0
                                 ? "bg-gray-100 text-gray-500 border-gray-200"
                                 : "bg-emerald-50 text-emerald-700 border-emerald-200"

@@ -292,7 +292,7 @@ export default function SeccionCierre({ siniestro, onVolver, onFinalizar }) {
         <div className="pt-2 pb-6 space-y-2">
           {errorCierre && <p className="text-xs text-red-500 text-center font-medium">{errorCierre}</p>}
           <button onClick={handleFinalizar} disabled={cerrando}
-            className="w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 disabled:cursor-wait text-white text-sm font-bold transition-all active:scale-[0.98] shadow-lg shadow-emerald-600/20 flex items-center justify-center gap-2">
+            className="w-full py-3.5 rounded-2xl bg-[#13193a] hover:bg-[#1e2a50] disabled:opacity-60 disabled:cursor-wait text-white text-sm font-bold transition-all active:scale-[0.98] shadow-lg shadow-[#13193a]/20 flex items-center justify-center gap-2">
             {cerrando ? (
               <>
                 <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />

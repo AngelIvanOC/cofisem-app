@@ -114,7 +114,7 @@ export default function ReporteExito({ siniestroId, folio, ajustador, horaInicio
               </span>
             </div>
           ) : (
-            <div className="bg-amber-50 border border-amber-200 rounded-2xl px-4 py-3 flex items-center gap-2.5">
+            <div className="bg-gray-50 border border-gray-200 rounded-2xl px-4 py-3 flex items-center gap-2.5">
               <span className="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0" />
               <p className="text-xs text-amber-700 font-semibold">
                 Sin ajustador — se puede asignar desde la lista de siniestros
@@ -137,10 +137,10 @@ export default function ReporteExito({ siniestroId, folio, ajustador, horaInicio
                 <p className="text-[8px] text-gray-400 font-bold uppercase tracking-wider mb-1.5">Hora Final</p>
                 <p className="text-[#13193a] font-bold font-mono text-xs leading-none">{horaFin}</p>
               </div>
-              <div className="text-center p-2.5 bg-emerald-50 rounded-xl border border-emerald-100">
-                <p className="text-[8px] text-emerald-600 font-bold uppercase tracking-wider mb-1">Tiempo</p>
-                <p className="text-emerald-700 font-black text-lg leading-none">{minutos}</p>
-                <p className="text-emerald-500 text-[9px] font-bold">min</p>
+              <div className="text-center p-2.5 bg-gray-50 rounded-xl border border-gray-200">
+                <p className="text-[8px] text-gray-500 font-bold uppercase tracking-wider mb-1">Tiempo</p>
+                <p className="text-[#13193a] font-black text-lg leading-none">{minutos}</p>
+                <p className="text-gray-400 text-[9px] font-bold">min</p>
               </div>
             </div>
           </div>

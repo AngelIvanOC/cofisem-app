@@ -262,7 +262,7 @@ function CardLesionado({ idx, datos, onDatos, onEliminar, terceros, hospitales, 
         <button
           type="button"
           onClick={onToggleExpandir}
-          className="w-full py-3 rounded-xl bg-emerald-50 text-emerald-700 text-sm font-bold hover:bg-emerald-100 transition-all flex items-center justify-center gap-2"
+          className="w-full py-3 rounded-xl bg-white border border-gray-200 text-[#13193a] text-sm font-bold hover:bg-gray-50 transition-all flex items-center justify-center gap-2"
         >
           <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="3">
             <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
@@ -409,7 +409,7 @@ export default function Lesionados({ siniestro, onSiguiente }) {
         </div>
       )}
       {lesionadosIds.length > 4 && (
-        <p className="text-[11px] text-amber-600 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">
+        <p className="text-[11px] text-amber-700 bg-gray-50 border border-gray-200 rounded-xl px-3 py-2">
           El PDF de Declaración solo imprime los primeros 4 lesionados (AF1–AF4).
         </p>
       )}

@@ -131,7 +131,7 @@ function MiniBar({
   color = "#13193a",
   height = 80,
   secondKey,
-  secondColor = "#3b82f6",
+  secondColor = "#93c5fd",
 }) {
   const vals = data.map((d) =>
     Math.max(d[valueKey] ?? 0, secondKey ? (d[secondKey] ?? 0) : 0),
@@ -272,32 +272,23 @@ export default function VentasReportes() {
       {/* KPIs */}
       <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
         {[
-          { l: "Pólizas", v: totalPolizas, a: "blue" },
+          { l: "Pólizas", v: totalPolizas },
           {
             l: "Prima neta",
             v: `$${totalPrimaNeta.toLocaleString("es-MX")}`,
-            a: "emerald",
           },
           {
             l: "Vales",
             v: `$${totalVales.toLocaleString("es-MX")}`,
-            a: "amber",
           },
-          { l: "Contado", v: totalContado, a: "blue" },
-          { l: "A parciales", v: totalParciales, a: "blue" },
-        ].map((m) => {
-          const c = {
-            blue: "bg-blue-50 border-blue-200 text-blue-700",
-            emerald: "bg-emerald-50 border-emerald-200 text-emerald-700",
-            amber: "bg-amber-50 border-amber-200 text-amber-700",
-          };
-          return (
-            <div key={m.l} className={`${c[m.a]} border rounded-2xl p-4`}>
-              <p className="text-xl font-bold tabular-nums truncate">{m.v}</p>
-              <p className="text-xs font-semibold mt-0.5 opacity-80">{m.l}</p>
+          { l: "Contado", v: totalContado },
+          { l: "A parciales", v: totalParciales },
+        ].map((m) => (
+            <div key={m.l} className="bg-white border border-gray-200 rounded-2xl p-4">
+              <p className="text-xl font-bold tabular-nums text-[#13193a] truncate">{m.v}</p>
+              <p className="text-xs font-semibold mt-0.5 text-gray-500">{m.l}</p>
             </div>
-          );
-        })}
+        ))}
       </div>
 
       <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
@@ -384,7 +375,7 @@ export default function VentasReportes() {
                         {p.polizas || <span className="text-gray-300">—</span>}
                       </td>
                       <td
-                        className={`${tdCls} font-bold text-emerald-700 tabular-nums`}
+                        className={`${tdCls} font-bold text-[#13193a] tabular-nums`}
                       >
                         {p.primaNeta ? (
                           `$${p.primaNeta.toLocaleString("es-MX")}`
@@ -425,7 +416,7 @@ export default function VentasReportes() {
                     {totalPolizas}
                   </td>
                   <td
-                    className={`${tdCls} font-bold text-emerald-700 tabular-nums`}
+                    className={`${tdCls} font-bold text-[#13193a] tabular-nums`}
                   >
                     ${totalPrimaNeta.toLocaleString("es-MX")}
                   </td>
@@ -461,7 +452,7 @@ export default function VentasReportes() {
                     <span className="text-[11px] text-gray-500">
                       █ Este mes
                     </span>
-                    <span className="text-[11px] text-blue-400">
+                    <span className="text-[11px] text-gray-500">
                       █ Mes anterior
                     </span>
                   </span>
@@ -562,7 +553,7 @@ export default function VentasReportes() {
                         <span className="font-bold text-[#13193a]">
                           {c.polizas} pól.
                         </span>
-                        <span className="text-emerald-600 font-semibold">
+                        <span className="text-[#13193a] font-semibold">
                           ${(c.primaNeta / 1000).toFixed(0)}k
                         </span>
                         <span className="text-gray-400 w-8 text-right">
@@ -609,7 +600,7 @@ export default function VentasReportes() {
                           {c.polizas}
                         </td>
                         <td
-                          className={`${tdCls} font-semibold text-emerald-700 tabular-nums`}
+                          className={`${tdCls} font-semibold text-[#13193a] tabular-nums`}
                         >
                           ${c.primaNeta.toLocaleString("es-MX")}
                         </td>
@@ -630,7 +621,7 @@ export default function VentasReportes() {
                         {COBERTURAS_DIST.reduce((s, c) => s + c.polizas, 0)}
                       </td>
                       <td
-                        className={`${tdCls} font-bold text-emerald-700 tabular-nums`}
+                        className={`${tdCls} font-bold text-[#13193a] tabular-nums`}
                       >
                         $
                         {COBERTURAS_DIST.reduce(
@@ -672,7 +663,7 @@ export default function VentasReportes() {
                   data={TENDENCIA_ANUAL}
                   valueKey="primaNeta"
                   labelKey="mes"
-                  color="#10b981"
+                  color="#1447e6"
                   height={110}
                 />
               </div>
@@ -720,7 +711,7 @@ export default function VentasReportes() {
                           {m.polizas}
                         </td>
                         <td
-                          className={`${tdCls} font-semibold text-emerald-700 tabular-nums`}
+                          className={`${tdCls} font-semibold text-[#13193a] tabular-nums`}
                         >
                           ${m.primaNeta.toLocaleString("es-MX")}
                         </td>

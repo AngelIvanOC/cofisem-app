@@ -45,10 +45,10 @@ export function CabineroDashboard({ usuario }) {
         {/* KPIs */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           {[
-            { label: "Reportados hoy", value: "8", sub: "+2 vs ayer",           accent: "#3b82f6", path: "/siniestros" },
-            { label: "Sin asignar",    value: "3", sub: "Requieren ajustador",   accent: "#ef4444", path: "/siniestros" },
-            { label: "En proceso",     value: "4", sub: "Ajustador en campo",    accent: "#d97706", path: "/siniestros" },
-            { label: "Cerrados hoy",   value: "1", sub: "Resueltos",             accent: "#059669", path: "/siniestros" },
+            { label: "Reportados hoy", value: "8", sub: "+2 vs ayer", path: "/siniestros" },
+            { label: "Sin asignar",    value: "3", sub: "Requieren ajustador", path: "/siniestros" },
+            { label: "En proceso",     value: "4", sub: "Ajustador en campo", path: "/siniestros" },
+            { label: "Cerrados hoy",   value: "1", sub: "Resueltos", path: "/siniestros" },
           ].map((k) => (
             <button
               key={k.label}
@@ -67,7 +67,7 @@ export function CabineroDashboard({ usuario }) {
             <p className="text-sm font-bold text-[#13193a]">Siniestros del día</p>
             <button
               onClick={() => navigate("/gaman/siniestros")}
-              className="text-xs text-blue-500 font-semibold hover:underline"
+              className="text-xs text-[#1447e6] font-semibold hover:underline"
             >
               Ver todos →
             </button>
@@ -87,7 +87,7 @@ export function CabineroDashboard({ usuario }) {
                 {ULTIMOS_SN.map((s, i) => (
                   <tr
                     key={i}
-                    className={`hover:bg-gray-50/60 transition-colors ${s.estatus === "Sin asignar" ? "bg-red-50/20" : ""}`}
+                    className="hover:bg-gray-50/60 transition-colors"
                   >
                     <td className="px-5 py-3 font-mono text-xs font-bold text-[#13193a]">{s.folio}</td>
                     <td className="px-5 py-3 text-xs font-semibold text-gray-700">{s.asegurado}</td>
@@ -96,8 +96,8 @@ export function CabineroDashboard({ usuario }) {
                       {s.ajustador ? (
                         <span className="text-gray-700 font-medium">{s.ajustador}</span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 text-red-500 font-bold text-[11px]">
-                          <span className="w-1 h-1 rounded-full bg-red-500 animate-pulse" />
+                        <span className="inline-flex items-center gap-1 text-amber-700 font-bold text-[11px]">
+                          <span className="w-1 h-1 rounded-full bg-amber-500 animate-pulse" />
                           Sin asignar
                         </span>
                       )}
@@ -152,9 +152,9 @@ export function CabineroDashboard({ usuario }) {
             <div className="space-y-2.5">
               {[
                 { tipo: "Colisión",        n: 28, pct: 49, color: "#13193a" },
-                { tipo: "Daño a terceros", n: 12, pct: 21, color: "#3b82f6" },
-                { tipo: "Robo parcial",    n: 8,  pct: 14, color: "#d97706" },
-                { tipo: "Cristales",       n: 5,  pct: 9,  color: "#059669" },
+                { tipo: "Daño a terceros", n: 12, pct: 21, color: "#1447e6" },
+                { tipo: "Robo parcial",    n: 8,  pct: 14, color: "#3b82f6" },
+                { tipo: "Cristales",       n: 5,  pct: 9,  color: "#93c5fd" },
                 { tipo: "Otros",           n: 4,  pct: 7,  color: "#94a3b8" },
               ].map((t) => (
                 <div key={t.tipo} className="flex items-center gap-3">

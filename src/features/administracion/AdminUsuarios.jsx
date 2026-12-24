@@ -25,15 +25,8 @@ const ROLES_PERMITIDOS = [
   "ADMINISTRACION",
 ];
 
-const ROL_CLS = {
-  OPERADOR: "bg-blue-50    text-blue-700    border-blue-200",
-  ANALISTA: "bg-indigo-50  text-indigo-700  border-indigo-200",
-  ADMINISTRACION: "bg-purple-50  text-purple-700  border-purple-200",
-  CABINERO_SINIESTROS: "bg-emerald-50 text-emerald-700 border-emerald-200",
-  AJUSTADOR: "bg-teal-50    text-teal-700    border-teal-200",
-  SUPERVISOR_SINIESTROS: "bg-amber-50   text-amber-700   border-amber-200",
-  VENTAS: "bg-orange-50  text-orange-700  border-orange-200",
-};
+// El rol es una categoría, no un estado: va en gris (manual, sección 11).
+const ROL_CLS = "bg-gray-50 text-gray-700 border-gray-200";
 
 const ROL_DESC = {
   ADMINISTRACION: "Acceso total al sistema.",
@@ -56,7 +49,6 @@ function ModalVerUsuario({ usuario, onClose }) {
   const [verPass, setVerPass] = useState(false);
   const u = usuario;
   const rolNombre = u.roles?.nombre ?? "";
-  const cls = ROL_CLS[rolNombre] ?? "bg-gray-100 text-gray-500 border-gray-200";
   const fecha = u.created_at
     ? new Date(u.created_at).toLocaleDateString("es-MX", {
         day: "2-digit",
@@ -102,7 +94,7 @@ function ModalVerUsuario({ usuario, onClose }) {
               {u.nombre} {u.apellido}
             </h2>
             <span
-              className={`inline-flex text-[10px] font-semibold px-2 py-0.5 rounded-full border ${cls} mt-0.5`}
+              className={`inline-flex text-[10px] font-semibold px-2 py-0.5 rounded-full border ${ROL_CLS} mt-0.5`}
             >
               {formatRol(rolNombre)}
             </span>
@@ -392,7 +384,7 @@ function ModalEditarUsuario({ usuario, onClose, onGuardar, roles, oficinas }) {
           )}
 
           {error && (
-            <div className="bg-red-50 border border-red-200 rounded-xl px-4 py-3">
+            <div className="bg-gray-50 border border-gray-200 rounded-xl px-4 py-3">
               <p className="text-sm text-red-600">{error}</p>
             </div>
           )}
@@ -625,7 +617,7 @@ function ModalUsuario({ onClose, onGuardar, roles, oficinas }) {
 
           {/* Error */}
           {error && (
-            <div className="bg-red-50 border border-red-200 rounded-xl px-4 py-3">
+            <div className="bg-gray-50 border border-gray-200 rounded-xl px-4 py-3">
               <p className="text-sm text-red-600">{error}</p>
             </div>
           )}
@@ -860,15 +852,14 @@ export default function AdminUsuarios() {
           const cnt = usuarios.filter(
             (u) => u.roles?.nombre === r && u.activo,
           ).length;
-          const cls = ROL_CLS[r] ?? "bg-gray-100 text-gray-600 border-gray-200";
           return (
             <button
               key={r}
               onClick={() => setFiltroRol(r === filtroRol ? "Todos" : r)}
-              className={`${cls} border rounded-xl p-3 text-left hover:shadow-sm transition-all ${filtroRol === r ? "ring-2 ring-offset-1 ring-current/30" : ""}`}
+              className={`bg-white border rounded-xl p-3 text-left hover:shadow-sm transition-all ${filtroRol === r ? "border-[#13193a] ring-2 ring-[#13193a]/10" : "border-gray-200"}`}
             >
-              <p className="text-xl font-bold">{cnt}</p>
-              <p className="text-[10px] font-semibold mt-0.5 leading-tight">
+              <p className="text-xl font-bold text-[#13193a]">{cnt}</p>
+              <p className="text-[10px] font-semibold text-gray-500 mt-0.5 leading-tight">
                 {formatRol(r)}
               </p>
             </button>
@@ -966,9 +957,6 @@ export default function AdminUsuarios() {
                 ) : (
                   paginadosU.map((u) => {
                     const rolNombre = u.roles?.nombre ?? "";
-                    const cls =
-                      ROL_CLS[rolNombre] ??
-                      "bg-gray-100 text-gray-500 border-gray-200";
                     const fecha = u.created_at
                       ? new Date(u.created_at).toLocaleDateString("es-MX")
                       : "—";
@@ -1000,7 +988,7 @@ export default function AdminUsuarios() {
                         {/* Rol */}
                         <td className="px-5 py-1">
                           <span
-                            className={`inline-flex text-[11px] font-semibold px-2.5 py-1 rounded-full border ${cls}`}
+                            className={`inline-flex text-[11px] font-semibold px-2.5 py-1 rounded-full border ${ROL_CLS}`}
                           >
                             {formatRol(rolNombre)}
                           </span>
@@ -1019,7 +1007,7 @@ export default function AdminUsuarios() {
                         <td className="px-5 py-1">
                           <button
                             onClick={() => toggleActivo(u)}
-                            className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${u.activo ? "bg-emerald-500" : "bg-gray-200"}`}
+                            className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${u.activo ? "bg-[#1447e6]" : "bg-gray-200"}`}
                           >
                             <span
                               className={`inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform ${u.activo ? "translate-x-4.5" : "translate-x-0.5"}`}

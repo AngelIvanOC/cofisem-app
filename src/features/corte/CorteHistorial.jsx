@@ -126,7 +126,7 @@ export default function CorteHistorial({ usuario }) {
       </div>
 
       {errorMsg && (
-        <div className="bg-red-50 border border-red-200 rounded-xl px-4 py-3 text-sm text-red-700 flex items-center justify-between">
+        <div className="bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm text-red-700 flex items-center justify-between">
           {errorMsg}
           <button onClick={() => setErrorMsg(null)} className="text-red-400 hover:text-red-600 ml-3">✕</button>
         </div>
@@ -178,7 +178,7 @@ export default function CorteHistorial({ usuario }) {
                 {f.label}
                 {f.k === "REGRESADO" && regresadosCount > 0 && (
                   <span
-                    className={`ml-1.5 text-[10px] font-bold px-1.5 py-0.5 rounded-full ${filtro === f.k ? "bg-white/20" : "bg-red-100 text-red-700"}`}
+                    className={`ml-1.5 text-[10px] font-bold px-1.5 py-0.5 rounded-full ${filtro === f.k ? "bg-white/20" : "bg-red-50 text-red-700"}`}
                   >
                     {regresadosCount}
                   </span>
@@ -229,7 +229,7 @@ export default function CorteHistorial({ usuario }) {
                           </span>
                         )}
                         {e.cerrado && e.cierre_incompleto && (
-                          <span className="inline-flex items-center text-[11px] font-semibold px-2.5 py-1 rounded-full border bg-amber-100 text-amber-800 border-amber-200">
+                          <span className="inline-flex items-center text-[11px] font-semibold px-2.5 py-1 rounded-full border bg-amber-50 text-amber-700 border-amber-200">
                             ⚠ Cerrado incompleto
                           </span>
                         )}
@@ -246,7 +246,7 @@ export default function CorteHistorial({ usuario }) {
                         <p className="text-[10px] text-gray-400">pólizas</p>
                       </div>
                       <div className="text-right">
-                        <p className="text-sm font-bold text-emerald-700 tabular-nums">{$(totalPrimerPago)}</p>
+                        <p className="text-sm font-bold text-[#13193a] tabular-nums">{$(totalPrimerPago)}</p>
                         <p className="text-[10px] text-gray-400">1er pago</p>
                       </div>
                       <Link
@@ -261,7 +261,7 @@ export default function CorteHistorial({ usuario }) {
                   {(e.notas_admin || e.observaciones || e.nota_operador_cierre || faltaComprobante) && (
                     <div className="mt-3 pt-3 border-t border-gray-50 space-y-2">
                       {e.observaciones && (
-                        <p className="text-xs text-red-700 bg-red-50 border border-red-100 rounded-lg px-3 py-2">
+                        <p className="text-xs text-red-700 bg-gray-50 border border-gray-200 rounded-lg px-3 py-2">
                           <strong>Motivo del regreso:</strong> {e.observaciones}
                         </p>
                       )}
@@ -271,19 +271,19 @@ export default function CorteHistorial({ usuario }) {
                         </p>
                       )}
                       {e.nota_operador_cierre && (
-                        <p className="text-xs text-amber-700 bg-amber-50 border border-amber-100 rounded-lg px-3 py-2">
+                        <p className="text-xs text-amber-700 bg-gray-50 border border-gray-200 rounded-lg px-3 py-2">
                           <strong>{e.cierre_incompleto ? "Tu nota al cerrar incompleto:" : "Tus observaciones del corte:"}</strong> {e.nota_operador_cierre}
                         </p>
                       )}
                       {faltaComprobante && (
-                        <div className="flex items-center justify-between gap-3 bg-red-50 border border-red-100 rounded-lg px-3 py-2">
+                        <div className="flex items-center justify-between gap-3 bg-gray-50 border border-gray-200 rounded-lg px-3 py-2">
                           <p className="text-xs text-red-700 flex items-center gap-1.5">
                             <Banknote className="w-3.5 h-3.5 shrink-0" />
                             Elegiste depósito para este corte pero falta subir el comprobante.
                           </p>
                           <Link
                             to={`/corte?fecha=${e.fecha_corte}`}
-                            className="shrink-0 px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-[11px] font-bold transition-all"
+                            className="shrink-0 px-3 py-1.5 rounded-lg bg-[#1447e6] hover:bg-[#0f36b3] text-white text-[11px] font-bold transition-all"
                           >
                             Subir comprobante
                           </Link>

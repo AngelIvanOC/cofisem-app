@@ -99,7 +99,7 @@ const COBERTURAS = [
     tipo: "Carga y pickups",
     desc: "Seguro para pickups de carga y unidades de transporte de mercancía, con coberturas adaptadas a tu negocio.",
     tag: "Comercial",
-    tagColor: "bg-purple-50 text-purple-700 border-purple-200",
+    tagColor: "bg-gray-50 text-gray-700 border-gray-200",
   },
 ];
 
@@ -244,7 +244,7 @@ export default function PaginaLanding() {
         {/* Fondo decorativo */}
         <div className="absolute inset-0 pointer-events-none overflow-hidden">
           <div className="absolute -top-40 -right-40 w-[700px] h-[700px] rounded-full bg-blue-600/6 blur-3xl" />
-          <div className="absolute bottom-0 -left-40 w-[500px] h-[500px] rounded-full bg-indigo-600/6 blur-3xl" />
+          <div className="absolute bottom-0 -left-40 w-[500px] h-[500px] rounded-full bg-blue-600/6 blur-3xl" />
           <div
             className="absolute inset-0"
             style={{
@@ -265,7 +265,7 @@ export default function PaginaLanding() {
             <h1 className="text-4xl lg:text-5xl font-bold text-white leading-tight mb-5">
               Tu protección,
               <br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-indigo-400">
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-blue-300">
                 nuestra prioridad
               </span>
             </h1>

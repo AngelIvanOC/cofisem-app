@@ -255,7 +255,7 @@ export default function PagosOperador({ usuario }) {
       </div>
 
       {errorMsg && (
-        <div className="bg-red-50 border border-red-200 rounded-xl px-4 py-3 text-sm text-red-700 flex items-center justify-between">
+        <div className="bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm text-red-700 flex items-center justify-between">
           {errorMsg}
           <button
             onClick={() => setErrorMsg(null)}
@@ -292,7 +292,7 @@ export default function PagosOperador({ usuario }) {
                 {f.label}
                 {f.k === "PENDIENTE" && pendientesCount > 0 && (
                   <span
-                    className={`ml-1.5 text-[10px] font-bold px-1.5 py-0.5 rounded-full ${filtro === f.k ? "bg-white/20" : "bg-amber-100 text-amber-700"}`}
+                    className={`ml-1.5 text-[10px] font-bold px-1.5 py-0.5 rounded-full ${filtro === f.k ? "bg-white/20" : "bg-amber-50 text-amber-700"}`}
                   >
                     {pendientesCount}
                   </span>
@@ -363,14 +363,14 @@ export default function PagosOperador({ usuario }) {
                       <div className="flex items-center justify-end flex-wrap gap-x-3 tabular-nums">
                         <span className="text-gray-400 whitespace-nowrap">
                           Recibido{" "}
-                          <strong className="text-emerald-700">{$(g.recibido)}</strong>
+                          <strong className="text-[#13193a]">{$(g.recibido)}</strong>
                         </span>
                         {g.cancelada ? (
                           <span className="text-gray-400 font-semibold">Cancelada</span>
                         ) : g.porCobrar > 0 ? (
                           <span className="text-gray-400 whitespace-nowrap">
                             Por cobrar{" "}
-                            <strong className="text-amber-700">{$(g.porCobrar)}</strong>
+                            <strong className="text-[#13193a]">{$(g.porCobrar)}</strong>
                           </span>
                         ) : (
                           <span className="text-emerald-600 font-semibold">Al corriente</span>
@@ -437,7 +437,7 @@ export default function PagosOperador({ usuario }) {
                           </span>
                         </div>
                       </td>
-                      <td className="px-4 py-2 text-right font-semibold text-emerald-700">
+                      <td className="px-4 py-2 text-right font-semibold text-[#13193a]">
                         {$(g.recibido)}
                       </td>
                       <td className="px-4 py-2 text-right">
@@ -446,7 +446,7 @@ export default function PagosOperador({ usuario }) {
                             Cancelada
                           </span>
                         ) : g.porCobrar > 0 ? (
-                          <span className="font-bold text-amber-700">
+                          <span className="font-bold text-[#13193a]">
                             {$(g.porCobrar)}
                           </span>
                         ) : (
@@ -696,7 +696,7 @@ function ModalCuotasPoliza({
                       <button
                         type="button"
                         onClick={() => onMarcarRecibido(c)}
-                        className="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-[11px] font-bold whitespace-nowrap"
+                        className="px-3 py-1.5 rounded-lg bg-[#1447e6] hover:bg-[#0f36b3] text-white text-[11px] font-bold whitespace-nowrap"
                       >
                         Registrar cobro
                       </button>
@@ -715,7 +715,7 @@ function ModalCuotasPoliza({
                             type="button"
                             onClick={() => onMarcarRecibido(c)}
                             title="Corregir folio, monto o forma de pago de este cobro"
-                            className="px-3 py-1.5 rounded-lg border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-[11px] font-bold whitespace-nowrap"
+                            className="px-3 py-1.5 rounded-lg border border-gray-200 bg-white hover:bg-gray-50 text-[#1447e6] text-[11px] font-bold whitespace-nowrap"
                           >
                             Editar cobro
                           </button>
@@ -740,7 +740,7 @@ function ModalCuotasPoliza({
                               <button
                                 type="button"
                                 onClick={() => onMarcarRecibido(c)}
-                                className="px-3 py-1.5 rounded-lg bg-orange-500 hover:bg-orange-600 text-white text-[11px] font-bold whitespace-nowrap"
+                                className="px-3 py-1.5 rounded-lg bg-[#1447e6] hover:bg-[#0f36b3] text-white text-[11px] font-bold whitespace-nowrap"
                               >
                                 Completar pago
                               </button>
@@ -778,7 +778,7 @@ function ModalCuotasPoliza({
                                       onAdelantar(c);
                                       setConfirmandoAdelantoId(null);
                                     }}
-                                    className="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold whitespace-nowrap"
+                                    className="px-2.5 py-1 rounded-lg bg-[#1447e6] hover:bg-[#0f36b3] text-white text-[11px] font-bold whitespace-nowrap"
                                   >
                                     Sí, adelantar
                                   </button>
@@ -796,7 +796,7 @@ function ModalCuotasPoliza({
                                 <button
                                   type="button"
                                   onClick={() => setConfirmandoAdelantoId(c.id)}
-                                  className="px-3 py-1.5 rounded-lg border border-blue-200 bg-blue-50 hover:bg-blue-100 text-blue-700 text-[11px] font-bold whitespace-nowrap"
+                                  className="px-3 py-1.5 rounded-lg border border-gray-200 bg-white hover:bg-gray-50 text-[#1447e6] text-[11px] font-bold whitespace-nowrap"
                                   title="Traer esta cuota al corte de hoy para cobrarla antes de su fecha"
                                 >
                                   Adelantar
@@ -805,7 +805,7 @@ function ModalCuotasPoliza({
                             <button
                               type="button"
                               onClick={() => onMarcarRecibido(c)}
-                              className="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-[11px] font-bold whitespace-nowrap"
+                              className="px-3 py-1.5 rounded-lg bg-[#1447e6] hover:bg-[#0f36b3] text-white text-[11px] font-bold whitespace-nowrap"
                             >
                               {c.num_cuota === 1
                                 ? "Poner al corriente"
@@ -821,7 +821,7 @@ function ModalCuotasPoliza({
                             type="button"
                             onClick={() => onMarcarRecibido(c)}
                             title="Corregir monto, forma de pago o fecha de este cobro"
-                            className="px-3 py-1.5 rounded-lg border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-[11px] font-bold whitespace-nowrap"
+                            className="px-3 py-1.5 rounded-lg border border-gray-200 bg-white hover:bg-gray-50 text-[#1447e6] text-[11px] font-bold whitespace-nowrap"
                           >
                             Editar cobro
                           </button>
@@ -910,7 +910,7 @@ function ModalAdjuntarArchivo({ row, usuario, onClose, onSaved }) {
 
         <div className="p-4 sm:p-6 space-y-4">
           {error && (
-            <div className="bg-red-50 border border-red-200 rounded-xl px-4 py-2.5 text-xs font-semibold text-red-700">
+            <div className="bg-gray-50 border border-gray-200 rounded-xl px-4 py-2.5 text-xs font-semibold text-red-700">
               {error}
             </div>
           )}

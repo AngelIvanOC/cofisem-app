@@ -1486,14 +1486,14 @@ function PanelEstadoCuenta({ tab }) {
               <div className="w-px h-8 bg-gray-200 shrink-0" />
               <button
                 onClick={tab === "primas" ? exportarExcelPrimas : exportarExcel}
-                className="flex items-center gap-2 px-4 py-2 rounded-xl border border-green-600 text-green-700 text-sm font-medium hover:bg-green-50 transition-all"
+                className="flex items-center gap-2 px-4 py-2 rounded-xl border border-gray-200 bg-white text-gray-700 text-sm font-medium hover:bg-gray-50 transition-all"
               >
                 <Download className="w-4 h-4" />
                 Exportar Excel
               </button>
               <button
                 onClick={tab === "primas" ? exportarPDFPrimas : exportarPDF}
-                className="flex items-center gap-2 px-4 py-2 rounded-xl border border-red-500 text-red-600 text-sm font-medium hover:bg-red-50 transition-all"
+                className="flex items-center gap-2 px-4 py-2 rounded-xl border border-gray-200 bg-white text-gray-700 text-sm font-medium hover:bg-gray-50 transition-all"
               >
                 <Printer className="w-4 h-4" />
                 Exportar PDF
@@ -1585,7 +1585,7 @@ function PanelEstadoCuenta({ tab }) {
                   datos.map((o, i) => (
                     <tr
                       key={i}
-                      className={i % 2 === 0 ? "bg-white" : "bg-slate-50"}
+                      className={i % 2 === 0 ? "bg-white" : "bg-gray-50"}
                     >
                       <td
                         className={`${CL_BORDER} px-4 py-2 font-medium text-gray-700`}
@@ -1679,13 +1679,15 @@ function PanelEstadoCuenta({ tab }) {
                     colSpan={4}
                     className="px-4 py-2.5 text-right font-bold text-gray-800 bg-white"
                   >
+                    {mesPagado && (
+                      <span className="mr-2 text-[11px] font-semibold px-2 py-0.5 rounded-full border bg-emerald-50 text-emerald-700 border-emerald-200">
+                        Pagado
+                      </span>
+                    )}
                     TOTAL + IVA
                   </td>
                   <td
-                    className={`${CL_BORDER} px-3 py-2.5 text-center font-bold text-white ${
-                      mesPagado ? "bg-emerald-600" : "bg-[#13193a]"
-                    }`}
-                    title={mesPagado ? "Mes pagado por completo" : undefined}
+                    className={`${CL_BORDER} px-3 py-2.5 text-center font-bold text-white bg-[#13193a]`}
                   >
                     {fmt$(totalConIva)}
                   </td>

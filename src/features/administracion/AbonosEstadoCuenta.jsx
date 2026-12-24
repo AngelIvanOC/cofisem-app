@@ -197,7 +197,7 @@ export default function AbonosEstadoCuenta({ anio, mes, total, onAbonadoChange }
 
         <div className="mt-2.5 h-1 rounded-full bg-gray-100 overflow-hidden">
           <div
-            className={`h-full rounded-full transition-all duration-500 ${pagado ? "bg-emerald-500" : "bg-[#2d3d6b]"}`}
+            className="h-full rounded-full transition-all duration-500 bg-[#1447e6]"
             style={{ width: `${pct}%` }}
           />
         </div>

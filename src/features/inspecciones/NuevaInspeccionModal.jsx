@@ -156,7 +156,7 @@ export default function NuevaInspeccionModal({ onClose, onCreada }) {
         ) : (
           <form onSubmit={guardar} className="p-4 sm:p-6 space-y-4">
             {error && (
-              <div className="bg-red-50 border border-red-200 rounded-xl px-4 py-3 text-sm text-red-700">{error}</div>
+              <div className="bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm text-red-700">{error}</div>
             )}
 
             <div>
@@ -330,7 +330,7 @@ function ResultadoCreacion({ resultado, copiado, onCopiar, onClose }) {
 
       <div
         className={`flex items-start gap-2 rounded-xl px-4 py-3 text-xs ${
-          resultado.correo?.enviado ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700"
+          resultado.correo?.enviado ? "bg-gray-50 text-emerald-700" : "bg-gray-50 text-amber-700"
         }`}
       >
         <Mail className="w-4 h-4 shrink-0 mt-0.5" />
@@ -358,7 +358,7 @@ function ResultadoCreacion({ resultado, copiado, onCopiar, onClose }) {
             href={wa}
             target="_blank"
             rel="noreferrer"
-            className="flex-1 px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-bold flex items-center justify-center gap-2 hover:bg-emerald-700"
+            className="flex-1 px-4 py-2.5 rounded-xl bg-[#1447e6] text-white text-sm font-bold flex items-center justify-center gap-2 hover:bg-[#0f36b3]"
           >
             <MessageCircle className="w-4 h-4" /> Enviar por WhatsApp
           </a>

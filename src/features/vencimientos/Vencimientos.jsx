@@ -172,10 +172,10 @@ export default function Vencimientos({ usuario, soloOficina = false }) {
       {/* Métricas */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         {[
-          { label: "Total del mes", value: polizas.length, Icon: Calendar, num: "text-[#13193a]", ico: "text-[#13193a]/60", est: "Todos" },
-          { label: "Vencen esta semana", value: nEstaSemana, Icon: Clock, num: "text-amber-500", ico: "text-amber-400", est: "Todos" },
-          { label: "Próximas", value: nProximas, Icon: CheckCircle2, num: "text-emerald-600", ico: "text-emerald-500", est: "Todos" },
-          { label: "Ya vencidas", value: nVencidas, Icon: AlertTriangle, num: "text-red-500", ico: "text-red-400", est: "VENCIDA" },
+          { label: "Total del mes", value: polizas.length, Icon: Calendar, ico: "text-[#13193a]/60", est: "Todos" },
+          { label: "Vencen esta semana", value: nEstaSemana, Icon: Clock, ico: "text-amber-400", est: "Todos" },
+          { label: "Próximas", value: nProximas, Icon: CheckCircle2, ico: "text-emerald-500", est: "Todos" },
+          { label: "Ya vencidas", value: nVencidas, Icon: AlertTriangle, ico: "text-red-400", est: "VENCIDA" },
         ].map((m) => (
           <button
             key={m.label}
@@ -183,10 +183,10 @@ export default function Vencimientos({ usuario, soloOficina = false }) {
             className="bg-white border border-gray-100 rounded-2xl p-4 text-left hover:shadow-sm transition-all"
           >
             <div className="flex items-start justify-between mb-1">
-              <p className={`text-2xl font-bold tabular-nums ${m.num}`}>{m.value}</p>
+              <p className="text-2xl font-bold tabular-nums text-[#13193a]">{m.value}</p>
               <m.Icon className={`w-5 h-5 ${m.ico} mt-0.5 shrink-0`} />
             </div>
-            <p className={`text-xs font-semibold ${m.num}`}>{m.label}</p>
+            <p className="text-xs font-semibold text-gray-500">{m.label}</p>
           </button>
         ))}
       </div>
@@ -251,7 +251,7 @@ export default function Vencimientos({ usuario, soloOficina = false }) {
             {!soloOficina && filtradas.length > 0 && (
               <button
                 onClick={exportarExcel}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-green-600 text-green-700 text-xs font-medium hover:bg-green-50 transition-all"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-gray-200 bg-white text-gray-700 text-xs font-medium hover:bg-gray-50 transition-all"
               >
                 <Download className="w-3.5 h-3.5" />
                 Excel

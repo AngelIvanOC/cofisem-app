@@ -94,9 +94,9 @@ export default function Siniestros({ usuario }) {
           </p>
         </div>
         {sinAsignar > 0 && (
-          <div className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-red-50 border border-red-200">
-            <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse" />
-            <p className="text-xs font-bold text-red-700">
+          <div className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gray-50 border border-gray-200">
+            <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
+            <p className="text-xs font-bold text-amber-700">
               {sinAsignar} {sinAsignar === 1 ? "siniestro" : "siniestros"} sin
               ajustador
             </p>
@@ -185,7 +185,7 @@ export default function Siniestros({ usuario }) {
                   <tr
                     key={i}
                     onClick={() => setModalSiniestro(s)}
-                    className={`hover:bg-gray-50/60 transition-colors cursor-pointer ${!s.ajustador ? "bg-red-50/20" : ""}`}
+                    className="hover:bg-gray-50/60 transition-colors cursor-pointer"
                   >
                     <td className="px-5 py-3.5 font-mono text-xs font-bold text-[#13193a]">
                       {s.folio}
@@ -208,8 +208,8 @@ export default function Siniestros({ usuario }) {
                           {s.ajustador}
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1.5 text-red-600 font-bold">
-                          <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse shrink-0" />
+                        <span className="inline-flex items-center gap-1.5 text-amber-700 font-bold">
+                          <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse shrink-0" />
                           Sin asignar
                         </span>
                       )}
@@ -272,7 +272,7 @@ export default function Siniestros({ usuario }) {
                           <button
                             onClick={() => setModalSiniestro(s)}
                             title="Asignar ajustador"
-                            className="w-7 h-7 rounded-lg text-red-300 hover:text-red-600 hover:bg-red-50 flex items-center justify-center transition-colors"
+                            className="w-7 h-7 rounded-lg text-gray-300 hover:text-[#13193a] hover:bg-gray-100 flex items-center justify-center transition-colors"
                           >
                             <svg
                               className="w-4 h-4"

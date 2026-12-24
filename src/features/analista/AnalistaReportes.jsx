@@ -63,18 +63,12 @@ function BarChart({ data, valueKey, labelKey, color = "#13193a" }) {
   );
 }
 
-function KPI({ label, value, sub, accent = "blue" }) {
-  const colors = {
-    blue:    "bg-blue-50   text-blue-700",
-    emerald: "bg-emerald-50 text-emerald-700",
-    amber:   "bg-amber-50  text-amber-700",
-    red:     "bg-red-50    text-red-600",
-  };
+function KPI({ label, value, sub }) {
   return (
-    <div className={`${colors[accent]} rounded-2xl p-4`}>
-      <p className="text-2xl font-bold tabular-nums">{value}</p>
-      <p className="text-xs font-semibold mt-0.5 opacity-90">{label}</p>
-      {sub && <p className="text-[11px] opacity-60 mt-0.5">{sub}</p>}
+    <div className="bg-white border border-gray-200 rounded-2xl p-4">
+      <p className="text-2xl font-bold tabular-nums text-[#13193a]">{value}</p>
+      <p className="text-xs font-semibold mt-0.5 text-gray-500">{label}</p>
+      {sub && <p className="text-[11px] text-gray-400 mt-0.5">{sub}</p>}
     </div>
   );
 }
@@ -205,10 +199,10 @@ export default function AnalistaReportes() {
           <div className="p-5 space-y-5">
             {/* KPIs */}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-              <KPI label="Pólizas emitidas"  value={totalPolizas}                                          accent="blue"    sub={filtroPeriodo}/>
-              <KPI label="Prima neta total"   value={`$${totalPrimaNeta.toLocaleString("es-MX")}`}         accent="emerald" sub="Sin IVA"/>
-              <KPI label="Total vales"        value={`$${totalVales.toLocaleString("es-MX")}`}              accent="amber"/>
-              <KPI label="Total general"      value={`$${totalGeneral.toLocaleString("es-MX")}`}            accent="blue"    sub="Con derechos e IVA"/>
+              <KPI label="Pólizas emitidas"  value={totalPolizas}                                             sub={filtroPeriodo}/>
+              <KPI label="Prima neta total"   value={`$${totalPrimaNeta.toLocaleString("es-MX")}`}         sub="Sin IVA"/>
+              <KPI label="Total vales"        value={`$${totalVales.toLocaleString("es-MX")}`}             />
+              <KPI label="Total general"      value={`$${totalGeneral.toLocaleString("es-MX")}`}               sub="Con derechos e IVA"/>
             </div>
 
             {/* Gráfica por oficina */}
@@ -239,7 +233,7 @@ export default function AnalistaReportes() {
                       <td className="px-4 py-3 text-xs font-bold text-[#13193a] tabular-nums">{d.polizas}</td>
                       <td className="px-4 py-3 text-xs font-semibold text-gray-700 tabular-nums">${d.primaNeta.toLocaleString("es-MX")}</td>
                       <td className="px-4 py-3 text-xs text-gray-500 tabular-nums">${d.vales.toLocaleString("es-MX")}</td>
-                      <td className="px-4 py-3 text-xs font-bold text-emerald-700 tabular-nums">${d.total.toLocaleString("es-MX")}</td>
+                      <td className="px-4 py-3 text-xs font-bold text-[#13193a] tabular-nums">${d.total.toLocaleString("es-MX")}</td>
                     </tr>
                   ))}
                   {/* Totales */}
@@ -248,7 +242,7 @@ export default function AnalistaReportes() {
                     <td className="px-4 py-3 text-xs text-[#13193a] tabular-nums">{totalPolizas}</td>
                     <td className="px-4 py-3 text-xs text-[#13193a] tabular-nums">${totalPrimaNeta.toLocaleString("es-MX")}</td>
                     <td className="px-4 py-3 text-xs text-[#13193a] tabular-nums">${totalVales.toLocaleString("es-MX")}</td>
-                    <td className="px-4 py-3 text-xs text-emerald-700 tabular-nums">${totalGeneral.toLocaleString("es-MX")}</td>
+                    <td className="px-4 py-3 text-xs text-[#13193a] tabular-nums">${totalGeneral.toLocaleString("es-MX")}</td>
                   </tr>
                 </tbody>
               </table>
@@ -262,7 +256,7 @@ export default function AnalistaReportes() {
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-2">
               <KPI label="Vencen en 7 días"  value={vencimientosFiltrados.filter(v=>v.dias<=7).length}  accent="red"/>
               <KPI label="Vencen en 15 días" value={vencimientosFiltrados.filter(v=>v.dias<=15).length} accent="amber"/>
-              <KPI label="Vencen en 30 días" value={vencimientosFiltrados.length}                        accent="blue"/>
+              <KPI label="Vencen en 30 días" value={vencimientosFiltrados.length}                       />
               <KPI label="Prima en riesgo"   value={`$${vencimientosFiltrados.reduce((s,v)=>s+v.prima,0).toLocaleString("es-MX")}`} accent="emerald"/>
             </div>
             <div className="overflow-x-auto rounded-2xl border border-gray-100">
@@ -282,17 +276,17 @@ export default function AnalistaReportes() {
                       <td className="px-4 py-3 text-xs text-gray-500 max-w-28 truncate">{v.oficina}</td>
                       <td className="px-4 py-3 text-xs text-gray-500">{v.vendedor}</td>
                       <td className="px-4 py-3 text-xs text-gray-500 max-w-36 truncate">{v.cobertura}</td>
-                      <td className="px-4 py-3 text-xs font-bold text-emerald-700">${v.prima.toLocaleString("es-MX")}</td>
+                      <td className="px-4 py-3 text-xs font-bold text-[#13193a]">${v.prima.toLocaleString("es-MX")}</td>
                       <td className="px-4 py-3 text-xs text-gray-500">{v.vence}</td>
                       <td className="px-4 py-3">
                         <span className={`inline-flex text-[11px] font-bold px-2.5 py-1 rounded-full border ${
                           v.dias <= 3  ? "bg-red-50    text-red-600    border-red-200"    :
-                          v.dias <= 7  ? "bg-orange-50 text-orange-700 border-orange-200" :
+                          v.dias <= 7  ? "bg-amber-50 text-amber-700 border-amber-200" :
                                          "bg-amber-50  text-amber-700  border-amber-200"
                         }`}>{v.dias} días</span>
                       </td>
                       <td className="px-4 py-3">
-                        <button className="text-xs text-blue-600 font-semibold hover:underline whitespace-nowrap">Renovar →</button>
+                        <button className="text-xs text-[#1447e6] font-semibold hover:underline whitespace-nowrap">Renovar →</button>
                       </td>
                     </tr>
                   ))}
@@ -306,8 +300,8 @@ export default function AnalistaReportes() {
         {tab === "cobros" && (
           <div className="p-5 space-y-4">
             <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 mb-2">
-              <KPI label="Cobros del período" value={cobrosFiltrados.length}                                                          accent="blue"/>
-              <KPI label="Total cobrado"       value={`$${totalCobros.toLocaleString("es-MX", {minimumFractionDigits:2})}`}            accent="emerald"/>
+              <KPI label="Cobros del período" value={cobrosFiltrados.length}                                                         />
+              <KPI label="Total cobrado"       value={`$${totalCobros.toLocaleString("es-MX", {minimumFractionDigits:2})}`}           />
               <KPI label="Efectivo"            value={`$${cobrosFiltrados.filter(c=>c.forma==="Efectivo").reduce((s,c)=>s+c.monto,0).toLocaleString("es-MX", {minimumFractionDigits:2})}`} accent="amber"/>
             </div>
             <div className="overflow-x-auto rounded-2xl border border-gray-100">
@@ -327,7 +321,7 @@ export default function AnalistaReportes() {
                       <td className="px-4 py-3 text-xs text-gray-500 max-w-28 truncate">{c.oficina}</td>
                       <td className="px-4 py-3 text-xs text-gray-500">{c.vendedor}</td>
                       <td className="px-4 py-3 text-xs text-center text-gray-500">{c.cuota}</td>
-                      <td className="px-4 py-3 text-xs font-bold text-emerald-700">${c.monto.toFixed(2)}</td>
+                      <td className="px-4 py-3 text-xs font-bold text-[#13193a]">${c.monto.toFixed(2)}</td>
                       <td className="px-4 py-3 text-xs text-gray-500">{c.fecha}</td>
                       <td className="px-4 py-3">
                         <span className="text-[11px] font-semibold px-2 py-0.5 rounded-lg bg-gray-100 text-gray-600">{c.forma}</span>
@@ -337,7 +331,7 @@ export default function AnalistaReportes() {
                   ))}
                   <tr className="bg-gray-50 font-bold border-t-2 border-gray-200">
                     <td colSpan={5} className="px-4 py-3 text-xs text-[#13193a]">TOTAL</td>
-                    <td className="px-4 py-3 text-xs font-bold text-emerald-700">${totalCobros.toFixed(2)}</td>
+                    <td className="px-4 py-3 text-xs font-bold text-[#13193a]">${totalCobros.toFixed(2)}</td>
                     <td colSpan={3}/>
                   </tr>
                 </tbody>
@@ -369,7 +363,7 @@ export default function AnalistaReportes() {
                           OFICINAS.find(of => of !== "Todas" && of.includes(o.label)) ?? o.label
                         }</td>
                         <td className="px-4 py-3 text-xs font-bold text-[#13193a] tabular-nums text-right">{o.polizas}</td>
-                        <td className="px-4 py-3 text-xs font-bold text-emerald-700 tabular-nums text-right">${o.total.toLocaleString("es-MX")}</td>
+                        <td className="px-4 py-3 text-xs font-bold text-[#13193a] tabular-nums text-right">${o.total.toLocaleString("es-MX")}</td>
                         <td className="px-4 py-3 text-right">
                           <div className="flex items-center gap-2 justify-end">
                             <div className="w-16 bg-gray-100 rounded-full h-1.5">

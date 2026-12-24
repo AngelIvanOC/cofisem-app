@@ -282,7 +282,7 @@ function CardLesionado({ id, idx, datos, onDatos, onEliminar, hospitales, expand
         )}
 
         <button type="button" onClick={onToggleExpandir}
-          className="w-full py-3 rounded-xl bg-emerald-50 text-emerald-700 text-sm font-bold hover:bg-emerald-100 transition-all flex items-center justify-center gap-2">
+          className="w-full py-3 rounded-xl bg-white border border-gray-200 text-[#13193a] text-sm font-bold hover:bg-gray-50 transition-all flex items-center justify-center gap-2">
           <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="3">
             <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
           </svg>

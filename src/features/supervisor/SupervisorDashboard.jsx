@@ -24,11 +24,7 @@ function CargaBar({ activos, max }) {
           key={i}
           className={`h-1.5 flex-1 rounded-full ${
             i < activos
-              ? activos === max
-                ? "bg-red-500"
-                : activos >= max - 1
-                  ? "bg-amber-500"
-                  : "bg-blue-500"
+              ? "bg-[#1447e6]"
               : "bg-gray-200"
           }`}
         />
@@ -148,22 +144,18 @@ export function SupervisorDashboard({ usuario }) {
         {/* KPIs */}
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
           {[
-            { label: "Activos hoy",         value: activos.length,    accent: "#3b82f6", path: "/gaman/siniestros" },
-            { label: "Sin asignar",         value: sinAsignar.length, accent: "#ef4444", path: "/gaman/siniestros" },
-            { label: "Pend. de arribo",     value: pendArribo.length, accent: "#d97706", path: "/gaman/siniestros" },
-            { label: "Asistencia jurídica", value: "-",                accent: "#8b5cf6", path: "/gaman/siniestros" },
-            { label: "Cerrados hoy",        value: "-",                accent: "#059669", path: "/gaman/siniestros" },
-            { label: "Tiempo prom.",        value: tiempoPromGlobal,   accent: "#13193a", path: "/gaman/reportes-siniestros" },
+            { label: "Activos hoy",         value: activos.length, path: "/gaman/siniestros" },
+            { label: "Sin asignar",         value: sinAsignar.length, path: "/gaman/siniestros" },
+            { label: "Pend. de arribo",     value: pendArribo.length, path: "/gaman/siniestros" },
+            { label: "Asistencia jurídica", value: "-", path: "/gaman/siniestros" },
+            { label: "Cerrados hoy",        value: "-", path: "/gaman/siniestros" },
+            { label: "Tiempo prom.",        value: tiempoPromGlobal, path: "/gaman/reportes-siniestros" },
           ].map((k) => (
             <button
               key={k.label}
               onClick={() => navigate(k.path)}
               className="bg-white rounded-2xl border border-gray-100 p-3.5 text-left hover:shadow-md hover:border-gray-200 transition-all"
             >
-              <div
-                className="w-6 h-0.5 rounded-full mb-2.5"
-                style={{ background: k.accent }}
-              />
               <p className="text-2xl font-black text-[#13193a] tabular-nums">
                 {k.value}
               </p>
@@ -179,7 +171,7 @@ export function SupervisorDashboard({ usuario }) {
           {/* Alertas — 2/5 */}
           <div className="lg:col-span-2 bg-white rounded-2xl border border-gray-100 overflow-hidden">
             <div className="flex items-center gap-2 px-5 py-4 border-b border-gray-50">
-              <span className={`w-2 h-2 rounded-full ${alertas.length ? "bg-red-500 animate-pulse" : "bg-gray-300"}`} />
+              <span className={`w-2 h-2 rounded-full ${alertas.length ? "bg-amber-500 animate-pulse" : "bg-gray-300"}`} />
               <p className="text-sm font-bold text-[#13193a]">
                 Sin ajustador asignado
               </p>
@@ -196,7 +188,7 @@ export function SupervisorDashboard({ usuario }) {
                     onClick={() => navigate("/gaman/siniestros")}
                     className="w-full flex items-start gap-3 px-5 py-4 text-left hover:bg-gray-50/70 transition-colors group"
                   >
-                    <span className="w-2 h-2 rounded-full shrink-0 mt-0.5 bg-red-500" />
+                    <span className="w-2 h-2 rounded-full shrink-0 mt-0.5 bg-amber-500" />
                     <div className="flex-1">
                       <p className="text-xs font-semibold text-gray-800 leading-snug">
                         {s.folio} sin ajustador asignado
@@ -240,7 +232,7 @@ export function SupervisorDashboard({ usuario }) {
               </p>
               <button
                 onClick={() => navigate("/gaman/ajustadores")}
-                className="text-xs text-blue-500 font-semibold hover:underline"
+                className="text-xs text-[#1447e6] font-semibold hover:underline"
               >
                 Ver detalle
               </button>
@@ -259,7 +251,7 @@ export function SupervisorDashboard({ usuario }) {
                       className="flex items-center gap-4 px-5 py-3.5"
                     >
                       <div
-                        className={`w-9 h-9 rounded-xl flex items-center justify-center text-xs font-bold text-white shrink-0 ${lleno ? "bg-red-500" : aj.activos === 0 ? "bg-gray-400" : "bg-[#13193a]"}`}
+                        className={`w-9 h-9 rounded-xl flex items-center justify-center text-xs font-bold text-white shrink-0 ${aj.activos === 0 ? "bg-gray-400" : "bg-[#13193a]"}`}
                       >
                         {aj.nombre
                           .split(" ")
@@ -273,7 +265,7 @@ export function SupervisorDashboard({ usuario }) {
                             {aj.nombre}
                           </p>
                           <span
-                            className={`text-[11px] font-bold ${lleno ? "text-red-600" : aj.activos === 0 ? "text-gray-400" : "text-blue-600"}`}
+                            className={`text-[11px] font-bold ${lleno ? "text-red-600" : aj.activos === 0 ? "text-gray-400" : "text-[#13193a]"}`}
                           >
                             {aj.activos}/{MAX_ACTIVOS}
                           </span>
@@ -306,7 +298,7 @@ export function SupervisorDashboard({ usuario }) {
                   <div key={t.tipo} className="flex items-center gap-3">
                     <div
                       className="w-2 h-2 rounded-full shrink-0"
-                      style={{ background: ["#13193a", "#3b82f6", "#ef4444", "#d97706", "#059669", "#8b5cf6"][i % 6] }}
+                      style={{ background: ["#13193a", "#1447e6", "#3b82f6", "#93c5fd", "#6b7280", "#d1d5db"][i % 6] }}
                     />
                     <p className="text-xs text-gray-700 flex-1">{t.tipo}</p>
                     <div className="w-28 h-1.5 bg-gray-100 rounded-full overflow-hidden">
@@ -314,7 +306,7 @@ export function SupervisorDashboard({ usuario }) {
                         className="h-full rounded-full"
                         style={{
                           width: `${(t.n / maxTipo) * 100}%`,
-                          background: ["#13193a", "#3b82f6", "#ef4444", "#d97706", "#059669", "#8b5cf6"][i % 6],
+                          background: ["#13193a", "#1447e6", "#3b82f6", "#93c5fd", "#6b7280", "#d1d5db"][i % 6],
                         }}
                       />
                     </div>
@@ -334,18 +326,17 @@ export function SupervisorDashboard({ usuario }) {
             </p>
             <div className="grid grid-cols-2 gap-3 mb-4">
               {[
-                { label: "Total cerrados", value: String(cerrados.length), color: "#059669" },
-                { label: "Casos jurídicos", value: "-", color: "#8b5cf6" },
-                { label: "Tiempo promedio", value: tiempoPromSemanal, color: "#13193a" },
-                { label: "Satisfacción", value: satisfaccion, color: "#d97706" },
+                { label: "Total cerrados", value: String(cerrados.length) },
+                { label: "Casos jurídicos", value: "-" },
+                { label: "Tiempo promedio", value: tiempoPromSemanal },
+                { label: "Satisfacción", value: satisfaccion },
               ].map((f) => (
                 <div
                   key={f.label}
                   className="bg-gray-50 rounded-xl p-3 border border-gray-100"
                 >
                   <p
-                    className="text-lg font-black tabular-nums"
-                    style={{ color: f.color }}
+                    className="text-lg font-black text-[#13193a] tabular-nums"
                   >
                     {f.value}
                   </p>

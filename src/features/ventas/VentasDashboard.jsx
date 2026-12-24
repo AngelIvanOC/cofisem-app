@@ -212,28 +212,24 @@ export function VentasDashboard({ usuario }) {
               label: "Pólizas este mes",
               value: `${totalActual}`,
               sub: `+12 vs mes ant.`,
-              accent: "#059669",
               path: "/ventas-reportes",
             },
             {
               label: "Prima neta total",
               value: `$${(TOP_VENDEDORES.reduce((s, v) => s + v.prima, 0) / 1000).toFixed(0)}k`,
               sub: "Todas las oficinas",
-              accent: "#13193a",
               path: "/ventas-reportes",
             },
             {
               label: "Cotizaciones pend.",
               value: `${COTIZACIONES_PEND.length}`,
               sub: "Por tramitar",
-              accent: "#d97706",
               path: "/ventas-cotizaciones",
             },
             {
               label: "Vendedores activos",
               value: "12",
               sub: "4 oficinas",
-              accent: "#3b82f6",
               path: "/ventas-vendedores",
             },
           ].map((k) => (
@@ -242,10 +238,6 @@ export function VentasDashboard({ usuario }) {
               onClick={() => navigate(k.path)}
               className="bg-white rounded-2xl border border-gray-100 p-4 text-left hover:shadow-md hover:border-gray-200 transition-all"
             >
-              <div
-                className="w-6 h-0.5 rounded-full mb-2.5"
-                style={{ background: k.accent }}
-              />
               <p className="text-2xl font-black text-[#13193a] tabular-nums">
                 {k.value}
               </p>
@@ -267,7 +259,7 @@ export function VentasDashboard({ usuario }) {
               </p>
               <button
                 onClick={() => navigate("/gaman/ventas-vendedores")}
-                className="text-xs text-blue-500 font-semibold hover:underline"
+                className="text-xs text-[#1447e6] font-semibold hover:underline"
               >
                 Ver detalle
               </button>
@@ -308,7 +300,7 @@ export function VentasDashboard({ usuario }) {
                       </div>
                       <div className="h-1.5 bg-gray-100 rounded-full overflow-hidden">
                         <div
-                          className={`h-full rounded-full transition-all duration-700 ${pct >= 100 ? "bg-emerald-500" : pct >= 80 ? "bg-blue-500" : pct >= 50 ? "bg-amber-500" : "bg-red-400"}`}
+                          className="h-full rounded-full transition-all duration-700 bg-[#1447e6]"
                           style={{ width: `${Math.min(pct, 100)}%` }}
                         />
                       </div>
@@ -338,7 +330,7 @@ export function VentasDashboard({ usuario }) {
               <p className="text-sm font-bold text-[#13193a]">
                 Cotizaciones por tramitar
               </p>
-              <span className="text-[10px] font-bold bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full">
+              <span className="text-[10px] font-bold bg-amber-50 text-amber-700 px-2 py-0.5 rounded-full">
                 {COTIZACIONES_PEND.length}
               </span>
             </div>
@@ -350,7 +342,7 @@ export function VentasDashboard({ usuario }) {
                       {c.id}
                     </p>
                     <span
-                      className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${c.diasRest <= 2 ? "bg-red-100 text-red-700" : "bg-amber-100 text-amber-700"}`}
+                      className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${c.diasRest <= 2 ? "bg-red-50 text-red-700" : "bg-amber-50 text-amber-700"}`}
                     >
                       {c.diasRest === 0 ? "¡Hoy!" : `${c.diasRest}d`}
                     </span>
@@ -362,7 +354,7 @@ export function VentasDashboard({ usuario }) {
                     <p className="text-[10px] text-gray-400 truncate">
                       {c.cobertura}
                     </p>
-                    <p className="text-[10px] font-bold text-emerald-700 shrink-0 ml-2">
+                    <p className="text-[10px] font-bold text-[#13193a] shrink-0 ml-2">
                       ${c.prima.toFixed(0)}
                     </p>
                   </div>
@@ -394,10 +386,10 @@ export function VentasDashboard({ usuario }) {
                   cob: "TAXI BÁSICA PAGOS 2700",
                   n: 21,
                   pct: 26,
-                  color: "#3b82f6",
+                  color: "#1447e6",
                 },
-                { cob: "SERV. PÚB. 50/50", n: 18, pct: 22, color: "#d97706" },
-                { cob: "APP (UBER/DIDI)", n: 10, pct: 12, color: "#059669" },
+                { cob: "SERV. PÚB. 50/50", n: 18, pct: 22, color: "#3b82f6" },
+                { cob: "APP (UBER/DIDI)", n: 10, pct: 12, color: "#93c5fd" },
               ].map((c) => (
                 <div key={c.cob} className="flex items-center gap-3">
                   <div

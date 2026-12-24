@@ -201,17 +201,17 @@ function PanelNA({ siniestro, datos, onDatos }) {
       <div className="p-4 space-y-4">
 
         {/* Resumen del vehículo */}
-        <div className="bg-blue-50/60 rounded-xl p-3 border border-blue-100 flex items-start gap-3">
-          <div className="w-8 h-8 rounded-lg bg-blue-100 flex items-center justify-center shrink-0 mt-0.5">
-            <svg className="w-4 h-4 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+        <div className="bg-gray-50 rounded-xl p-3 border border-gray-200 flex items-start gap-3">
+          <div className="w-8 h-8 rounded-lg bg-gray-100 flex items-center justify-center shrink-0 mt-0.5">
+            <svg className="w-4 h-4 text-[#13193a]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
               <path strokeLinecap="round" strokeLinejoin="round" d="M9 17a2 2 0 11-4 0 2 2 0 014 0zM19 17a2 2 0 11-4 0 2 2 0 014 0z"/>
               <path strokeLinecap="round" strokeLinejoin="round" d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1m-6-1a1 1 0 001 1h1M5 17a2 2 0 104 0m-4 0a2 2 0 114 0m6 0a2 2 0 104 0m-4 0a2 2 0 114 0"/>
             </svg>
           </div>
           <div className="flex-1 min-w-0">
-            <p className="text-xs font-bold text-blue-800">{v.marca} {v.modelo} {v.anio}{v.color ? ` · ${v.color}` : ""}</p>
-            {v.placas && <p className="text-[11px] text-blue-600 mt-0.5">Placas: {v.placas}</p>}
-            {v.serie  && <p className="text-[11px] text-blue-500">Serie: {v.serie}</p>}
+            <p className="text-xs font-bold text-[#13193a]">{v.marca} {v.modelo} {v.anio}{v.color ? ` · ${v.color}` : ""}</p>
+            {v.placas && <p className="text-[11px] text-gray-500 mt-0.5">Placas: {v.placas}</p>}
+            {v.serie  && <p className="text-[11px] text-gray-500">Serie: {v.serie}</p>}
           </div>
           <span className="text-[9px] font-bold text-blue-500 bg-blue-100 px-1.5 py-0.5 rounded-full uppercase tracking-wide shrink-0">Sistema</span>
         </div>

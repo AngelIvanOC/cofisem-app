@@ -335,7 +335,7 @@ export default function PolizasAdmin() {
       </div>
 
       {errorMsg && (
-        <div className="bg-red-50 border border-red-200 rounded-lg px-4 py-2.5 text-sm text-red-700">{errorMsg}</div>
+        <div className="bg-gray-50 border border-gray-200 rounded-lg px-4 py-2.5 text-sm text-red-700">{errorMsg}</div>
       )}
 
       <div className={`grid gap-3 items-start ${sel ? "xl:grid-cols-[minmax(0,1fr)_420px]" : ""}`}>

@@ -43,9 +43,9 @@ export default function ListaSiniestros({ onAtender }) {
   const enProceso = siniestros.filter((s) => s.estatus === "En proceso").length;
 
   const METRICAS = [
-    { label: "Activos",      value: total,     color: "text-[#13193a]", bg: "bg-[#13193a]/8" },
-    { label: "Pend. arribo", value: pendArr,   color: "text-amber-600", bg: "bg-amber-50"    },
-    { label: "En proceso",   value: enProceso, color: "text-blue-600",  bg: "bg-blue-50"     },
+    { label: "Activos",      value: total },
+    { label: "Pend. arribo", value: pendArr },
+    { label: "En proceso",   value: enProceso },
   ];
 
   return (
@@ -55,8 +55,8 @@ export default function ListaSiniestros({ onAtender }) {
         <h1 className="text-xl font-bold text-[#13193a]">Siniestros Asignados</h1>
         <div className="flex gap-2 mt-3">
           {METRICAS.map((m) => (
-            <div key={m.label} className={`flex-1 rounded-xl p-3 ${m.bg}`}>
-              <p className={`text-2xl font-bold ${m.color}`}>{m.value}</p>
+            <div key={m.label} className="flex-1 rounded-xl p-3 bg-gray-50 border border-gray-200">
+              <p className="text-2xl font-bold text-[#13193a]">{m.value}</p>
               <p className="text-[10px] text-gray-500 font-medium leading-tight mt-0.5">{m.label}</p>
             </div>
           ))}
@@ -94,7 +94,7 @@ export default function ListaSiniestros({ onAtender }) {
 
         {/* Error */}
         {!loading && error && (
-          <div className="rounded-2xl bg-red-50 border border-red-100 p-4 text-center">
+          <div className="rounded-2xl bg-gray-50 border border-gray-200 p-4 text-center">
             <p className="text-sm font-semibold text-red-600">No se pudieron cargar los siniestros</p>
             <p className="text-xs text-red-400 mt-1">{error}</p>
           </div>
@@ -153,8 +153,8 @@ export default function ListaSiniestros({ onAtender }) {
               <div className="mb-2">
                 {tieneUbic ? (
                   <a href={mapsUrl} target="_blank" rel="noopener noreferrer"
-                    className="flex items-center gap-1.5 text-xs text-blue-600 font-semibold">
-                    <div className="w-6 h-6 rounded-lg bg-blue-50 flex items-center justify-center shrink-0">
+                    className="flex items-center gap-1.5 text-xs text-[#1447e6] font-semibold">
+                    <div className="w-6 h-6 rounded-lg bg-gray-100 flex items-center justify-center shrink-0">
                       <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
                         <path strokeLinecap="round" strokeLinejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" />
                         <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" />
@@ -164,13 +164,13 @@ export default function ListaSiniestros({ onAtender }) {
                   </a>
                 ) : s.telefono ? (
                   <a href={`tel:${s.telefono}`} className="flex items-center gap-1.5 text-xs font-semibold">
-                    <div className="w-6 h-6 rounded-lg bg-amber-50 flex items-center justify-center shrink-0">
-                      <svg className="w-3.5 h-3.5 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+                    <div className="w-6 h-6 rounded-lg bg-gray-100 flex items-center justify-center shrink-0">
+                      <svg className="w-3.5 h-3.5 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
                         <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 6.338c0-.552.196-1.078.548-1.48l.818-.888a1.5 1.5 0 012.26.093l1.84 2.305a1.5 1.5 0 01-.043 1.925l-.655.755a.75.75 0 00-.119.845 11.228 11.228 0 005.26 5.26.75.75 0 00.845-.118l.755-.655a1.5 1.5 0 011.925-.043l2.305 1.84a1.5 1.5 0 01.093 2.26l-.888.818a2.25 2.25 0 01-1.48.548c-6.623 0-12-5.377-12-12z" />
                       </svg>
                     </div>
                     <div>
-                      <p className="text-amber-600">{s.telefono}</p>
+                      <p className="text-gray-600">{s.telefono}</p>
                       <p className="text-[10px] text-gray-400 font-normal">Sin ubicación registrada</p>
                     </div>
                   </a>

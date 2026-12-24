@@ -466,7 +466,7 @@ export default function RegistrarCobroModal({
 
         <form onSubmit={guardar} className="p-4 sm:p-6 space-y-4">
           {error && (
-            <div className="bg-red-50 border border-red-200 rounded-xl px-4 py-2.5 text-xs font-semibold text-red-700 flex items-center justify-between">
+            <div className="bg-gray-50 border border-gray-200 rounded-xl px-4 py-2.5 text-xs font-semibold text-red-700 flex items-center justify-between">
               {error}
               <button
                 type="button"
@@ -482,7 +482,7 @@ export default function RegistrarCobroModal({
             <div
               className={`rounded-xl border px-4 py-3 flex items-start gap-2 text-[11px] ${
                 gaman && !gaman.recibido
-                  ? "bg-amber-50 border-amber-200 text-amber-800"
+                  ? "bg-gray-50 border-gray-200 text-amber-700"
                   : "bg-gray-50 border-gray-100 text-gray-500"
               }`}
             >
@@ -739,7 +739,7 @@ export default function RegistrarCobroModal({
               </div>
             )}
             {!esEdicion && perdidaAbierto && (
-              <div className="rounded-xl border border-red-200 bg-red-50/60 p-4 space-y-3">
+              <div className="rounded-xl border border-gray-200 bg-gray-50 p-4 space-y-3">
                 <p className="text-xs font-bold text-red-700">
                   Esto da por perdida TODA la póliza ({p.numero_poliza || "—"}),
                   no solo esta cuota — ya no se podrá registrar ningún cobro de

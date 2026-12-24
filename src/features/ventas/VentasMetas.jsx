@@ -137,18 +137,8 @@ const DIAS_MES = 31;
 const PROYECCION_FACTOR = DIAS_MES / DIA_HOY;
 
 // ── Termómetro vertical ───────────────────────────────────────
-function Termometro({ pct, color, label, height = 120 }) {
+function Termometro({ pct, label, height = 120 }) {
   const pctClamped = Math.min(Math.max(pct, 0), 100);
-  const bgFill =
-    color === "emerald"
-      ? "#10b981"
-      : color === "blue"
-        ? "#3b82f6"
-        : color === "amber"
-          ? "#f59e0b"
-          : color === "red"
-            ? "#ef4444"
-            : "#13193a";
   return (
     <div className="flex flex-col items-center gap-1.5">
       <p className="text-[11px] font-bold text-gray-700 tabular-nums">{pct}%</p>
@@ -158,7 +148,7 @@ function Termometro({ pct, color, label, height = 120 }) {
         {/* Relleno */}
         <div
           className="absolute bottom-0 left-0 right-0 rounded-full transition-all duration-700"
-          style={{ height: `${pctClamped}%`, background: bgFill }}
+          style={{ height: `${pctClamped}%`, background: "#1447e6" }}
         />
         {/* Línea de meta */}
         <div
@@ -177,15 +167,6 @@ function Termometro({ pct, color, label, height = 120 }) {
 function BarraAvance({ actual, meta, showProyeccion = true }) {
   const pct = Math.round((actual / meta) * 100);
   const proyecc = Math.round(((actual * PROYECCION_FACTOR) / meta) * 100);
-  const color =
-    pct >= 100
-      ? "bg-emerald-500"
-      : pct >= 80
-        ? "bg-blue-500"
-        : pct >= 50
-          ? "bg-amber-500"
-          : "bg-red-500";
-
   return (
     <div className="space-y-1">
       <div className="flex justify-between text-[11px]">
@@ -215,7 +196,7 @@ function BarraAvance({ actual, meta, showProyeccion = true }) {
         )}
         {/* Actual */}
         <div
-          className={`absolute top-0 left-0 h-full rounded-full transition-all duration-700 ${color}`}
+          className="absolute top-0 left-0 h-full rounded-full transition-all duration-700 bg-[#1447e6]"
           style={{ width: `${Math.min(pct, 100)}%` }}
         />
       </div>
@@ -343,21 +324,11 @@ export default function VentasMetas() {
           <div className="flex items-end gap-4">
             <Termometro
               pct={pctGlobal}
-              color={
-                pctGlobal >= 100
-                  ? "emerald"
-                  : pctGlobal >= 80
-                    ? "blue"
-                    : pctGlobal >= 50
-                      ? "amber"
-                      : "red"
-              }
               label="Actual"
               height={140}
             />
             <Termometro
               pct={Math.min(proyecGlobal, 150)}
-              color="blue"
               label="Proyect."
               height={140}
             />
@@ -374,7 +345,7 @@ export default function VentasMetas() {
               <span className="font-bold text-[#13193a]">{actTotal}</span> de{" "}
               <span className="font-bold">{metaTotal}</span> pólizas · Prima
               neta:{" "}
-              <span className="font-bold text-emerald-700">
+              <span className="font-bold text-[#13193a]">
                 $
                 {todasOfs
                   .reduce((s, o) => s + o.primaNeta, 0)
@@ -414,20 +385,11 @@ export default function VentasMetas() {
           <div className="flex items-end gap-4 border-l border-gray-100 pl-6">
             {todasOfs.map((o) => {
               const p = Math.round((o.actual / o.meta) * 100);
-              const c =
-                p >= 100
-                  ? "emerald"
-                  : p >= 80
-                    ? "blue"
-                    : p >= 50
-                      ? "amber"
-                      : "red";
               const ab = o.nombre.split(" ").pop().slice(0, 6);
               return (
                 <Termometro
                   key={o.nombre}
                   pct={p}
-                  color={c}
                   label={ab}
                   height={90}
                 />
@@ -466,7 +428,7 @@ export default function VentasMetas() {
                     <p className="text-lg font-black text-[#13193a] tabular-nums">
                       {pct}%
                     </p>
-                    <p className="text-[11px] text-emerald-600 font-semibold">
+                    <p className="text-[11px] text-gray-500 font-semibold">
                       ${(o.primaNeta / 1000).toFixed(0)}k prima
                     </p>
                   </div>
@@ -530,7 +492,7 @@ export default function VentasMetas() {
                             <p className="text-sm font-black text-[#13193a]">
                               {vPct}%
                             </p>
-                            <p className="text-[11px] text-emerald-600">
+                            <p className="text-[11px] text-gray-500">
                               ${(v.primaNeta / 1000).toFixed(0)}k
                             </p>
                           </div>
@@ -618,7 +580,7 @@ export default function VentasMetas() {
                           <div className="space-y-0.5">
                             <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
                               <div
-                                className={`h-2 rounded-full ${pct >= 100 ? "bg-emerald-500" : pct >= 80 ? "bg-blue-500" : pct >= 50 ? "bg-amber-500" : "bg-red-500"}`}
+                                className="h-2 rounded-full bg-[#1447e6]"
                                 style={{ width: `${Math.min(pct, 100)}%` }}
                               />
                             </div>
@@ -627,7 +589,7 @@ export default function VentasMetas() {
                             </p>
                           </div>
                         </td>
-                        <td className="px-4 py-3.5 text-xs font-bold text-emerald-700 tabular-nums">
+                        <td className="px-4 py-3.5 text-xs font-bold text-[#13193a] tabular-nums">
                           ${v.primaNeta.toLocaleString("es-MX")}
                         </td>
                         <td className="px-4 py-3.5 w-28">

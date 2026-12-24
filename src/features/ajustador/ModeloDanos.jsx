@@ -312,7 +312,7 @@ export default function ModeloDanos3D() {
 
       {/* Lista de daños ──────────────────────────────────────────────────── */}
       {zonasDanadas.length > 0 && (
-        <div className="bg-red-50 border border-red-100 rounded-xl p-3 space-y-2">
+        <div className="bg-gray-50 border border-gray-200 rounded-xl p-3 space-y-2">
           <p className="text-[11px] font-bold text-red-600 uppercase tracking-widest">
             {zonasDanadas.length} zona{zonasDanadas.length !== 1 ? "s" : ""} con daño
           </p>

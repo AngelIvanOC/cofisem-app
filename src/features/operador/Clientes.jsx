@@ -103,7 +103,7 @@ export default function Clientes({ usuario }) {
       </div>
 
       {error && (
-        <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-xl text-sm text-red-700">{error}</div>
+        <div className="mb-4 p-3 bg-gray-50 border border-gray-200 rounded-xl text-sm text-red-700">{error}</div>
       )}
 
       <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">

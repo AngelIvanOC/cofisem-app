@@ -234,7 +234,7 @@ export default function PagosAnalista({ usuario }) {
       </div>
 
       {errorMsg && (
-        <div className="bg-red-50 border border-red-200 rounded-xl px-4 py-3 text-sm text-red-700 flex items-center justify-between">
+        <div className="bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm text-red-700 flex items-center justify-between">
           {errorMsg}
           <button onClick={() => setErrorMsg(null)} className="text-red-400 hover:text-red-600 ml-3">✕</button>
         </div>
@@ -242,13 +242,13 @@ export default function PagosAnalista({ usuario }) {
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-4">
         {[
-          { label: "Por aplicar", value: porAplicar.length, sub: $(montoPorAplicar), cls: "text-blue-600" },
-          { label: "Pendientes", value: pendientesCount, sub: "aún no llega el pago", cls: "text-amber-600" },
-          { label: "Aplicados", value: aplicadosCount, sub: "confirmados", cls: "text-emerald-600" },
-          { label: "Total cuotas", value: totalCuotas, sub: "en el sistema", cls: "text-[#1447e6]" },
+          { label: "Por aplicar", value: porAplicar.length, sub: $(montoPorAplicar) },
+          { label: "Pendientes", value: pendientesCount, sub: "aún no llega el pago" },
+          { label: "Aplicados", value: aplicadosCount, sub: "confirmados" },
+          { label: "Total cuotas", value: totalCuotas, sub: "en el sistema" },
         ].map((k) => (
           <div key={k.label} className="bg-white rounded-2xl border border-gray-100 p-3 sm:p-4 min-w-0">
-            <p className={`text-xl sm:text-2xl font-black tabular-nums ${k.cls}`}>{k.value}</p>
+            <p className="text-xl sm:text-2xl font-black tabular-nums text-[#13193a]">{k.value}</p>
             <p className="text-xs font-semibold text-gray-600 mt-0.5">{k.label}</p>
             <p className="text-[11px] text-gray-400">{k.sub}</p>
           </div>
@@ -323,7 +323,7 @@ export default function PagosAnalista({ usuario }) {
                       <span className="text-gray-400 font-semibold">Cancelada</span>
                     ) : g.montoPorAplicar > 0 ? (
                       <span className="text-gray-400 tabular-nums">
-                        Por aplicar <strong className="text-blue-700">{$(g.montoPorAplicar)}</strong>
+                        Por aplicar <strong className="text-[#13193a]">{$(g.montoPorAplicar)}</strong>
                       </span>
                     ) : (
                       <span className="text-gray-300">Nada por aplicar</span>
@@ -371,7 +371,7 @@ export default function PagosAnalista({ usuario }) {
                         {g.cancelada && !(p.cancelada && g.montoPorAplicar > 0) ? (
                           <span className="text-gray-400 font-semibold">Cancelada</span>
                         ) : g.montoPorAplicar > 0 ? (
-                          <span className="font-bold text-blue-700">{$(g.montoPorAplicar)}</span>
+                          <span className="font-bold text-[#13193a]">{$(g.montoPorAplicar)}</span>
                         ) : (
                           <span className="text-gray-300">—</span>
                         )}
@@ -496,7 +496,7 @@ function ModalCuotasPoliza({ grupo, onClose, onVerComprobante, onAplicar, aplica
                         type="button"
                         onClick={() => onAplicar(c)}
                         disabled={aplicandoId === c.id}
-                        className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold disabled:opacity-50 whitespace-nowrap"
+                        className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#1447e6] hover:bg-[#0f36b3] text-white text-[11px] font-bold disabled:opacity-50 whitespace-nowrap"
                       >
                         {aplicandoId === c.id ? <Loader2 className="w-3 h-3 animate-spin" /> : "Aplicar"}
                       </button>

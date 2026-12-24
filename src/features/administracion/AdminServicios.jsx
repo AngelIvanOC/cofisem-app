@@ -23,12 +23,8 @@ const TIPOS_SERVICIO = [
   { id: "legal",    label: "Legal / Jurídico" },
 ];
 
-const TIPO_CLS = {
-  taller:   "bg-blue-50   text-blue-700   border-blue-200",
-  grua:     "bg-amber-50  text-amber-700  border-amber-200",
-  hospital: "bg-rose-50   text-rose-700   border-rose-200",
-  legal:    "bg-purple-50 text-purple-700 border-purple-200",
-};
+// El tipo es una categoría, no un estado: va en gris (manual, sección 11).
+const TIPO_CLS = "bg-gray-50 text-gray-700 border-gray-200";
 
 const tipoLabel = (id) => TIPOS_SERVICIO.find((t) => t.id === id)?.label ?? id;
 
@@ -132,7 +128,7 @@ function ModalProveedor({ proveedor, onClose, onGuardar }) {
           </div>
 
           {error && (
-            <div className="bg-red-50 border border-red-200 rounded-xl px-4 py-3">
+            <div className="bg-gray-50 border border-gray-200 rounded-xl px-4 py-3">
               <p className="text-sm text-red-600">{error}</p>
             </div>
           )}
@@ -227,12 +223,11 @@ export default function AdminServicios() {
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
         {TIPOS_SERVICIO.map((t) => {
           const cnt = servicios.filter((s) => s.tipo === t.id && s.activo).length;
-          const cls = TIPO_CLS[t.id];
           return (
             <button key={t.id} onClick={() => setFiltroTipo(t.id === filtroTipo ? "Todos" : t.id)}
-              className={`${cls} border rounded-xl p-3 text-left hover:shadow-sm transition-all ${filtroTipo === t.id ? "ring-2 ring-offset-1 ring-current/30" : ""}`}>
-              <p className="text-xl font-bold">{cnt}</p>
-              <p className="text-[10px] font-semibold mt-0.5 leading-tight">{t.label}</p>
+              className={`bg-white border rounded-xl p-3 text-left hover:shadow-sm transition-all ${filtroTipo === t.id ? "border-[#13193a] ring-2 ring-[#13193a]/10" : "border-gray-200"}`}>
+              <p className="text-xl font-bold text-[#13193a]">{cnt}</p>
+              <p className="text-[10px] font-semibold text-gray-500 mt-0.5 leading-tight">{t.label}</p>
             </button>
           );
         })}
@@ -275,7 +270,7 @@ export default function AdminServicios() {
                 ) : paginated.map((s) => (
                   <tr key={s.id} className={`hover:bg-gray-50/60 transition-colors ${!s.activo ? "opacity-60" : ""}`}>
                     <td className="px-5 py-2.5">
-                      <span className={`inline-flex text-[11px] font-semibold px-2.5 py-1 rounded-full border ${TIPO_CLS[s.tipo] ?? "bg-gray-100 text-gray-500 border-gray-200"}`}>
+                      <span className={`inline-flex text-[11px] font-semibold px-2.5 py-1 rounded-full border ${TIPO_CLS}`}>
                         {tipoLabel(s.tipo)}
                       </span>
                     </td>
@@ -286,7 +281,7 @@ export default function AdminServicios() {
                     <td className="px-5 py-2.5 text-xs text-gray-500">{s.telefono || "—"}</td>
                     <td className="px-5 py-2.5">
                       <button onClick={() => toggleActivo(s)}
-                        className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${s.activo ? "bg-emerald-500" : "bg-gray-200"}`}>
+                        className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${s.activo ? "bg-[#1447e6]" : "bg-gray-200"}`}>
                         <span className={`inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform ${s.activo ? "translate-x-4.5" : "translate-x-0.5"}`} />
                       </button>
                     </td>

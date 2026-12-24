@@ -664,7 +664,7 @@ export default function Polizas({ usuario }) {
               >
                 Cotizaciones guardadas
                 {cotizaciones.length > 0 && (
-                  <span className="ml-1.5 bg-amber-100 text-amber-700 text-[10px] font-bold px-1.5 py-0.5 rounded-full">
+                  <span className="ml-1.5 bg-amber-50 text-amber-700 text-[10px] font-bold px-1.5 py-0.5 rounded-full">
                     {cotizaciones.length}
                   </span>
                 )}
@@ -678,7 +678,7 @@ export default function Polizas({ usuario }) {
               >
                 Subsecuentes y renovaciones
                 {subsecuentes.length > 0 && (
-                  <span className="ml-1.5 bg-blue-100 text-blue-700 text-[10px] font-bold px-1.5 py-0.5 rounded-full">
+                  <span className="ml-1.5 bg-blue-50 text-blue-700 text-[10px] font-bold px-1.5 py-0.5 rounded-full">
                     {subsecuentes.length}
                   </span>
                 )}
@@ -688,7 +688,7 @@ export default function Polizas({ usuario }) {
             {tab === "polizas" && (
               <>
                 {error && (
-                  <div className="m-4 p-3 bg-red-50 border border-red-200 rounded-xl text-sm text-red-700">
+                  <div className="m-4 p-3 bg-gray-50 border border-gray-200 rounded-xl text-sm text-red-700">
                     {error}
                   </div>
                 )}
@@ -823,7 +823,7 @@ export default function Polizas({ usuario }) {
                               {p.vendedores?.nombre}{" "}
                               {p.vendedores?.apellido || ""}
                             </td>
-                            <td className="px-4 py-1 text-xs font-bold text-emerald-700">
+                            <td className="px-4 py-1 text-xs font-bold text-[#13193a]">
                               {fmt$(p.coberturas?.prima_total)}
                             </td>
                             <td className="px-4 py-1 text-xs text-gray-500">
@@ -854,9 +854,9 @@ export default function Polizas({ usuario }) {
                                 </button>
                                 <button
                                   onClick={() => setEndosoPoliza(p)}
-                                  className="flex items-center gap-1 text-xs font-semibold text-amber-700 border border-amber-200 px-2.5 py-1.5 rounded-xl hover:bg-amber-50 transition-all whitespace-nowrap"
+                                  className="flex items-center gap-1 text-xs font-semibold text-[#13193a] border border-gray-200 px-2.5 py-1.5 rounded-xl hover:bg-gray-50 transition-all whitespace-nowrap"
                                 >
-                                  <Pencil className="w-3.5 h-3.5 text-amber-500" />
+                                  <Pencil className="w-3.5 h-3.5" />
                                   Endoso
                                 </button>
                                 {!["CANCELADA", "ANULADA"].includes(
@@ -865,7 +865,7 @@ export default function Polizas({ usuario }) {
                                   <button
                                     onClick={() => renovar(p)}
                                     disabled={renovandoId === p.id}
-                                    className="flex items-center gap-1 text-xs font-semibold text-emerald-700 border border-emerald-200 px-2.5 py-1.5 rounded-xl hover:bg-emerald-50 transition-all disabled:opacity-40 whitespace-nowrap"
+                                    className="flex items-center gap-1 text-xs font-semibold text-[#13193a] border border-gray-200 px-2.5 py-1.5 rounded-xl hover:bg-gray-50 transition-all disabled:opacity-40 whitespace-nowrap"
                                   >
                                     {renovandoId === p.id ? (
                                       <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -943,7 +943,7 @@ export default function Polizas({ usuario }) {
                           <td className="px-5 py-1 text-xs text-gray-500">
                             {c.forma_pago}
                           </td>
-                          <td className="px-5 py-1 text-xs font-bold text-emerald-700">
+                          <td className="px-5 py-1 text-xs font-bold text-[#13193a]">
                             {fmt$(c.coberturas?.prima_total)}
                           </td>
                           <td className="px-5 py-1 text-xs text-gray-400 whitespace-nowrap">
@@ -1027,8 +1027,8 @@ export default function Polizas({ usuario }) {
                             <span
                               className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
                                 s.estatus === "RENOVACION"
-                                  ? "bg-violet-100 text-violet-700"
-                                  : "bg-blue-100 text-blue-700"
+                                  ? "bg-gray-100 text-gray-600"
+                                  : "bg-blue-50 text-blue-700"
                               }`}
                             >
                               {s.estatus === "RENOVACION"
@@ -1055,7 +1055,7 @@ export default function Polizas({ usuario }) {
                             <div className="flex items-center gap-1.5">
                               <button
                                 onClick={() => continuarPendiente(s)}
-                                className="flex items-center gap-1.5 text-xs font-bold text-blue-600 border border-blue-200 px-3 py-1.5 rounded-xl hover:bg-blue-50 transition-all whitespace-nowrap"
+                                className="flex items-center gap-1.5 text-xs font-bold text-[#13193a] border border-gray-200 px-3 py-1.5 rounded-xl hover:bg-gray-50 transition-all whitespace-nowrap"
                               >
                                 <ClipboardList className="w-3.5 h-3.5" />
                                 Continuar

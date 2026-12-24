@@ -47,7 +47,7 @@ export default function AvisoPoliza({ busqueda, clase, inspeccionId = null, onEl
                 key={p.id}
                 type="button"
                 onClick={() => onElegir(p)}
-                className="px-2 py-0.5 rounded-md border border-amber-300 bg-white font-semibold hover:bg-amber-50"
+                className="px-2 py-0.5 rounded-md border border-gray-200 bg-white font-semibold hover:bg-gray-50"
               >
                 {p.aseguradora}
                 {p.asegurado_nombre && ` · ${p.asegurado_nombre}`}

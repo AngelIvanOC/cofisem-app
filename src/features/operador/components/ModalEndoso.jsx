@@ -293,8 +293,8 @@ export default function ModalEndoso({ poliza, usuario, onClose, onDone }) {
       >
         {/* Header */}
         <div className="flex items-center gap-3 px-6 py-4 border-b border-gray-100 sticky top-0 bg-white z-10">
-          <div className="w-9 h-9 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-center shrink-0">
-            <Pencil className="w-5 h-5 text-amber-600" />
+          <div className="w-9 h-9 rounded-xl bg-gray-100 flex items-center justify-center shrink-0">
+            <Pencil className="w-5 h-5 text-[#13193a]" />
           </div>
           <div className="flex-1">
             <h2 className="text-sm font-bold text-[#13193a]">Nuevo endoso</h2>
@@ -520,11 +520,11 @@ export default function ModalEndoso({ poliza, usuario, onClose, onDone }) {
 
             {/* Preview texto PDF */}
             {tipo && buildPreview() && (
-              <div className="bg-amber-50 border border-amber-200 rounded-xl px-4 py-3">
+              <div className="bg-gray-50 border border-gray-200 rounded-xl px-4 py-3">
                 <p className="text-[11px] font-bold text-amber-700 uppercase tracking-wide mb-1">
                   Vista previa — texto en el PDF
                 </p>
-                <p className="text-xs text-amber-900 font-mono leading-relaxed">
+                <p className="text-xs text-gray-700 font-mono leading-relaxed">
                   {buildPreview()}
                 </p>
               </div>

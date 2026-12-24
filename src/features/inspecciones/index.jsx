@@ -184,7 +184,7 @@ export default function Inspecciones({ usuario, rolNombre }) {
             disabled={!lista.length}
             className="whitespace-nowrap px-4 py-2.5 rounded-xl border border-gray-200 bg-white text-sm font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-40 flex items-center gap-2"
           >
-            <FileSpreadsheet className="w-4 h-4 text-emerald-600" /> Excel
+            <FileSpreadsheet className="w-4 h-4" /> Excel
           </button>
           {puedeCrear && (
             <button
@@ -198,7 +198,7 @@ export default function Inspecciones({ usuario, rolNombre }) {
       </div>
 
       {error && (
-        <div className="bg-red-50 border border-red-200 rounded-xl px-4 py-3 text-sm text-red-700 flex items-center justify-between">
+        <div className="bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm text-red-700 flex items-center justify-between">
           <span>{error}</span>
           <button onClick={() => setError(null)} className="text-red-400 hover:text-red-600 ml-3">✕</button>
         </div>
@@ -207,12 +207,12 @@ export default function Inspecciones({ usuario, rolNombre }) {
       {/* En el celular: 3 + 2 tarjetas compactas (sin huecos). */}
       <div className="grid grid-cols-6 lg:grid-cols-5 gap-2 sm:gap-3">
         {[
-          ["Total", kpis.total, "text-gray-800", ""],
-          ["Pendientes", kpis.pendiente, "text-amber-600", "pendiente"],
-          ["En proceso", kpis.en_proceso, "text-blue-600", "en_proceso"],
-          ["Inspeccionadas", kpis.inspeccionado, "text-emerald-600", "inspeccionado"],
-          ["Expiradas / canceladas", (kpis.expirado ?? 0) + (kpis.cancelado ?? 0), "text-gray-500", null],
-        ].map(([label, val, cls, est], i) => (
+          ["Total", kpis.total, ""],
+          ["Pendientes", kpis.pendiente, "pendiente"],
+          ["En proceso", kpis.en_proceso, "en_proceso"],
+          ["Inspeccionadas", kpis.inspeccionado, "inspeccionado"],
+          ["Expiradas / canceladas", (kpis.expirado ?? 0) + (kpis.cancelado ?? 0), null],
+        ].map(([label, val, est], i) => (
           <button
             key={label}
             disabled={est === null}
@@ -221,7 +221,7 @@ export default function Inspecciones({ usuario, rolNombre }) {
               est !== null && filtros.estatus === est && est !== "" ? "border-[#1447e6]" : "border-gray-100"
             }`}
           >
-            <p className={`text-xl sm:text-2xl font-black tabular-nums ${cls}`}>{val ?? 0}</p>
+            <p className="text-xl sm:text-2xl font-black tabular-nums text-[#13193a]">{val ?? 0}</p>
             <p className="text-[11px] sm:text-xs font-semibold text-gray-600 mt-0.5 truncate">{label}</p>
           </button>
         ))}

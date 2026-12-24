@@ -508,7 +508,7 @@ export default function ReporteComisiones() {
       </div>
 
       {errorMsg && (
-        <div className="bg-red-50 border border-red-200 rounded-xl px-4 py-3 text-sm text-red-700 flex items-center justify-between">
+        <div className="bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm text-red-700 flex items-center justify-between">
           {errorMsg}
           <button
             onClick={() => setErrorMsg(null)}
@@ -613,7 +613,7 @@ export default function ReporteComisiones() {
           ].map((k) => (
             <div
               key={k.label}
-              className="bg-[#fbfbfc] px-3 sm:px-5 py-2.5 flex flex-col items-start sm:flex-row sm:items-center justify-between gap-0.5 sm:gap-2 min-w-0"
+              className="bg-gray-50 px-3 sm:px-5 py-2.5 flex flex-col items-start sm:flex-row sm:items-center justify-between gap-0.5 sm:gap-2 min-w-0"
             >
               <span className="text-[11px] font-semibold text-gray-400 uppercase tracking-wide truncate">
                 {k.label}
@@ -631,7 +631,7 @@ export default function ReporteComisiones() {
       </div>
 
       {rangoInvalido ? (
-        <div className="bg-amber-50 border border-amber-200 rounded-xl px-4 py-3 text-sm text-amber-700">
+        <div className="bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm text-amber-700">
           La fecha "Desde" es posterior a "Hasta" — corrige el rango.
         </div>
       ) : loading ? (
@@ -701,7 +701,7 @@ function SelectorPeriodo({
         aria-expanded={abierto}
         className={`flex items-center gap-2 px-3 py-2 rounded-xl border text-sm transition-colors w-full xl:w-72 ${
           rangoInvalido
-            ? "border-red-300 bg-red-50"
+            ? "border-gray-200 bg-gray-50"
             : abierto
               ? "border-[#1447e6] ring-2 ring-[#1447e6]/15 bg-white"
               : "border-gray-200 bg-white hover:bg-gray-50"
@@ -776,7 +776,7 @@ function SelectorPeriodo({
                 type="button"
                 onClick={() => setAbierto(false)}
                 disabled={rangoInvalido}
-                className="w-full py-2 rounded-xl bg-[#1447e6] hover:bg-[#1239c4] text-white text-sm font-semibold disabled:opacity-40"
+                className="w-full py-2 rounded-xl bg-[#1447e6] hover:bg-[#0f36b3] text-white text-sm font-semibold disabled:opacity-40"
               >
                 Listo
               </button>
@@ -891,7 +891,7 @@ function TablaVendedor({ grupo }) {
                         ? "text-gray-400"
                         : f.comisionEstimada
                           ? "text-amber-600"
-                          : "text-emerald-700"
+                          : "text-gray-700"
                     }`}
                     title={f.informativa ? "Venta sin vendedor — solo informativo, no se paga" : undefined}
                   >
@@ -903,11 +903,11 @@ function TablaVendedor({ grupo }) {
                         SOLO INFORMATIVO
                       </span>
                     ) : f.porRevisar ? (
-                      <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-rose-100 text-rose-600">
+                      <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-red-50 text-red-700">
                         POR REVISAR
                       </span>
                     ) : f.comisionEstimada ? (
-                      <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-700">
+                      <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-amber-50 text-amber-700">
                         AÚN NO CAPTURADO
                       </span>
                     ) : f.comisionFecha ? (
@@ -931,7 +931,7 @@ function TablaVendedor({ grupo }) {
               <td className={td} />
               <td className={`${td} text-right`}>{$(totales.gastos)}</td>
               <td className={`${td} text-right`}>{$(totales.impuesto)}</td>
-              <td className={`${td} text-right ${informativo ? "text-gray-400" : "text-emerald-700"}`}>
+              <td className={`${td} text-right ${informativo ? "text-gray-400" : "text-gray-700"}`}>
                 {$(totales.neto)}
               </td>
               <td className={td} />

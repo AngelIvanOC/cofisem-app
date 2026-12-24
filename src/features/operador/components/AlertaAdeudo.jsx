@@ -21,7 +21,7 @@ export default function AlertaAdeudo({ adeudos, liberacion, solicitando, revisan
 
   if (liberacion?.estatus === "LIBERADA") {
     return (
-      <div className="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 flex items-start gap-3">
+      <div className="rounded-2xl border border-gray-200 bg-gray-50 px-4 py-3 flex items-start gap-3">
         <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
         <div className="text-xs text-emerald-800">
           <p className="font-bold">Administración liberó esta emisión</p>
@@ -38,18 +38,18 @@ export default function AlertaAdeudo({ adeudos, liberacion, solicitando, revisan
   const pendiente = liberacion?.estatus === "SOLICITADA";
 
   return (
-    <div className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3">
+    <div className="rounded-2xl border border-gray-200 bg-gray-50 px-4 py-3">
       <div className="flex items-start gap-3">
         <AlertOctagon className="w-5 h-5 text-red-600 shrink-0 mt-0.5" />
         <div className="flex-1 min-w-0">
-          <p className="text-sm font-bold text-red-800">
+          <p className="text-sm font-bold text-red-700">
             Debe {fmtMoneda(totalAdeudo(adeudos))} de pólizas anteriores
           </p>
-          <p className="text-xs text-red-700 mt-0.5">
+          <p className="text-xs text-gray-600 mt-0.5">
             No se puede emitir hasta que pague o Administración libere esta póliza.
           </p>
 
-          <div className="mt-2 divide-y divide-red-100 rounded-xl bg-white/70 border border-red-100">
+          <div className="mt-2 divide-y divide-gray-100 rounded-xl bg-white border border-gray-200">
             {adeudos.map((a) => (
               <div key={a.poliza_id} className="px-3 py-2 flex items-center justify-between gap-3 text-xs">
                 <div className="min-w-0">
@@ -70,7 +70,7 @@ export default function AlertaAdeudo({ adeudos, liberacion, solicitando, revisan
 
           <div className="mt-3 flex flex-wrap items-center gap-2">
             {pendiente ? (
-              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-700 bg-amber-100 px-3 py-1.5 rounded-xl">
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-700 bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-xl">
                 <Clock className="w-3.5 h-3.5" />
                 Liberación solicitada — esperando a Administración
               </span>
@@ -79,7 +79,7 @@ export default function AlertaAdeudo({ adeudos, liberacion, solicitando, revisan
                 type="button"
                 onClick={onSolicitar}
                 disabled={solicitando}
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-white bg-red-600 hover:bg-red-700 px-3 py-1.5 rounded-xl disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-white bg-[#13193a] hover:bg-[#1e2a50] px-3 py-1.5 rounded-xl disabled:opacity-50"
               >
                 {solicitando && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                 Solicitar liberación a Administración
@@ -89,7 +89,7 @@ export default function AlertaAdeudo({ adeudos, liberacion, solicitando, revisan
               type="button"
               onClick={onRevisar}
               disabled={revisando}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-red-700 border border-red-200 bg-white px-3 py-1.5 rounded-xl hover:bg-red-50 disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#13193a] border border-gray-200 bg-white px-3 py-1.5 rounded-xl hover:bg-gray-50 disabled:opacity-50"
             >
               {revisando ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <RefreshCw className="w-3.5 h-3.5" />}
               Volver a revisar

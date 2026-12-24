@@ -409,8 +409,8 @@ function ModalEndoso({ poliza, usuario, onClose, onDone }) {
       >
         {/* Header */}
         <div className="flex items-center gap-3 px-6 py-4 border-b border-gray-100 sticky top-0 bg-white z-10">
-          <div className="w-9 h-9 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-center shrink-0">
-            <Pencil className="w-5 h-5 text-amber-600" />
+          <div className="w-9 h-9 rounded-xl bg-gray-100 flex items-center justify-center shrink-0">
+            <Pencil className="w-5 h-5 text-[#13193a]" />
           </div>
           <div className="flex-1">
             <h2 className="text-sm font-bold text-[#13193a]">Nuevo endoso</h2>
@@ -657,11 +657,11 @@ function ModalEndoso({ poliza, usuario, onClose, onDone }) {
 
             {/* Preview descripción PDF */}
             {tipo && buildPreview() && (
-              <div className="bg-amber-50 border border-amber-200 rounded-xl px-4 py-3">
+              <div className="bg-gray-50 border border-gray-200 rounded-xl px-4 py-3">
                 <p className="text-[11px] font-bold text-amber-700 uppercase tracking-wide mb-1">
                   Vista previa — texto en el PDF
                 </p>
-                <p className="text-xs text-amber-900 font-mono leading-relaxed">
+                <p className="text-xs text-gray-700 font-mono leading-relaxed">
                   {buildPreview()}
                 </p>
               </div>
@@ -794,7 +794,7 @@ function ModalCancelar({ poliza, usuario, onClose, onDone }) {
       >
         {/* Header */}
         <div className="flex items-center gap-3 px-6 py-4 border-b border-gray-100">
-          <div className="w-9 h-9 rounded-xl bg-red-50 border border-red-200 flex items-center justify-center shrink-0">
+          <div className="w-9 h-9 rounded-xl bg-gray-100 flex items-center justify-center shrink-0">
             <AlertTriangle className="w-5 h-5 text-red-600" />
           </div>
           <div className="flex-1">
@@ -816,7 +816,7 @@ function ModalCancelar({ poliza, usuario, onClose, onDone }) {
 
         {/* Body */}
         <div className="p-6 space-y-4">
-          <div className="bg-red-50 border border-red-200 rounded-xl p-3 text-xs text-red-700 font-medium">
+          <div className="bg-gray-50 border border-gray-200 rounded-xl p-3 text-xs text-red-700 font-medium">
             Esta acción cancelará la póliza. El asegurado perderá cobertura de
             inmediato.
           </div>
@@ -836,7 +836,7 @@ function ModalCancelar({ poliza, usuario, onClose, onDone }) {
                   }}
                   className={`px-3 py-1.5 rounded-xl text-xs font-semibold border-2 transition-all ${
                     motivo === m
-                      ? "bg-red-600 text-white border-red-600"
+                      ? "bg-[#13193a] text-white border-[#13193a]"
                       : "bg-white text-gray-500 border-gray-200 hover:border-gray-300"
                   }`}
                 >
@@ -1112,8 +1112,8 @@ function ModalCancelarProrrata({ poliza, usuario, onClose, onDone }) {
       >
         {/* Header */}
         <div className="flex items-center gap-3 px-6 py-4 border-b border-gray-100">
-          <div className="w-9 h-9 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-center shrink-0">
-            <TrendingDown className="w-5 h-5 text-blue-600" />
+          <div className="w-9 h-9 rounded-xl bg-gray-100 flex items-center justify-center shrink-0">
+            <TrendingDown className="w-5 h-5 text-[#13193a]" />
           </div>
           <div className="flex-1">
             <h2 className="text-sm font-bold text-[#13193a]">
@@ -1141,7 +1141,7 @@ function ModalCancelarProrrata({ poliza, usuario, onClose, onDone }) {
             </div>
           ) : prorrata ? (
             <div className="space-y-4">
-              <div className="bg-blue-50 border border-blue-200 rounded-xl px-4 py-3 text-xs text-blue-800 font-medium">
+              <div className="bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-xs text-blue-700 font-medium">
                 Cancelación por baja de unidad. El asegurado recibirá de vuelta
                 su prima no devengada.
               </div>
@@ -1180,7 +1180,7 @@ function ModalCancelarProrrata({ poliza, usuario, onClose, onDone }) {
                   )}
                   <div className="flex justify-between pt-2 border-t border-gray-200">
                     <span className="font-bold text-[#13193a]">TOTAL A DEVOLVER</span>
-                    <span className="font-black text-emerald-700 tabular-nums text-sm">{fmt$(prorrata.totalDevolver)}</span>
+                    <span className="font-black text-[#13193a] tabular-nums text-sm">{fmt$(prorrata.totalDevolver)}</span>
                   </div>
                 </div>
               </div>
@@ -1274,7 +1274,7 @@ function ModalCancelarProrrata({ poliza, usuario, onClose, onDone }) {
             <button
               onClick={handleConfirmar}
               disabled={!pdfProps || procesando}
-              className="flex-1 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold disabled:opacity-40 transition-all flex items-center justify-center gap-2"
+              className="flex-1 py-2.5 rounded-xl bg-[#13193a] hover:bg-[#1e2a50] text-white text-sm font-bold disabled:opacity-40 transition-all flex items-center justify-center gap-2"
             >
               {procesando ? (
                 <>
@@ -1706,8 +1706,8 @@ function ModalCambiarOficina({ poliza, onClose, onDone }) {
       >
         {/* Header */}
         <div className="flex items-center gap-3 px-6 py-4 border-b border-gray-100">
-          <div className="w-9 h-9 rounded-xl bg-indigo-50 border border-indigo-200 flex items-center justify-center shrink-0">
-            <ArrowLeftRight className="w-5 h-5 text-indigo-600" />
+          <div className="w-9 h-9 rounded-xl bg-gray-100 flex items-center justify-center shrink-0">
+            <ArrowLeftRight className="w-5 h-5 text-[#13193a]" />
           </div>
           <div className="flex-1">
             <h2 className="text-sm font-bold text-[#13193a]">
@@ -1788,7 +1788,7 @@ function ModalCambiarOficina({ poliza, onClose, onDone }) {
                   , único operador de esta oficina.
                 </p>
               ) : (
-                <p className="text-xs text-amber-600 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2.5">
+                <p className="text-xs text-amber-700 bg-gray-50 border border-gray-200 rounded-xl px-3 py-2.5">
                   Esta oficina no tiene operadores activos.
                 </p>
               )}
@@ -1807,7 +1807,7 @@ function ModalCambiarOficina({ poliza, onClose, onDone }) {
           <button
             onClick={handleConfirmar}
             disabled={!valido || procesando}
-            className="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold disabled:opacity-40 transition-all shadow-lg shadow-indigo-600/15 flex items-center justify-center gap-2"
+            className="flex-1 py-2.5 rounded-xl bg-[#13193a] hover:bg-[#1e2a50] text-white text-sm font-bold disabled:opacity-40 transition-all shadow-lg shadow-[#13193a]/20 flex items-center justify-center gap-2"
           >
             {procesando ? (
               <>
@@ -1912,8 +1912,8 @@ function ModalPonerAlCorriente({ poliza, onClose, onDone }) {
       >
         {/* Header */}
         <div className="flex items-center gap-3 px-6 py-4 border-b border-gray-100 sticky top-0 bg-white z-10">
-          <div className="w-9 h-9 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center shrink-0">
-            <RefreshCcw className="w-5 h-5 text-emerald-600" />
+          <div className="w-9 h-9 rounded-xl bg-gray-100 flex items-center justify-center shrink-0">
+            <RefreshCcw className="w-5 h-5 text-[#13193a]" />
           </div>
           <div className="flex-1">
             <h2 className="text-sm font-bold text-[#13193a]">Poner al corriente</h2>
@@ -1942,7 +1942,7 @@ function ModalPonerAlCorriente({ poliza, onClose, onDone }) {
             </p>
           ) : (
             <>
-              <div className="bg-emerald-50 border border-emerald-200 rounded-xl px-4 py-3 text-xs text-emerald-800 font-medium">
+              <div className="bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-xs text-emerald-700 font-medium">
                 Ingresa la fecha en que se recibió cada pago. Al guardar, la póliza
                 cambiará a VIGENTE.
               </div>
@@ -1955,7 +1955,7 @@ function ModalPonerAlCorriente({ poliza, onClose, onDone }) {
                     <p className="text-xs font-bold text-[#13193a]">
                       Cuota {c.num_cuota}
                     </p>
-                    <p className="text-xs font-semibold text-emerald-700">
+                    <p className="text-xs font-semibold text-[#13193a]">
                       ${Number(c.monto).toFixed(2)}
                     </p>
                   </div>
@@ -1993,7 +1993,7 @@ function ModalPonerAlCorriente({ poliza, onClose, onDone }) {
             <button
               onClick={handleGuardar}
               disabled={!valido || procesando}
-              className="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold disabled:opacity-40 transition-all shadow-lg shadow-emerald-600/15 flex items-center justify-center gap-2"
+              className="flex-1 py-2.5 rounded-xl bg-[#13193a] hover:bg-[#1e2a50] text-white text-sm font-bold disabled:opacity-40 transition-all shadow-lg shadow-[#13193a]/20 flex items-center justify-center gap-2"
             >
               {procesando ? (
                 <>
@@ -2328,7 +2328,7 @@ export default function AdminPolizas() {
           >
             Incompletas
             {incompletas.length > 0 && (
-              <span className="ml-1.5 bg-red-100 text-red-700 text-[10px] font-bold px-1.5 py-0.5 rounded-full">
+              <span className="ml-1.5 bg-red-50 text-red-700 text-[10px] font-bold px-1.5 py-0.5 rounded-full">
                 {incompletas.length}
               </span>
             )}
@@ -2383,8 +2383,8 @@ export default function AdminPolizas() {
                         <span
                           className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
                             p.estatus === "RENOVACION"
-                              ? "bg-violet-100 text-violet-700"
-                              : "bg-blue-100 text-blue-700"
+                              ? "bg-gray-100 text-gray-600"
+                              : "bg-blue-50 text-blue-700"
                           }`}
                         >
                           {p.estatus === "RENOVACION" ? "Renovación" : "Subsecuente"}
@@ -2578,7 +2578,7 @@ export default function AdminPolizas() {
                       <td className="px-2 py-1 font-mono text-xs text-gray-600 whitespace-nowrap">
                         {p.placas || "—"}
                       </td>
-                      <td className="px-2 py-1 text-xs font-bold text-emerald-700 whitespace-nowrap">
+                      <td className="px-2 py-1 text-xs font-bold text-[#13193a] whitespace-nowrap">
                         ${(p.coberturas?.prima_total ?? 0).toFixed(2)}
                       </td>
                       <td className="px-2 py-1 text-xs text-gray-500 whitespace-nowrap">
@@ -2610,7 +2610,7 @@ export default function AdminPolizas() {
                               setModal("oficina");
                             }}
                             title="Cambiar oficina / operador"
-                            className="flex items-center gap-0.5 px-1.5 py-1 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-600 text-[11px] font-bold hover:bg-indigo-100 transition-colors whitespace-nowrap"
+                            className="flex items-center gap-0.5 px-1.5 py-1 rounded-lg bg-white border border-gray-200 text-[#13193a] text-[11px] font-bold hover:bg-gray-50 transition-colors whitespace-nowrap"
                           >
                             <ArrowLeftRight className="w-3 h-3" />
                           </button>
@@ -2618,7 +2618,7 @@ export default function AdminPolizas() {
                             <button
                               onClick={() => liberarSerie(p)}
                               title="Autorizar liberación de No. Serie"
-                              className="flex items-center gap-0.5 px-1.5 py-1 rounded-lg bg-purple-50 border border-purple-200 text-purple-700 text-[11px] font-bold hover:bg-purple-100 transition-colors whitespace-nowrap"
+                              className="flex items-center gap-0.5 px-1.5 py-1 rounded-lg bg-white border border-gray-200 text-[#13193a] text-[11px] font-bold hover:bg-gray-50 transition-colors whitespace-nowrap"
                             >
                               <KeyRound className="w-3 h-3" />
                               Liberar serie
@@ -2631,7 +2631,7 @@ export default function AdminPolizas() {
                                   setPolSel(p);
                                   setModal("endoso");
                                 }}
-                                className="px-1.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-700 text-[11px] font-bold hover:bg-amber-100 transition-colors whitespace-nowrap"
+                                className="px-1.5 py-1 rounded-lg bg-white border border-gray-200 text-[#13193a] text-[11px] font-bold hover:bg-gray-50 transition-colors whitespace-nowrap"
                               >
                                 Endoso
                               </button>
@@ -2640,7 +2640,7 @@ export default function AdminPolizas() {
                                   setPolSel(p);
                                   setModal("cancelar");
                                 }}
-                                className="px-1.5 py-1 rounded-lg bg-red-50 border border-red-200 text-red-600 text-[11px] font-bold hover:bg-red-100 transition-colors whitespace-nowrap"
+                                className="px-1.5 py-1 rounded-lg bg-white border border-gray-200 text-red-600 text-[11px] font-bold hover:bg-gray-50 transition-colors whitespace-nowrap"
                               >
                                 Cancelar
                               </button>
@@ -2649,7 +2649,7 @@ export default function AdminPolizas() {
                                   setPolSel(p);
                                   setModal("devengar");
                                 }}
-                                className="px-1.5 py-1 rounded-lg bg-blue-50 border border-blue-200 text-blue-600 text-[11px] font-bold hover:bg-blue-100 transition-colors whitespace-nowrap"
+                                className="px-1.5 py-1 rounded-lg bg-white border border-gray-200 text-[#13193a] text-[11px] font-bold hover:bg-gray-50 transition-colors whitespace-nowrap"
                               >
                                 Devengar
                               </button>
@@ -2660,7 +2660,7 @@ export default function AdminPolizas() {
                                       setPolSel(p);
                                       setModal("corriente");
                                     }}
-                                    className="px-1.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-bold hover:bg-emerald-100 transition-colors whitespace-nowrap"
+                                    className="px-1.5 py-1 rounded-lg bg-white border border-gray-200 text-[#13193a] text-[11px] font-bold hover:bg-gray-50 transition-colors whitespace-nowrap"
                                   >
                                     Al corriente
                                   </button>

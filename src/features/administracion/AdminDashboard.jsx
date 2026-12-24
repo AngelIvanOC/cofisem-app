@@ -356,10 +356,10 @@ export default function AdminDashboard({ usuario }) {
   const mesNombre = MESES[new Date().getMonth()];
 
   const KPIS = [
-    { label: "Pólizas emitidas hoy", value: kpiHoy, Icon: FileText, accent: "#13193a", path: "/gaman/polizas" },
-    { label: "Por vencer (7 días)", value: kpiVencer, Icon: Clock, accent: "#d97706", path: "/gaman/vencimientos" },
-    { label: "Pagos por cobrar", value: kpiPorCobrar, Icon: CreditCard, accent: "#ef4444", path: "/gaman/pagos" },
-    { label: "Clientes nuevos (mes)", value: kpiClientes, Icon: UserPlus, accent: "#059669", path: "/gaman/clientes" },
+    { label: "Pólizas emitidas hoy", value: kpiHoy, Icon: FileText, path: "/gaman/polizas" },
+    { label: "Por vencer (7 días)", value: kpiVencer, Icon: Clock, path: "/gaman/vencimientos" },
+    { label: "Pagos por cobrar", value: kpiPorCobrar, Icon: CreditCard, path: "/gaman/pagos" },
+    { label: "Clientes nuevos (mes)", value: kpiClientes, Icon: UserPlus, path: "/gaman/clientes" },
   ];
 
   const segmentosResumen = [
@@ -430,7 +430,7 @@ export default function AdminDashboard({ usuario }) {
         <div className="col-span-12 lg:col-span-4 min-h-0 bg-white rounded-2xl border border-gray-100 overflow-hidden flex flex-col">
           <div className="flex items-center justify-between px-5 py-4 border-b border-gray-50 shrink-0">
             <p className="text-sm font-bold text-[#13193a]">Últimas pólizas emitidas</p>
-            <button onClick={() => navigate("/gaman/polizas")} className="text-xs text-blue-500 font-semibold hover:underline">
+            <button onClick={() => navigate("/gaman/polizas")} className="text-xs text-[#1447e6] font-semibold hover:underline">
               Ver todas
             </button>
           </div>
@@ -453,7 +453,7 @@ export default function AdminDashboard({ usuario }) {
                         {p.oficinas?.nombre || "—"} · {fmtHora(p.created_at)}
                       </p>
                     </div>
-                    <p className="text-xs font-bold text-emerald-700 shrink-0">
+                    <p className="text-xs font-bold text-[#13193a] shrink-0">
                       {fmt$(p.coberturas?.prima_total)}
                     </p>
                   </div>
@@ -520,7 +520,7 @@ export default function AdminDashboard({ usuario }) {
                   </div>
                 </div>
                 <div className="text-center">
-                  <p className="text-sm font-bold text-emerald-700 tabular-nums">{fmt$(cobranza.pagado)}</p>
+                  <p className="text-sm font-bold text-[#13193a] tabular-nums">{fmt$(cobranza.pagado)}</p>
                   <p className="text-[10px] text-gray-400">cobrado de {fmt$(cobranza.total)}</p>
                 </div>
               </>
@@ -531,10 +531,10 @@ export default function AdminDashboard({ usuario }) {
         {/* Liberaciones de No. Serie pendientes — real, acción rápida */}
         <div className="col-span-12 lg:col-span-4 min-h-0 bg-white rounded-2xl border border-gray-100 overflow-hidden flex flex-col">
           <div className="flex items-center gap-2 px-5 py-4 border-b border-gray-50 shrink-0">
-            <KeyRound className="w-4 h-4 text-violet-500" />
+            <KeyRound className="w-4 h-4 text-gray-400" />
             <p className="text-sm font-bold text-[#13193a]">Liberaciones</p>
             {liberaciones.length + liberacionesAdeudo.length > 0 && (
-              <span className="ml-auto bg-violet-100 text-violet-700 text-[10px] font-bold px-1.5 py-0.5 rounded-full">
+              <span className="ml-auto bg-blue-50 text-blue-700 text-[10px] font-bold px-1.5 py-0.5 rounded-full">
                 {liberaciones.length + liberacionesAdeudo.length}
               </span>
             )}
@@ -566,7 +566,7 @@ export default function AdminDashboard({ usuario }) {
                     <button
                       onClick={() => resolverAdeudo(l)}
                       disabled={resolviendoAdeudoId === l.id}
-                      className="shrink-0 flex items-center gap-1 px-2.5 py-1 rounded-lg bg-red-50 text-red-700 text-[11px] font-semibold hover:bg-red-100 disabled:opacity-50 transition-colors"
+                      className="shrink-0 flex items-center gap-1 px-2.5 py-1 rounded-lg border border-gray-200 bg-white text-[#13193a] text-[11px] font-semibold hover:bg-gray-50 disabled:opacity-50 transition-colors"
                     >
                       {resolviendoAdeudoId === l.id ? <Loader2 className="w-3 h-3 animate-spin" /> : "Revisar"}
                     </button>
@@ -586,7 +586,7 @@ export default function AdminDashboard({ usuario }) {
                     <button
                       onClick={() => liberarSerie(p)}
                       disabled={liberandoId === p.id}
-                      className="shrink-0 flex items-center gap-1 px-2.5 py-1 rounded-lg bg-violet-50 text-violet-700 text-[11px] font-semibold hover:bg-violet-100 disabled:opacity-50 transition-colors"
+                      className="shrink-0 flex items-center gap-1 px-2.5 py-1 rounded-lg border border-gray-200 bg-white text-[#13193a] text-[11px] font-semibold hover:bg-gray-50 disabled:opacity-50 transition-colors"
                     >
                       {liberandoId === p.id ? <Loader2 className="w-3 h-3 animate-spin" /> : "Liberar"}
                     </button>

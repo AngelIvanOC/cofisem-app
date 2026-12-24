@@ -300,10 +300,10 @@ export default function AnalistaPolizas() {
       {/* Métricas */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         {[
-          { label: "Vigentes",   value: nVigentes,   Icon: CheckCircle2,  num: "text-emerald-600", ico: "text-emerald-500", est: "VIGENTE"    },
-          { label: "Por vencer", value: nPorVencer,  Icon: Clock,         num: "text-amber-500",   ico: "text-amber-400",   est: "POR VENCER" },
-          { label: "Vencidas",   value: nVencidas,   Icon: AlertTriangle, num: "text-red-500",     ico: "text-red-400",     est: "VENCIDA"    },
-          { label: "Canceladas", value: nCanceladas, Icon: Ban,           num: "text-gray-500",    ico: "text-gray-400",    est: "CANCELADA"  },
+          { label: "Vigentes",   value: nVigentes,   Icon: CheckCircle2,  ico: "text-emerald-500", est: "VIGENTE"    },
+          { label: "Por vencer", value: nPorVencer,  Icon: Clock,         ico: "text-amber-400",   est: "POR VENCER" },
+          { label: "Vencidas",   value: nVencidas,   Icon: AlertTriangle, ico: "text-red-400",     est: "VENCIDA"    },
+          { label: "Canceladas", value: nCanceladas, Icon: Ban,           ico: "text-gray-400",    est: "CANCELADA"  },
         ].map((m) => (
           <button
             key={m.label}
@@ -311,10 +311,10 @@ export default function AnalistaPolizas() {
             className="bg-white border border-gray-100 rounded-2xl p-4 text-left hover:shadow-sm transition-all"
           >
             <div className="flex items-start justify-between mb-1">
-              <p className={`text-2xl font-bold tabular-nums ${m.num}`}>{m.value}</p>
+              <p className="text-2xl font-bold tabular-nums text-[#13193a]">{m.value}</p>
               <m.Icon className={`w-5 h-5 ${m.ico} mt-0.5 shrink-0`} />
             </div>
-            <p className={`text-xs font-semibold ${m.num}`}>{m.label}</p>
+            <p className="text-xs font-semibold text-gray-500">{m.label}</p>
           </button>
         ))}
       </div>
@@ -408,7 +408,7 @@ export default function AnalistaPolizas() {
                       <td className="px-3 py-1.5 font-mono text-xs text-gray-600 whitespace-nowrap">
                         {p.placas || "—"}
                       </td>
-                      <td className="px-3 py-1.5 text-xs font-bold text-emerald-700 whitespace-nowrap">
+                      <td className="px-3 py-1.5 text-xs font-bold text-[#13193a] whitespace-nowrap">
                         {fmtMXN(p.coberturas?.prima_total)}
                       </td>
                       <td className="px-3 py-1.5 text-xs text-gray-500 whitespace-nowrap">

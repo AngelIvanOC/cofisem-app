@@ -91,16 +91,16 @@ function TarjetaGPSDispositivo({ estado, coords }) {
       href={mapsUrl(coords.lat, coords.lng)}
       target="_blank"
       rel="noopener noreferrer"
-      className="flex items-center gap-3 p-3 rounded-2xl bg-emerald-50 border border-emerald-200 hover:bg-emerald-100 transition-colors"
+      className="flex items-center gap-3 p-3 rounded-2xl bg-white border border-gray-200 hover:bg-gray-50 transition-colors"
     >
-      <div className="w-8 h-8 rounded-xl bg-emerald-100 flex items-center justify-center shrink-0 text-emerald-600">
+      <div className="w-8 h-8 rounded-xl bg-gray-100 flex items-center justify-center shrink-0 text-emerald-600">
         <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="3">
           <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
         </svg>
       </div>
       <div>
         <p className="text-xs font-bold text-emerald-800">Confirmada</p>
-        <p className="text-[10px] text-emerald-500 mt-0.5">Ver en Google Maps →</p>
+        <p className="text-[10px] text-gray-500 mt-0.5">Ver en Google Maps →</p>
       </div>
     </a>
   );
@@ -168,19 +168,19 @@ function TarjetaVerificacionSiniestro({ sinCoords, gpsDispositivo, cargando }) {
 
   const CFG = {
     confirmada: {
-      bg: "bg-emerald-50", border: "border-emerald-300",
+      bg: "bg-white", border: "border-gray-200",
       text: "text-emerald-800", icono: "✓",
       label: "Ubicación confirmada",
       sub: `A ${dist < 1000 ? `${dist} m` : `${(dist/1000).toFixed(1)} km`} del lugar registrado`,
     },
     cerca: {
-      bg: "bg-amber-50", border: "border-amber-300",
+      bg: "bg-white", border: "border-gray-200",
       text: "text-amber-800", icono: "~",
       label: "Cerca del siniestro",
       sub: `A ${(dist/1000).toFixed(1)} km del lugar registrado`,
     },
     lejana: {
-      bg: "bg-red-50", border: "border-red-300",
+      bg: "bg-white", border: "border-gray-200",
       text: "text-red-800", icono: "✕",
       label: "Ubicación fuera de rango",
       sub: `A ${(dist/1000).toFixed(1)} km del lugar registrado`,
@@ -216,9 +216,9 @@ function TarjetaGPSFoto({ fotoGPS, gpsDispositivo }) {
                          { color: "red",     texto: "Diferencia significativa", icono: "!" };
 
   const clrMap = {
-    emerald: { bg: "bg-emerald-50", border: "border-emerald-200", text: "text-emerald-700", badge: "bg-emerald-100 text-emerald-700" },
-    amber:   { bg: "bg-amber-50",   border: "border-amber-200",   text: "text-amber-700",   badge: "bg-amber-100 text-amber-700"   },
-    red:     { bg: "bg-red-50",     border: "border-red-200",     text: "text-red-700",     badge: "bg-red-100 text-red-700"       },
+    emerald: { bg: "bg-white", border: "border-gray-200", text: "text-emerald-700", badge: "bg-emerald-50 text-emerald-700" },
+    amber:   { bg: "bg-white",   border: "border-gray-200",   text: "text-amber-700",   badge: "bg-amber-50 text-amber-700"   },
+    red:     { bg: "bg-white",     border: "border-gray-200",     text: "text-red-700",     badge: "bg-red-50 text-red-700"       },
   };
   const clr = consistencia ? clrMap[consistencia.color] : { bg: "bg-gray-50", border: "border-gray-200", text: "text-gray-700", badge: "bg-gray-100 text-gray-600" };
 
@@ -370,10 +370,7 @@ export default function ConfirmarArribo({ siniestro, onConfirmar }) {
     <div className="px-4 py-4 space-y-4">
 
       {/* Badge de estado del arribo */}
-      <div className={[
-        "rounded-2xl p-4 border-2 transition-all duration-500",
-        confirmado ? "bg-emerald-50 border-emerald-200" : "bg-gray-50 border-gray-200",
-      ].join(" ")}>
+      <div className="rounded-2xl p-4 border border-gray-200 bg-gray-50">
         <div className="flex items-center gap-3">
           <div className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 transition-all ${confirmado ? "bg-emerald-500" : "bg-gray-200"}`}>
             {confirmado ? (
@@ -434,7 +431,7 @@ export default function ConfirmarArribo({ siniestro, onConfirmar }) {
             </svg>
             <div className="flex-1 min-w-0">
               <p className="text-xs text-gray-500 leading-snug">{siniestro.ubicacion}</p>
-              <p className="text-[10px] text-blue-600 font-semibold mt-0.5">Cómo llegar en Google Maps →</p>
+              <p className="text-[10px] text-[#1447e6] font-semibold mt-0.5">Cómo llegar en Google Maps →</p>
             </div>
           </a>
         )}
@@ -536,7 +533,7 @@ export default function ConfirmarArribo({ siniestro, onConfirmar }) {
 
       {/* Hint cuando no hay foto */}
       {!fotoLocal && !fotoExistente && !cargandoExistente && !confirmado && (
-        <div className="flex items-center gap-2 px-3 py-2.5 rounded-xl bg-amber-50 border border-amber-200">
+        <div className="flex items-center gap-2 px-3 py-2.5 rounded-xl bg-gray-50 border border-gray-200">
           <svg className="w-4 h-4 text-amber-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
             <path strokeLinecap="round" strokeLinejoin="round" d="M6.827 6.175A2.31 2.31 0 015.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 00-1.134-.175 2.31 2.31 0 01-1.64-1.055l-.822-1.316a2.192 2.192 0 00-1.736-1.039 48.774 48.774 0 00-5.232 0 2.192 2.192 0 00-1.736 1.039l-.821 1.316z" />
             <path strokeLinecap="round" strokeLinejoin="round" d="M16.5 12.75a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0z" />

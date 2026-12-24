@@ -207,33 +207,24 @@ export default function VentasCotizaciones() {
       {/* Métricas */}
       <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
         {[
-          { l: "Pendientes de tramitar", v: pendientes.length, a: "amber" },
+          { l: "Pendientes de tramitar", v: pendientes.length },
           {
             l: "Por vencer hoy",
             v: pendientes.filter(
               (c) => c.diasRestantes <= 1 && c.diasRestantes >= 0,
             ).length,
-            a: "red",
           },
-          { l: "Tramitadas", v: tramitadas.length, a: "emerald" },
-          { l: "Expiradas sin tramitar", v: expiradas.length, a: "red" },
-          { l: "Tasa de conversión", v: `${conversion}%`, a: "blue" },
-        ].map((m) => {
-          const c = {
-            amber: "bg-amber-50 border-amber-200 text-amber-700",
-            red: "bg-red-50 border-red-200 text-red-600",
-            emerald: "bg-emerald-50 border-emerald-200 text-emerald-700",
-            blue: "bg-blue-50 border-blue-200 text-blue-700",
-          };
-          return (
-            <div key={m.l} className={`${c[m.a]} border rounded-2xl p-4`}>
-              <p className="text-2xl font-bold tabular-nums">{m.v}</p>
-              <p className="text-xs font-semibold mt-0.5 opacity-80 leading-tight">
+          { l: "Tramitadas", v: tramitadas.length },
+          { l: "Expiradas sin tramitar", v: expiradas.length },
+          { l: "Tasa de conversión", v: `${conversion}%` },
+        ].map((m) => (
+            <div key={m.l} className="bg-white border border-gray-200 rounded-2xl p-4">
+              <p className="text-2xl font-bold tabular-nums text-[#13193a]">{m.v}</p>
+              <p className="text-xs font-semibold mt-0.5 text-gray-500 leading-tight">
                 {m.l}
               </p>
             </div>
-          );
-        })}
+        ))}
       </div>
 
       <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
@@ -330,13 +321,7 @@ export default function VentasCotizaciones() {
                 filtradas.map((c, i) => (
                   <tr
                     key={i}
-                    className={`hover:bg-gray-50/60 transition-colors ${
-                      c.diasRestantes <= 0 && c.estatus === "Pendiente"
-                        ? "bg-red-50/30"
-                        : c.diasRestantes <= 2 && c.estatus === "Pendiente"
-                          ? "bg-amber-50/30"
-                          : ""
-                    }`}
+                    className="hover:bg-gray-50/60 transition-colors"
                   >
                     <td className="px-4 py-3.5 font-mono text-xs font-bold text-[#13193a]">
                       {c.id}
@@ -350,7 +335,7 @@ export default function VentasCotizaciones() {
                     <td className="px-4 py-3.5 text-xs text-gray-500 max-w-36 truncate">
                       {c.cobertura}
                     </td>
-                    <td className="px-4 py-3.5 text-xs font-bold text-emerald-700">
+                    <td className="px-4 py-3.5 text-xs font-bold text-[#13193a]">
                       ${c.prima.toFixed(2)}
                     </td>
                     <td className="px-4 py-3.5 text-xs text-gray-500 max-w-24 truncate">
