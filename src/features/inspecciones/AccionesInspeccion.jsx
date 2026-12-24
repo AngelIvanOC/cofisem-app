@@ -121,7 +121,11 @@ export default function AccionesInspeccion({ inspeccion: i, onCambio, variante =
       html:
         `Se borrarán los datos de la inspección y <b>toda su carpeta de fotos</b>` +
         (fotos ? ` (${fotos} foto${fotos === 1 ? "" : "s"})` : "") +
-        `.<br/>El link dejará de funcionar. Esta acción no se puede deshacer.`,
+        `.` +
+        (i.informe_path && i.poliza_cofisem_id
+          ? `<br/>El informe PDF se conserva en el respaldo de la póliza.`
+          : ``) +
+        `<br/>El link dejará de funcionar. Esta acción no se puede deshacer.`,
       input: "text",
       inputPlaceholder: `Escribe ${i.ticket} para confirmar`,
       inputValidator: (v) => (v?.trim().toUpperCase() === String(i.ticket).toUpperCase() ? null : `Escribe ${i.ticket} para confirmar`),

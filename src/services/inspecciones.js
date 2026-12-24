@@ -7,6 +7,8 @@
 import { supabase, SUPABASE_URL, SUPABASE_ANON_KEY } from "../supabaseClient";
 
 export const BUCKET_INSPECCIONES = "inspecciones";
+// El informe PDF va con los documentos de las pólizas (documentacionPoliza.js).
+export const BUCKET_INFORMES = "corte-documentacion";
 
 // Aseguradoras fuera de la autoinspección: Quálitas tiene la suya (Bdeo)
 // y Gaman queda fuera de esta sección. La BD también las rechaza.
@@ -40,12 +42,23 @@ export async function fetchAseguradorasInspeccion() {
   );
 }
 
+const CAMPOS_INSPECCION =
+  "id, ticket, token, aseguradora_id, poliza_numero, poliza_cofisem_id, informe_path, informe_poliza, agente_id, oficina_id, tipo_vehiculo, serie, vehiculo_descripcion, cliente_nombre, cliente_email, cliente_telefono, estatus, fotos_requeridas, fotos_tomadas, expira_en, creado_en, iniciado_en, completado_en, cancelado_en, correo_enviado_en, ultimo_acceso_en, notas, aseguradoras(nombre), agente:usuarios!inspecciones_agente_id_fkey(nombre, apellido, email, telefono), oficinas(nombre)";
+
+export async function fetchInspeccion(id) {
+  const { data, error } = await supabase
+    .from("inspecciones")
+    .select(CAMPOS_INSPECCION)
+    .eq("id", id)
+    .maybeSingle();
+  if (error) throw error;
+  return data;
+}
+
 export async function fetchInspecciones({ desde, hasta, estatus, aseguradoraId, oficinaId, busqueda } = {}) {
   let q = supabase
     .from("inspecciones")
-    .select(
-      "id, ticket, token, aseguradora_id, poliza_numero, agente_id, oficina_id, tipo_vehiculo, serie, vehiculo_descripcion, cliente_nombre, cliente_email, cliente_telefono, estatus, fotos_requeridas, fotos_tomadas, expira_en, creado_en, iniciado_en, completado_en, cancelado_en, correo_enviado_en, ultimo_acceso_en, notas, aseguradoras(nombre), agente:usuarios!inspecciones_agente_id_fkey(nombre, apellido, email, telefono), oficinas(nombre)",
-    )
+    .select(CAMPOS_INSPECCION)
     .order("creado_en", { ascending: false })
     .limit(1000);
   if (desde) q = q.gte("creado_en", `${desde}T00:00:00-06:00`);
@@ -94,6 +107,47 @@ export async function extenderInspeccion(id, horas) {
 
 export async function cancelarInspeccion(id) {
   const { data, error } = await supabase.rpc("inspeccion_cancelar", { p_id: id });
+  if (error) throw error;
+  return data;
+}
+
+// ── Enlace con la póliza (supabase/inspecciones_poliza.sql) ──
+// La BD enlaza sola por aseguradora + número. Aquí solo se consulta para
+// avisar y llenar datos.
+export const normPoliza = (v) =>
+  String(v ?? "").replace(/[^A-Za-z0-9]/g, "").toUpperCase().replace(/^0+/, "");
+
+export const MIN_NUMERO_POLIZA = 4;
+
+export const permiteInspeccion = (aseguradora) =>
+  !ASEGURADORAS_EXCLUIDAS.includes(String(aseguradora ?? "").trim().toUpperCase());
+
+// El PDF guardado en los documentos de la póliza es de una inspección.
+export const esInformeInspeccion = (path) => /^inspecciones\//.test(path ?? "");
+
+// Falta el PDF, o el que hay trae impreso otro número de póliza.
+export const informePendiente = (i) =>
+  i.estatus === "inspeccionado" &&
+  (!i.informe_path || (i.informe_poliza ?? null) !== (i.poliza_numero ?? null));
+
+export async function buscarPolizaPorNumero(numero) {
+  const { data, error } = await supabase.rpc("inspeccion_buscar_poliza", { p_numero: numero });
+  if (error) throw error;
+  return data ?? [];
+}
+
+export async function inspeccionesDePoliza({ numero, aseguradora, serie }) {
+  const { data, error } = await supabase.rpc("inspecciones_de_poliza", {
+    p_numero: numero || null,
+    p_aseguradora: aseguradora || null,
+    p_serie: serie || null,
+  });
+  if (error) throw error;
+  return data ?? [];
+}
+
+export async function asignarPolizaInspeccion(id, numero) {
+  const { data, error } = await supabase.rpc("inspeccion_asignar_poliza", { p_id: id, p_numero: numero });
   if (error) throw error;
   return data;
 }

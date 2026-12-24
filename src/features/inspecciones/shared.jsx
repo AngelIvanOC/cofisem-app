@@ -25,3 +25,17 @@ export function Avance({ tomadas = 0, requeridas = 0 }) {
     </div>
   );
 }
+
+// Verde: enlazada a una póliza registrada. Gris: tiene número, pero la póliza
+// aún no se registra.
+export function NumPoliza({ i }) {
+  if (!i.poliza_numero) return <span className="text-amber-700 font-semibold">Sin póliza</span>;
+  return (
+    <span
+      title={i.poliza_cofisem_id ? "Enlazada a la póliza" : "La póliza aún no se registra"}
+      className={`font-mono ${i.poliza_cofisem_id ? "text-emerald-700" : "text-gray-500"}`}
+    >
+      {i.poliza_numero}
+    </span>
+  );
+}

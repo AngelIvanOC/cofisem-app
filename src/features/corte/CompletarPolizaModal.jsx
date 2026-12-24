@@ -6,7 +6,7 @@
 // de GAMAN o se capturó a mano: el criterio de "completado" es el mismo
 // para todas — ver evaluarCompletado().
 // ============================================================
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import Swal from "sweetalert2";
 import {
   Paperclip,
@@ -36,6 +36,9 @@ import SelectTypeahead from "../../components/SelectTypeahead";
 import { hoyISO } from "../../utils/fecha";
 import { TIPOS_VEHICULO } from "../cofisem/comisionesCalculo";
 import { COBERTURAS_OTROS_RAMOS, esOtrosRamos } from "../cofisem/ramos";
+import { esInformeInspeccion } from "../../services/inspecciones";
+import { useInspeccionesPoliza } from "../inspecciones/usePoliza";
+import { InspeccionEnPoliza } from "../inspecciones/InspeccionEnPoliza";
 
 const n = (v) => parseFloat(v) || 0;
 
@@ -559,7 +562,12 @@ export function FotosCarrusel({ paths, open, onClose, onEliminar }) {
             ))}
           </div>
         )}
-        {onEliminar && actual && (
+        {actual && esInformeInspeccion(actual.path) && (
+          <p className="px-5 py-3 text-center text-[11px] text-gray-500">
+            Informe de la inspección, enlazado por número de póliza
+          </p>
+        )}
+        {onEliminar && actual && !esInformeInspeccion(actual.path) && (
           <div className="px-5 pb-4 flex justify-center">
             <button
               type="button"
@@ -596,8 +604,18 @@ export function FotosVehiculoField({
   onNotaChange,
   obligatorio = true,
   notaFalta = false,
+  inspecciones = [], // enlazadas a esta póliza (useInspeccionesPoliza)
+  otroNumero = [], // misma serie, pero con otro número de póliza
 }) {
   const tienePaths = paths.length > 0;
+  const informes = paths.filter(esInformeInspeccion).length;
+  const fotos = paths.length - informes;
+  const adjuntos = [
+    informes > 0 && (informes === 1 ? "PDF de inspección" : `${informes} PDF de inspección`),
+    fotos > 0 && `${fotos} foto${fotos > 1 ? "s" : ""} adjunta${fotos > 1 ? "s" : ""}`,
+  ]
+    .filter(Boolean)
+    .join(" + ");
   return (
     <div className="rounded-xl border border-dashed border-gray-300 bg-gray-50/70 px-4 py-3">
       <div className="flex items-center justify-between gap-3">
@@ -619,7 +637,7 @@ export function FotosVehiculoField({
                 : subiendo
                   ? "Subiendo…"
                   : tienePaths
-                    ? `✓ ${paths.length} foto${paths.length > 1 ? "s" : ""} adjunta${paths.length > 1 ? "s" : ""}`
+                    ? `✓ ${adjuntos}`
                     : obligatorio
                       ? "Obligatorio — sube foto o PDF"
                       : "Opcional — sube foto o PDF"}
@@ -667,6 +685,7 @@ export function FotosVehiculoField({
           )}
         </div>
       </div>
+      <InspeccionEnPoliza inspecciones={inspecciones} otroNumero={otroNumero} />
       {verificado && (
         <div className="mt-2.5">
           <textarea
@@ -923,6 +942,19 @@ export default function CompletarPolizaModal({
     };
   }, [row]);
 
+  // Inspección de esta póliza: su PDF cuenta como "Fotos del vehículo". La BD
+  // lo agrega sola; aquí se suma para verlo y evaluar "completado" al momento.
+  const insp = useInspeccionesPoliza({
+    numero: form.numero_poliza,
+    aseguradora: form.aseguradora,
+    serie: form.num_serie,
+    activo: !!row && !esGaman && !otrosRamos && !esRegistroParcial,
+  });
+  const fotosPath = useMemo(
+    () => [...new Set([...form.fotos_path, ...insp.informes])],
+    [form.fotos_path, insp.informes],
+  );
+
   if (!row) return null;
 
   const setF = (k, v) => setForm((f) => ({ ...f, [k]: v }));
@@ -952,6 +984,7 @@ export default function CompletarPolizaModal({
   function construirDatos() {
     return {
       ...form,
+      fotos_path: fotosPath,
       ...(esGaman && gaman
         ? {
             prima_anual: gaman.primaAnual,
@@ -1943,7 +1976,9 @@ export default function CompletarPolizaModal({
                 {!otrosRamos && (
                   <>
                     <FotosVehiculoField
-                      paths={form.fotos_path}
+                      paths={fotosPath}
+                      inspecciones={insp.enlazadas}
+                      otroNumero={insp.otroNumero}
                       verificado={form.fotos_verificado}
                       nota={form.fotos_verificado_nota}
                       subiendo={subiendoDocumento === "fotos"}
@@ -2128,7 +2163,7 @@ export default function CompletarPolizaModal({
         </form>
       </div>
       <FotosCarrusel
-        paths={form.fotos_path}
+        paths={fotosPath}
         open={carruselFotosAbierto}
         onClose={() => setCarruselFotosAbierto(false)}
         onEliminar={handleEliminarFoto}

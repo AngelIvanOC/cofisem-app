@@ -12,9 +12,10 @@ import {
   fetchAseguradorasInspeccion,
   fetchInspecciones,
   fmtFechaHora,
+  informePendiente,
   suscribirInspecciones,
 } from "../../services/inspecciones";
-import { BadgeEstatus, Avance } from "./shared";
+import { BadgeEstatus, Avance, NumPoliza } from "./shared";
 import { fetchOficinas } from "../../services/oficinasCorte";
 import { nombreAgente, nombreOficina, TIPO_LABEL } from "./utils";
 import NuevaInspeccionModal from "./NuevaInspeccionModal";
@@ -58,6 +59,9 @@ export default function Inspecciones({ usuario, rolNombre }) {
       ? `de la oficina ${nombreOficina(usuario)}`
       : "de tus clientes";
   const puedeGestionar = (i) => i.agente_id === usuario?.id || rolNombre === "ADMINISTRACION";
+  // El número de póliza también lo corrigen sus compañeros de oficina.
+  const puedeAsignar = (i) =>
+    puedeGestionar(i) || (rolNombre === "OPERADOR" && i.oficina_id != null && i.oficina_id === usuario?.oficina_id);
 
   const filtrosRef = useRef(filtros);
   useEffect(() => {
@@ -106,6 +110,24 @@ export default function Inspecciones({ usuario, rolNombre }) {
       off();
     };
   }, [cargar]);
+
+  // Informes que faltan de guardar para la póliza (el celular del cliente no
+  // pudo, o cambió el número). De uno en uno y un intento por visita.
+  const intentados = useRef(new Set());
+  useEffect(() => {
+    const faltan = lista.filter(
+      (i) => informePendiente(i) && !intentados.current.has(`${i.id}|${i.poliza_numero}`),
+    );
+    if (!faltan.length) return;
+    faltan.forEach((i) => intentados.current.add(`${i.id}|${i.poliza_numero}`));
+    (async () => {
+      const { asegurarInforme } = await import("../../services/inspeccionPDF");
+      for (const i of faltan) {
+        await asegurarInforme(i.id).catch((e) => console.warn(`Informe de ${i.ticket}:`, e.message));
+      }
+      cargar(true);
+    })();
+  }, [lista, cargar]);
 
   const kpis = useMemo(() => {
     const c = { total: lista.length };
@@ -273,7 +295,7 @@ export default function Inspecciones({ usuario, rolNombre }) {
                     <tr key={i.id} className="hover:bg-gray-50/60 cursor-pointer" onClick={() => setDetalleId(i.id)}>
                       <td className="px-3 py-2.5 whitespace-nowrap">
                         <p className="font-mono font-bold text-[#1447e6]">{i.ticket}</p>
-                        <p className="text-[11px] text-gray-400">{i.aseguradoras?.nombre}</p>
+                        <p className="text-[11px] text-gray-400">{i.aseguradoras?.nombre} · <NumPoliza i={i} /></p>
                       </td>
                       <td className="px-3 py-2.5 max-w-[190px]">
                         <p className="text-gray-700 truncate">{i.cliente_nombre}</p>
@@ -329,7 +351,7 @@ export default function Inspecciones({ usuario, rolNombre }) {
                     <div className="min-w-0">
                       <p className="font-mono font-bold text-[#1447e6] text-sm">{i.ticket}</p>
                       <p className="text-sm font-semibold text-gray-800 truncate">{i.cliente_nombre}</p>
-                      <p className="text-[11px] text-gray-400 font-mono truncate">{i.aseguradoras?.nombre} · {i.serie}</p>
+                      <p className="text-[11px] text-gray-400 font-mono truncate">{i.aseguradoras?.nombre} · <NumPoliza i={i} /> · {i.serie}</p>
                     </div>
                     <BadgeEstatus estatus={i.estatus} />
                   </div>
@@ -363,6 +385,7 @@ export default function Inspecciones({ usuario, rolNombre }) {
         <DetalleInspeccion
           inspeccion={detalle}
           puedeGestionar={puedeGestionar(detalle)}
+          puedeAsignar={puedeAsignar(detalle)}
           onClose={() => setDetalleId(null)}
           onCambio={() => cargar(true)}
         />

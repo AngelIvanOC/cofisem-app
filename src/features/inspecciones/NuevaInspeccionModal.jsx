@@ -5,10 +5,16 @@ import {
   fetchAseguradorasInspeccion,
   linkInspeccion,
   mensajeWhatsApp,
+  normPoliza,
+  MIN_NUMERO_POLIZA,
   VIGENCIAS,
 } from "../../services/inspecciones";
 import { linkWhatsApp } from "../../services/renovaciones";
 import { TIPOS_VEHICULO } from "../autoinspeccion/angulos";
+import CampoPoliza from "./CampoPoliza";
+import AvisoPoliza from "./AvisoPoliza";
+import { usePoliza } from "./usePoliza";
+import { clasificarPoliza, tipoInspeccion, tonoPoliza } from "./utils";
 
 const VACIO = {
   aseguradora_id: "",
@@ -21,6 +27,19 @@ const VACIO = {
   tipo_vehiculo: "auto",
   vigencia_horas: 72,
 };
+
+// Lo que se llena solo al encontrar la póliza (solo los datos que sí trae).
+function datosDePoliza(p) {
+  const d = {
+    aseguradora_id: String(p.aseguradora_id),
+    cliente_nombre: p.asegurado_nombre?.trim(),
+    cliente_telefono: p.telefono?.replace(/\D/g, ""),
+    serie: p.num_serie?.trim(),
+    vehiculo_descripcion: p.placas?.trim() ? `Placas ${p.placas.trim()}` : "",
+    tipo_vehiculo: tipoInspeccion(p.tipo),
+  };
+  return Object.fromEntries(Object.entries(d).filter(([, v]) => v));
+}
 
 const MOTIVO_CORREO = {
   sin_correo: "No se capturó correo del cliente.",
@@ -35,6 +54,26 @@ export default function NuevaInspeccionModal({ onClose, onCreada }) {
   const [error, setError] = useState(null);
   const [resultado, setResultado] = useState(null);
   const [copiado, setCopiado] = useState(false);
+  // Al cliente se le puede inspeccionar antes de que la aseguradora dé número.
+  const [sinNumero, setSinNumero] = useState(false);
+
+  const busqueda = usePoliza({ numero: form.poliza_numero, activo: !sinNumero });
+  const clase =
+    busqueda.estado === "lista" ? clasificarPoliza(busqueda.polizas, form.aseguradora_id) : null;
+  const poliza = clase?.caso === "existe" ? clase.poliza : null;
+
+  // Al encontrar la póliza se llenan sus datos; si cambia el número se quitan
+  // los que se habían llenado solos (lo escrito a mano se queda).
+  const [auto, setAuto] = useState({ id: null, datos: {} });
+  if ((poliza?.id ?? null) !== auto.id) {
+    const datos = poliza ? datosDePoliza(poliza) : {};
+    setAuto({ id: poliza?.id ?? null, datos });
+    setForm((f) => {
+      const limpio = { ...f };
+      for (const [k, v] of Object.entries(auto.datos)) if (f[k] === v) limpio[k] = VACIO[k];
+      return { ...limpio, ...datos };
+    });
+  }
 
   useEffect(() => {
     fetchAseguradorasInspeccion()
@@ -47,7 +86,11 @@ export default function NuevaInspeccionModal({ onClose, onCreada }) {
   const serieLimpia = form.serie.replace(/\s/g, "").toUpperCase();
   const tel = form.cliente_telefono.replace(/\D/g, "");
   const emailOk = !form.cliente_email || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.cliente_email.trim());
+  const serieDistinta =
+    !!poliza?.num_serie && !!serieLimpia && normPoliza(poliza.num_serie) !== normPoliza(serieLimpia);
   const valido =
+    (sinNumero ||
+      (normPoliza(form.poliza_numero).length >= MIN_NUMERO_POLIZA && busqueda.estado !== "buscando")) &&
     form.aseguradora_id &&
     form.cliente_nombre.trim().length >= 3 &&
     serieLimpia.length >= 5 &&
@@ -63,6 +106,7 @@ export default function NuevaInspeccionModal({ onClose, onCreada }) {
     try {
       const r = await crearInspeccion({
         ...form,
+        poliza_numero: sinNumero ? "" : form.poliza_numero,
         serie: serieLimpia,
         cliente_telefono: tel,
         aseguradora_id: Number(form.aseguradora_id),
@@ -88,8 +132,8 @@ export default function NuevaInspeccionModal({ onClose, onCreada }) {
   }
 
   const input =
-    "w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#1447e6]/20 focus:border-[#1447e6]";
-  const label = "block text-[11px] font-bold text-gray-500 uppercase tracking-wide mb-1";
+    "w-full px-3 py-2 rounded-xl border border-gray-200 bg-white text-sm text-gray-700 placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-[#1447e6]/15 focus:border-[#1447e6] transition-all";
+  const label = "block text-[11px] font-bold text-gray-400 uppercase tracking-wide mb-1.5";
 
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/40 sm:p-4" onClick={onClose}>
@@ -114,6 +158,39 @@ export default function NuevaInspeccionModal({ onClose, onCreada }) {
             {error && (
               <div className="bg-red-50 border border-red-200 rounded-xl px-4 py-3 text-sm text-red-700">{error}</div>
             )}
+
+            <div>
+              <div className="flex items-center justify-between gap-2">
+                <label className={label} htmlFor="insp-poliza">Número de póliza {sinNumero ? "" : "*"}</label>
+                <button
+                  type="button"
+                  onClick={() => setSinNumero((v) => !v)}
+                  className="text-[11px] font-semibold text-[#1447e6] hover:underline mb-1"
+                >
+                  {sinNumero ? "Ya tengo el número" : "Aún no tengo el número"}
+                </button>
+              </div>
+              <CampoPoliza
+                id="insp-poliza"
+                value={sinNumero ? "" : form.poliza_numero}
+                onChange={(v) => setForm((f) => ({ ...f, poliza_numero: v }))}
+                disabled={sinNumero}
+                placeholder={sinNumero ? "Pendiente" : "Ej. 3413241"}
+                tono={sinNumero ? "neutro" : tonoPoliza(busqueda, clase)}
+                buscando={!sinNumero && busqueda.estado === "buscando"}
+                className="font-mono"
+              >
+                {sinNumero ? (
+                  "Se enlazará por el número de serie cuando se registre la póliza, o asígnale el número desde el detalle."
+                ) : (
+                  <AvisoPoliza
+                    busqueda={busqueda}
+                    clase={clase}
+                    onElegir={(p) => setForm((f) => ({ ...f, aseguradora_id: String(p.aseguradora_id) }))}
+                  />
+                )}
+              </CampoPoliza>
+            </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
@@ -175,7 +252,7 @@ export default function NuevaInspeccionModal({ onClose, onCreada }) {
             </div>
             <p className="text-[11px] text-gray-400 -mt-2">Captura al menos el correo o el teléfono para poder enviarle el link.</p>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-[1.35fr_1.2fr_.9fr] gap-4">
               <div>
                 <label className={label}>Número de serie (VIN) *</label>
                 <input
@@ -186,14 +263,10 @@ export default function NuevaInspeccionModal({ onClose, onCreada }) {
                   maxLength={25}
                   required
                 />
+                {serieDistinta && (
+                  <p className="text-[11px] text-amber-700 mt-1">La póliza tiene otra serie: {poliza.num_serie}</p>
+                )}
               </div>
-              <div>
-                <label className={label}>Póliza (opcional)</label>
-                <input className={input} value={form.poliza_numero} onChange={set("poliza_numero")} placeholder="Número de póliza" />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className={label}>Vehículo (opcional)</label>
                 <input
@@ -237,6 +310,11 @@ export default function NuevaInspeccionModal({ onClose, onCreada }) {
 
 function ResultadoCreacion({ resultado, copiado, onCopiar, onClose }) {
   const i = resultado.inspeccion;
+  const poliza = !i.poliza_numero
+    ? "Sin póliza: asígnale el número desde el detalle"
+    : i.poliza_cofisem_id
+      ? `Enlazada a la póliza ${i.poliza_numero}`
+      : `Póliza ${i.poliza_numero}: se enlazará al registrarla`;
   const link = resultado.link || linkInspeccion(i.token);
   const wa = linkWhatsApp(i.cliente_telefono, mensajeWhatsApp(i));
   return (
@@ -247,6 +325,7 @@ function ResultadoCreacion({ resultado, copiado, onCopiar, onClose }) {
         </div>
         <p className="font-bold text-gray-800">Inspección {i.ticket} creada</p>
         <p className="text-xs text-gray-400 mt-0.5">{i.cliente_nombre} · {i.serie}</p>
+        <p className={`text-xs font-semibold mt-1 ${i.poliza_cofisem_id ? "text-emerald-700" : i.poliza_numero ? "text-blue-700" : "text-amber-700"}`}>{poliza}</p>
       </div>
 
       <div
