@@ -683,18 +683,28 @@ export default function AdminUsuarios() {
       { data: usrs, error: e1 },
       { data: rols, error: e2 },
       { data: ofics, error: e3 },
+      { data: claves, error: e4 },
     ] = await Promise.all([
       supabase
         .from("usuarios")
-        .select("*, roles(nombre), oficinas(id, nombre), contrasena")
+        .select(
+          "id, id_muestra, nombre, apellido, email, rol_id, oficina_id, encargado_oficina, activo, created_at, roles(nombre), oficinas(id, nombre)",
+        )
         .order("created_at", { ascending: false }),
       supabase.from("roles").select("*").order("nombre"),
       supabase.from("oficinas").select("id, nombre").order("nombre"),
+      // La columna contrasena no se puede leer directo: solo el admin la
+      // obtiene, con esta función.
+      supabase.rpc("contrasenas_usuarios"),
     ]);
     if (e1) console.error("Error cargando usuarios:", e1.message);
     if (e2) console.error("Error cargando roles:", e2.message);
     if (e3) console.error("Error cargando oficinas:", e3.message);
-    setUsuarios(usrs ?? []);
+    if (e4) console.error("Error cargando contraseñas:", e4.message);
+    const clavePorId = new Map((claves ?? []).map((c) => [c.id, c.contrasena]));
+    setUsuarios(
+      (usrs ?? []).map((u) => ({ ...u, contrasena: clavePorId.get(u.id) })),
+    );
     setRoles((rols ?? []).filter((r) => ROLES_PERMITIDOS.includes(r.nombre)));
     setOficinas(ofics ?? []);
     setCargando(false);
