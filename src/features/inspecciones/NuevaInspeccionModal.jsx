@@ -132,8 +132,8 @@ export default function NuevaInspeccionModal({ onClose, onCreada }) {
   }
 
   const input =
-    "w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#1447e6]/20 focus:border-[#1447e6]";
-  const label = "block text-[11px] font-bold text-gray-500 uppercase tracking-wide mb-1";
+    "w-full px-3 py-2 rounded-xl border border-gray-200 bg-white text-sm text-gray-700 placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-[#1447e6]/15 focus:border-[#1447e6] transition-all";
+  const label = "block text-[11px] font-bold text-gray-400 uppercase tracking-wide mb-1.5";
 
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/40 sm:p-4" onClick={onClose}>
