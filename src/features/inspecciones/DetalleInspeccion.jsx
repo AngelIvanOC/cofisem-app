@@ -1,7 +1,7 @@
 import { X } from "lucide-react";
 import { fmtFechaHora } from "../../services/inspecciones";
 import { BadgeEstatus, Avance } from "./shared";
-import { nombreAgente, TIPO_LABEL } from "./utils";
+import { nombreAgente, nombreOficina, TIPO_LABEL } from "./utils";
 import GaleriaFotos from "./GaleriaFotos";
 import AccionesInspeccion from "./AccionesInspeccion";
 
@@ -76,7 +76,7 @@ export default function DetalleInspeccion({ inspeccion: i, onClose, onCambio, pu
           <Bloque titulo="Agente">
             <Dato label="Nombre">{nombreAgente(i)}</Dato>
             <Dato label="Correo">{i.agente?.email}</Dato>
-            <Dato label="Oficina">{i.oficinas?.nombre}</Dato>
+            <Dato label="Oficina">{nombreOficina(i)}</Dato>
           </Bloque>
 
           <div className="rounded-2xl border border-gray-100 p-4">

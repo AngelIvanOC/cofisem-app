@@ -232,10 +232,10 @@ const NAV_INSPECCIONES = {
   ),
 };
 NAV.OPERADOR.splice(1, 0, NAV_INSPECCIONES);
+NAV.ANALISTA.push(NAV_INSPECCIONES);
 
 NAV.ADMINISTRACION = [
   ...NAV.ANALISTA,
-  NAV_INSPECCIONES,
   {
     label: "Reporte de comisiones",
     path: "/comisiones/reporte",

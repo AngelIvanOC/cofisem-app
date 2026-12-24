@@ -6,7 +6,7 @@
 -- Acceso del cliente (sin login): SOLO por la Edge Function
 -- "autoinspeccion", que valida token, vigencia y estatus con
 -- service role. El público no ve nada directo.
--- Aplicada en Supabase el 15 dic 2026.
+-- Aplicada en Supabase el 15 dic 2026. Permisos por oficina: 23 dic 2026.
 -- ============================================================
 
 create sequence if not exists public.inspecciones_ticket_seq;
@@ -114,7 +114,21 @@ stable
 security definer
 set search_path = public
 as $$
-  select coalesce(get_rol_usuario() in ('ADMINISTRACION', 'SUPERVISOR_SINIESTROS'), false);
+  select coalesce(get_rol_usuario() in ('ADMINISTRACION', 'ANALISTA', 'SUPERVISOR_SINIESTROS'), false);
+$$;
+
+-- El operador ve las inspecciones de su oficina (las suyas y las de sus
+-- compañeros). Las que no tienen oficina no le salen a ningún operador.
+create or replace function public.inspecciones_ve_oficina(p_oficina_id bigint)
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select p_oficina_id is not null
+     and coalesce(get_rol_usuario() = 'OPERADOR', false)
+     and es_misma_oficina(p_oficina_id);
 $$;
 
 create or replace function public.inspecciones_puede_crear()
@@ -142,7 +156,11 @@ grant usage on sequence public.inspecciones_ticket_seq to authenticated;
 drop policy if exists inspecciones_select on public.inspecciones;
 create policy inspecciones_select on public.inspecciones
   for select to authenticated
-  using (agente_id = auth.uid() or public.inspecciones_ve_todas());
+  using (
+    agente_id = auth.uid()
+    or public.inspecciones_ve_todas()
+    or public.inspecciones_ve_oficina(oficina_id)
+  );
 
 drop policy if exists inspecciones_insert on public.inspecciones;
 create policy inspecciones_insert on public.inspecciones
