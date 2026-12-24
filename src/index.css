@@ -72,3 +72,16 @@
     overflow-y: auto !important;
   }
 }
+
+/* iPhone/iPad: Safari dibuja los campos de fecha y hora con su estilo nativo
+   e ignora box-sizing (suma padding y borde al ancho), así que se salen de
+   su tarjeta. Sin el estilo nativo respetan el ancho; el selector sigue igual. */
+@supports (-webkit-touch-callout: none) {
+  input[type="date"],
+  input[type="month"],
+  input[type="time"],
+  input[type="datetime-local"] {
+    -webkit-appearance: none;
+    appearance: none;
+  }
+}

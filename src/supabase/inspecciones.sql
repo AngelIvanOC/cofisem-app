@@ -89,7 +89,8 @@ begin
   end if;
 
   if tg_op = 'INSERT' then
-    new.fotos_requeridas := case when new.tipo_vehiculo = 'moto' then 6 else 10 end;
+    -- En sync con ANGULOS de la edge function autoinspeccion y angulos.js.
+    new.fotos_requeridas := case when new.tipo_vehiculo = 'moto' then 6 else 8 end;
     if new.expira_en is null or new.expira_en <= now() then
       raise exception 'La vigencia debe ser futura';
     end if;
