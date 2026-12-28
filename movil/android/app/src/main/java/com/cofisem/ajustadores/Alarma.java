@@ -35,6 +35,7 @@ final class Alarma {
     private static final Handler PRINCIPAL = new Handler(Looper.getMainLooper());
     private static List<Alerta> actuales = new ArrayList<>();
     private static MediaPlayer reproductor;
+    private static Voz voz;
     private static Vibrator vibrador;
 
     private Alarma() {}
@@ -174,6 +175,7 @@ final class Alarma {
             mp.prepare();
             mp.start();
             reproductor = mp;
+            voz = new Voz(c, mp, atributos);
         } catch (Exception e) {
             Log.e(TAG, "No se pudo reproducir la alarma", e);
         }
@@ -190,6 +192,10 @@ final class Alarma {
     }
 
     private static void detenerSonido(Context c) {
+        if (voz != null) {
+            voz.callar();
+            voz = null;
+        }
         if (reproductor != null) {
             try {
                 reproductor.stop();
