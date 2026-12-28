@@ -5,8 +5,11 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.webkit.RenderProcessGoneDetail;
+import android.webkit.WebView;
 import androidx.activity.EdgeToEdge;
 import com.getcapacitor.BridgeActivity;
+import com.getcapacitor.WebViewListener;
 
 public class MainActivity extends BridgeActivity {
 
@@ -15,6 +18,19 @@ public class MainActivity extends BridgeActivity {
 
     /** Si la app está en pantalla (ver Alarma.mostrar). */
     static volatile boolean visible = false;
+
+    /**
+     * Si Android mata el proceso que dibuja las pantallas (poca memoria), por omisión se cae
+     * toda la app, alarma incluida. Aquí solo se vuelven a cargar las pantallas.
+     */
+    private final WebViewListener alCaerPantallas = new WebViewListener() {
+        @Override
+        public boolean onRenderProcessGone(WebView vista, RenderProcessGoneDetail detalle) {
+            if (visible) recreate();
+            else finish();
+            return true;
+        }
+    };
 
     /** Abre la app directo en el siniestro de esta alerta y la da por enterada. */
     static Intent intentAbrir(Context c, Alerta a) {
@@ -26,10 +42,13 @@ public class MainActivity extends BridgeActivity {
 
     @Override
     protected void onCreate(Bundle estado) {
+        // Restaurada por Android: la notificación que la abrió ya se atendió.
+        if (estado != null) setIntent(new Intent(this, MainActivity.class));
         registerPlugin(GuardiaPlugin.class);
         super.onCreate(estado);
         EdgeToEdge.enable(this);
-        if (estado == null) atender(getIntent());
+        atender(getIntent());
+        if (bridge != null) bridge.addWebViewListener(alCaerPantallas);
         GuardiaService.iniciar(this);
     }
 
