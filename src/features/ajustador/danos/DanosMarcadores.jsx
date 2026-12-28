@@ -36,6 +36,7 @@ import { useState, useRef, useEffect, useCallback } from "react";
 import { createPortal } from "react-dom";
 import { X, Undo2, Trash2, Check, ChevronLeft, ChevronRight } from "lucide-react";
 import { useTamanoFisico } from "../useTamanoFisico";
+import { useAtras } from "../../../shared/useAtras";
 import { LADOS_CARRO } from "./lados";
 
 const MARGEN = 14;
@@ -352,6 +353,7 @@ export default function DanosMarcadores({ titulo, value, onChange, soloNota }) {
 
   const abrir = () => { setLadoIdx(0); setPopoverId(null); setModalAbierto(true); };
   const cerrar = () => { setPopoverId(null); setModalAbierto(false); };
+  useAtras(cerrar, modalAbierto);
 
   const setMarcadoresLado = (next) => {
     onChange({ ...(value ?? {}), [lado.id]: next });

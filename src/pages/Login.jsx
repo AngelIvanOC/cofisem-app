@@ -26,7 +26,8 @@ const CAROUSEL_IMAGES = [
   },
 ];
 
-export default function Login() {
+// `enApp`: app Android (movil/), sin el regreso a la página de inicio.
+export default function Login({ enApp = false }) {
   const navigate = useNavigate();
   const [usuario, setUsuario] = useState("");
   const [contrasena, setContrasena] = useState("");
@@ -110,7 +111,7 @@ export default function Login() {
   return (
     <div className="min-h-screen w-screen flex bg-[#0f1629] relative">
       {/* Volver a la landing */}
-      <button
+      {!enApp && <button
         onClick={() => navigate("/")}
         className="absolute top-5 left-5 z-20 flex items-center gap-1.5 text-xs text-white/30 hover:text-white/60 transition-colors"
       >
@@ -118,7 +119,7 @@ export default function Login() {
           <path strokeLinecap="round" strokeLinejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
         </svg>
         Inicio
-      </button>
+      </button>}
 
       {/* ── IZQUIERDA: carrusel (solo desktop) ── */}
       <div className="hidden md:flex w-1/2 h-screen items-center justify-center bg-[#1a2340]">

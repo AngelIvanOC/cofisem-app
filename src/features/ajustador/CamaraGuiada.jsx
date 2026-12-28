@@ -13,6 +13,7 @@
 // ============================================================
 import { useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
+import { useAtras } from "../../shared/useAtras";
 
 export default function CamaraGuiada({ titulo, instructivo, onCapturar, onCerrar }) {
   const videoRef  = useRef(null);
@@ -20,6 +21,7 @@ export default function CamaraGuiada({ titulo, instructivo, onCapturar, onCerrar
   const streamRef = useRef(null);
   const [listo, setListo] = useState(false);
   const [error, setError] = useState(null);
+  useAtras(onCerrar);
 
   useEffect(() => {
     let cancelado = false;

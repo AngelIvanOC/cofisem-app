@@ -11,8 +11,10 @@
 // ("Toca para firmar" / preview / "Borrar") que abre ese modal.
 // ============================================================
 import { useRef, useState } from "react";
+import { useAtras } from "../../shared/useAtras";
 
 export function ModalFirma({ label, onConfirmar, onCerrar }) {
+  useAtras(onCerrar);
   const canvasRef  = useRef(null);
   const dibujando  = useRef(false);
   const ultimoPto  = useRef(null);

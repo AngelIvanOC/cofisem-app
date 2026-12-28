@@ -1,0 +1,6 @@
+@import "../../src/index.css";
+@source "../../src";
+@source ".";
+
+html, body, #root { height: 100%; }
+body { overscroll-behavior: none; -webkit-tap-highlight-color: transparent; }

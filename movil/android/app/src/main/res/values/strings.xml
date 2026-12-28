@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Cofisem Ajustadores</string>
+    <string name="title_activity_main">Cofisem Ajustadores</string>
+    <string name="package_name">com.cofisem.ajustadores</string>
+    <string name="custom_url_scheme">com.cofisem.ajustadores</string>
+</resources>
