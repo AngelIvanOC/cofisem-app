@@ -307,8 +307,10 @@ export async function registrarArribo(siniestroId, { lat, lng, precision, fotoLa
 
 // ── Sube el audio adjunto al siniestro (un solo audio por siniestro,
 // se sobrescribe si ya había uno) y guarda su storage_path en
-// siniestros.audio_url ────────────────────────────────────────
-export async function subirAudioSiniestro({ siniestroId, numeroSiniestro, file, onProgreso }) {
+// siniestros.audio_url. Al reemplazar, pathAnterior es el audio que ya
+// tenía: si quedó con otra extensión, se quita para no dejarlo ocupando
+// espacio ────────────────────────────────────────────────────
+export async function subirAudioSiniestro({ siniestroId, numeroSiniestro, file, pathAnterior, onProgreso }) {
   // Materializa los bytes en memoria antes de subir. En Android, un audio
   // elegido desde Google Drive llega como referencia remota (stream perezoso):
   // pasarlo crudo a supabase.upload() hace que el fetch reviente con
@@ -341,7 +343,33 @@ export async function subirAudioSiniestro({ siniestroId, numeroSiniestro, file, 
     .eq("id", siniestroId);
   if (dbErr) throw dbErr;
 
+  if (pathAnterior && pathAnterior !== path) await quitarArchivoAudio(pathAnterior);
+
   return path;
+}
+
+// ── Elimina el audio del siniestro: primero lo desliga del siniestro y
+// luego borra el archivo, para que nunca quede un siniestro apuntando a
+// un audio que ya no existe ──────────────────────────────────
+export async function eliminarAudioSiniestro({ siniestroId, storagePath }) {
+  // Con .select() se detecta si la BD no actualizó nada (sin permiso);
+  // sin esto se borraría el archivo y el siniestro seguiría apuntándolo.
+  const { data, error } = await supabase
+    .from("siniestros")
+    .update({ audio_url: null })
+    .eq("id", siniestroId)
+    .select("id");
+  if (error) throw error;
+  if (!data?.length) throw new Error("no se pudo actualizar el siniestro");
+
+  await quitarArchivoAudio(storagePath);
+}
+
+// El siniestro ya no usa este archivo: si falla el borrado solo queda
+// ocupando espacio, así que no se le muestra como error al cabinero.
+async function quitarArchivoAudio(storagePath) {
+  const { error } = await supabase.storage.from(AUDIO_BUCKET).remove([storagePath]);
+  if (error) console.warn("No se pudo borrar el archivo de audio:", storagePath, error);
 }
 
 // ── URL firmada temporal (1 hora) para reproducir el audio ────

@@ -1,14 +1,17 @@
 import { useState } from "react";
-import { Mic, Volume2, Loader2, X } from "lucide-react";
+import Swal from "sweetalert2";
+import { Mic, Volume2, Loader2, X, RefreshCw, Trash2 } from "lucide-react";
 import {
   subirAudioSiniestro,
+  eliminarAudioSiniestro,
   getAudioSignedUrl,
 } from "../../../services/evidencias";
 
 // Botón + modal para adjuntar/reproducir el audio de un siniestro.
-// Si audioUrl (storage_path) ya existe, el botón abre el reproductor;
-// si no, abre el selector de archivo para subirlo. onUploaded avisa al
-// padre para que refresque su copia local del siniestro.
+// Si audioUrl (storage_path) ya existe, el botón abre el reproductor con
+// Reemplazar y Eliminar; si no, abre el selector de archivo para subirlo.
+// onUploaded avisa al padre para que refresque su copia local del
+// siniestro: recibe el path nuevo, o null si se eliminó.
 export default function BotonAudioSiniestro({
   siniestroId,
   numeroSiniestro,
@@ -18,6 +21,7 @@ export default function BotonAudioSiniestro({
 }) {
   const [open, setOpen] = useState(false);
   const [subiendo, setSubiendo] = useState(false);
+  const [eliminando, setEliminando] = useState(false);
   const [cargando, setCargando] = useState(false);
   const [signedUrl, setSignedUrl] = useState(null);
   const [error, setError] = useState(null);
@@ -48,6 +52,7 @@ export default function BotonAudioSiniestro({
 
   const handleFile = async (e) => {
     const file = e.target.files?.[0];
+    e.target.value = ""; // permite volver a elegir el mismo archivo
     if (!file) return;
     setSubiendo(true);
     setError(null);
@@ -57,6 +62,7 @@ export default function BotonAudioSiniestro({
         siniestroId,
         numeroSiniestro,
         file,
+        pathAnterior: audioUrl,
         onProgreso: (p) => setProgreso(p),
       });
       onUploaded?.(path);
@@ -68,6 +74,36 @@ export default function BotonAudioSiniestro({
       setProgreso(null);
     }
   };
+
+  const handleEliminar = async () => {
+    const { isConfirmed } = await Swal.fire({
+      icon: "warning",
+      title: "¿Eliminar este audio?",
+      html: `Se borrará el audio del siniestro <strong>${numeroSiniestro}</strong>. No se puede recuperar.`,
+      showCancelButton: true,
+      confirmButtonColor: "#dc2626",
+      cancelButtonColor: "#6b7280",
+      confirmButtonText: "Sí, eliminar",
+      cancelButtonText: "Cancelar",
+    });
+    if (!isConfirmed) return;
+    setEliminando(true);
+    setError(null);
+    try {
+      await eliminarAudioSiniestro({ siniestroId, storagePath: audioUrl });
+      setSignedUrl(null);
+      onUploaded?.(null);
+    } catch (err) {
+      setError("No se pudo eliminar el audio: " + err.message);
+    } finally {
+      setEliminando(false);
+    }
+  };
+
+  const textoSubida =
+    progreso > 0 && progreso < 1
+      ? `Comprimiendo ${Math.round(progreso * 100)}%`
+      : "Subiendo...";
 
   const btnCls =
     variant === "resumen"
@@ -125,17 +161,53 @@ export default function BotonAudioSiniestro({
               <div className="flex items-center justify-center gap-2 py-8 text-gray-400 text-xs">
                 <Loader2 className="w-4 h-4 animate-spin" /> Cargando audio...
               </div>
-            ) : signedUrl ? (
-              <audio controls autoPlay src={signedUrl} className="w-full" />
+            ) : audioUrl ? (
+              <div className="space-y-3">
+                {signedUrl && (
+                  <audio controls autoPlay src={signedUrl} className="w-full" />
+                )}
+                <div className="flex gap-2.5">
+                  <label
+                    className={`flex-1 flex items-center justify-center gap-2 py-2 rounded-xl border border-[#13193a]/20 text-[#13193a] text-xs font-semibold transition-all whitespace-nowrap ${
+                      subiendo || eliminando
+                        ? "opacity-50"
+                        : "cursor-pointer hover:bg-[#13193a]/5"
+                    }`}
+                  >
+                    {subiendo ? (
+                      <><Loader2 className="w-3.5 h-3.5 animate-spin" />{textoSubida}</>
+                    ) : (
+                      <><RefreshCw className="w-3.5 h-3.5" />Reemplazar</>
+                    )}
+                    <input
+                      type="file"
+                      accept="audio/*"
+                      hidden
+                      disabled={subiendo || eliminando}
+                      onChange={handleFile}
+                    />
+                  </label>
+                  <button
+                    type="button"
+                    onClick={handleEliminar}
+                    disabled={subiendo || eliminando}
+                    className="flex-1 flex items-center justify-center gap-2 py-2 rounded-xl border border-gray-200 text-red-500 text-xs font-semibold hover:bg-red-50 hover:border-red-200 transition-all whitespace-nowrap disabled:opacity-50"
+                  >
+                    {eliminando ? (
+                      <><Loader2 className="w-3.5 h-3.5 animate-spin" />Eliminando...</>
+                    ) : (
+                      <><Trash2 className="w-3.5 h-3.5" />Eliminar</>
+                    )}
+                  </button>
+                </div>
+              </div>
             ) : (
               <label className="flex flex-col items-center justify-center gap-2 py-8 border-2 border-dashed border-gray-200 rounded-xl cursor-pointer hover:border-[#13193a]/30 transition-all">
                 {subiendo ? (
                   <>
                     <Loader2 className="w-5 h-5 animate-spin text-[#13193a]" />
                     <span className="text-xs text-gray-500">
-                      {progreso > 0 && progreso < 1
-                        ? `Comprimiendo ${Math.round(progreso * 100)}%`
-                        : "Subiendo..."}
+                      {textoSubida}
                     </span>
                   </>
                 ) : (

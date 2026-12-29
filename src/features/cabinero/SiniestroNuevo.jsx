@@ -5,6 +5,7 @@ import { crearSiniestro } from "../../services/siniestros";
 import PolizaCard    from "./components/PolizaCard";
 import FormSiniestro from "./components/FormSiniestro";
 import ReporteExito  from "./components/ReporteExito";
+import FechaHoraActual from "./components/FechaHoraActual";
 import { AlertTriangle, Check, ChevronLeft, Loader2, Search } from "lucide-react";
 
 const MAX_RECIENTES = 5;
@@ -147,6 +148,8 @@ export default function SiniestroNuevo({ usuario }) {
               : "Paso 2 de 2 — Completa los datos del siniestro"}
           </p>
         </div>
+
+        {paso !== "formulario" && <FechaHoraActual />}
 
         <div className="hidden sm:flex items-center gap-2 shrink-0 mt-1">
           {[
