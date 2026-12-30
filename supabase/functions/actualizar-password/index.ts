@@ -93,6 +93,23 @@ Deno.serve(async (req) => {
       );
     }
 
+    // Mantiene al día la contraseña que el admin ve con el ojo en Usuarios.
+    // Si alguien cambia la suya y nunca estuvo guardada, no se empieza a guardar.
+    if (password) {
+      let guardar = adminClient
+        .from("usuarios")
+        .update({ contrasena: password })
+        .eq("id", user_id);
+      if (callerId === user_id) guardar = guardar.not("contrasena", "is", null);
+      const { error: errorGuardar } = await guardar;
+      if (errorGuardar) {
+        return new Response(
+          JSON.stringify({ error: "La contraseña sí cambió, pero no se actualizó la que se ve en Usuarios: " + errorGuardar.message }),
+          { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        );
+      }
+    }
+
     return new Response(
       JSON.stringify({ ok: true }),
       { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }

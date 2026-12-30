@@ -30,6 +30,7 @@ import {
   fetchPermitirNumeroManual,
   setPermitirNumeroManual,
 } from "../../services/configuracion";
+import { actualizarAcceso } from "../../services/usuarios";
 import { hoyISO } from "../../utils/fecha";
 
 const SeccionAlmacenamiento = lazy(() => import("./SeccionAlmacenamiento"));
@@ -663,8 +664,7 @@ function SeccionMiPassword() {
       });
       if (verifyError) throw new Error("La contraseña actual no es correcta.");
 
-      const { error } = await supabase.auth.updateUser({ password: passNueva });
-      if (error) throw error;
+      await actualizarAcceso(userData.user.id, { password: passNueva });
 
       await Swal.fire({
         icon: "success",
@@ -831,11 +831,7 @@ function SeccionPasswordUsuario() {
 
     setGuardando(true);
     try {
-      const { error } = await supabase.functions.invoke("actualizar-password", {
-        body: { user_id: usuarioId, password: passNueva },
-      });
-      if (error)
-        throw new Error(error.message || "No se pudo cambiar la contraseña.");
+      await actualizarAcceso(usuarioId, { password: passNueva });
       Swal.fire({
         icon: "success",
         title: "Contraseña actualizada",
