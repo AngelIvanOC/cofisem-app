@@ -3,12 +3,8 @@
 // Administración: Crear y gestionar usuarios del sistema
 // ============================================================
 import { useState, useEffect, useCallback, useMemo } from "react";
-import { createClient } from "@supabase/supabase-js";
-import {
-  supabase,
-  SUPABASE_URL,
-  SUPABASE_ANON_KEY,
-} from "../../supabaseClient";
+import { supabase } from "../../supabaseClient";
+import { actualizarAcceso, crearUsuario } from "../../services/usuarios";
 import { usePagination } from "../../hooks/usePagination";
 import Paginator from "../../components/Paginator";
 import {
@@ -715,43 +711,16 @@ export default function AdminUsuarios() {
     supabase.auth.getUser().then(({ data }) => setSesionId(data?.user?.id ?? null));
   }, [cargarDatos]);
 
-  // Crea el usuario en auth.users con un cliente temporal (no afecta la sesión del admin)
-  // y luego inserta el perfil en public.usuarios
-  const crearUsuario = async (form, oficinas) => {
-    const tempClient = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-      auth: { persistSession: false, autoRefreshToken: false },
-    });
-
-    const { data: authData, error: authError } = await tempClient.auth.signUp({
-      email: form.email.trim(),
-      password: form.password,
-    });
-
-    if (authError) throw new Error(authError.message);
-
-    const uid = authData.user?.id;
-    if (!uid) throw new Error("No se pudo obtener el ID del usuario creado.");
-
-    const oficina_id = form.oficina_id ? Number(form.oficina_id) : null;
-
-    const { error: profileError } = await supabase.from("usuarios").insert({
-      id: uid,
-      nombre: form.nombre.trim(),
-      apellido: form.apellido.trim(),
-      email: form.email.trim(),
-      rol_id: Number(form.rol_id),
-      oficina_id: oficina_id,
-      contrasena: form.password,
-      activo: true,
-    });
-
-    if (profileError) throw new Error(profileError.message);
-
-    await cargarDatos();
-  };
-
   const handleCrearUsuario = async (form) => {
-    await crearUsuario(form, oficinas);
+    await crearUsuario({
+      nombre: form.nombre,
+      apellido: form.apellido,
+      email: form.email,
+      password: form.password,
+      rol_id: Number(form.rol_id),
+      oficina_id: form.oficina_id ? Number(form.oficina_id) : null,
+    });
+    await cargarDatos();
   };
 
   const editarUsuario = async (id, form) => {
@@ -761,20 +730,12 @@ export default function AdminUsuarios() {
     const emailCambiado =
       form.email.trim() !== (usuarioOriginal?.email ?? "").trim();
 
-    // 1. Cambiar contraseña y/o correo en auth.users vía Edge Function
+    // 1. Cambiar contraseña y/o correo de acceso (y la que muestra el ojo)
     if (form.password || emailCambiado) {
-      const body = { user_id: id };
-      if (form.password) body.password = form.password;
-      if (emailCambiado) body.email = form.email.trim();
-
-      const { error: fnError } = await supabase.functions.invoke(
-        "actualizar-password",
-        { body },
-      );
-      if (fnError)
-        throw new Error(
-          "No se pudo actualizar el usuario en Auth: " + fnError.message,
-        );
+      const cambios = {};
+      if (form.password) cambios.password = form.password;
+      if (emailCambiado) cambios.email = form.email.trim();
+      await actualizarAcceso(id, cambios);
     }
 
     // 2. Actualizar perfil en public.usuarios
@@ -787,7 +748,6 @@ export default function AdminUsuarios() {
       oficina_id: oficinaId,
       encargado_oficina: esEncargado,
     };
-    if (form.password) payload.contrasena = form.password;
     if (emailCambiado) payload.email = form.email.trim();
 
     // Solo puede haber un encargado por oficina (índice único parcial en BD).

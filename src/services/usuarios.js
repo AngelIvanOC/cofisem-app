@@ -1,5 +1,20 @@
 import { supabase } from "../supabaseClient";
 
+// supabase-js solo dice "non-2xx status code"; el motivo viene en la respuesta.
+async function invocar(funcion, body) {
+  const { error } = await supabase.functions.invoke(funcion, { body });
+  if (!error) return;
+  const detalle = await error.context?.json?.().catch(() => null);
+  throw new Error(detalle?.error || error.message);
+}
+
+export const crearUsuario = (datos) => invocar("crear-usuario", datos);
+
+// cambios: { password } y/o { email }. Con password también se actualiza la
+// que el admin ve con el ojo en Usuarios.
+export const actualizarAcceso = (userId, cambios) =>
+  invocar("actualizar-password", { user_id: userId, ...cambios });
+
 export async function fetchOperadores() {
   // 1. Obtener el id del rol "operador"
   const { data: rol, error: eRol } = await supabase
