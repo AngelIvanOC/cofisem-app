@@ -8,10 +8,12 @@
 // deja BORRAR la imagen actual.
 // ============================================================
 import { useEffect, useState } from "react";
+import { useAtras } from "../../shared/useAtras";
 
 // `imgs`: [{ url, storagePath, uploading }]  ·  `onEliminar(idx)`
 export default function CarruselFotos({ imgs, initialIdx = 0, onClose, onEliminar }) {
   const [idx, setIdx] = useState(initialIdx);
+  useAtras(onClose);
 
   const total = imgs.length;
   // `idx` puede quedar fuera de rango si se borró la última foto — se

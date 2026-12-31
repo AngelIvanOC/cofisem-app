@@ -10,7 +10,8 @@
 //   Los hijos NO manejan scroll — son bloques normales que
 //   simplemente fluyen dentro del único overflow-y-auto.
 // ============================================================
-import { useState, useCallback, useEffect } from "react";
+import { useState, useCallback, useEffect, useRef } from "react";
+import Swal from "sweetalert2";
 import { PDFDownloadLink, pdf } from "@react-pdf/renderer";
 import ListaSiniestros from "./ListaSiniestros";
 import ConfirmarArribo from "./ConfirmarArribo";
@@ -22,6 +23,9 @@ import { fetchPaseTallerData, buildPaseTallerPDF } from "../../services/pasePdf"
 import PaseMedicoPDF from "../../components/pdf/PaseMedicoPDF";
 import { fetchPaseMedicoData, buildPaseMedicoPDF } from "../../services/paseMedicoPdf";
 import { fetchLesionados } from "../../services/siniestros";
+import { fetchSiniestrosAjustador } from "../../services/evidencias";
+import { getState } from "../../auth";
+import { useAtras } from "../../shared/useAtras";
 
 const NOMBRE_PASO = ["Confirmar Arribo", "Panel del Caso"];
 
@@ -239,6 +243,7 @@ function Exito({ siniestro, docs, onVolver }) {
 // secciones (NA/Tercero/Evidencias/Cierre), que maneja su propio
 // header y navegación interna (ver hub/SeccionesHub.jsx).
 function PanelDetalle({ siniestro, paso, onVolver, onNext, onFinalizar }) {
+  useAtras(onVolver, paso === 0); // después del arribo lo maneja PanelHeader
   if (paso === 0) {
     return (
       <div className="flex flex-col h-full overflow-hidden bg-white">
@@ -268,7 +273,9 @@ function PanelDetalle({ siniestro, paso, onVolver, onNext, onFinalizar }) {
   );
 }
 
-export default function AjustadorSiniestros() {
+// `enApp`: app Android (movil/), siempre una columna.
+// `abrir`: { id } del siniestro que se marcó como enterado en la alarma.
+export default function AjustadorSiniestros({ enApp = false, abrir = null }) {
   const [vista, setVista] = useState("lista");
   const [siniestro, setSiniestro] = useState(null);
   const [paso, setPaso] = useState(0);
@@ -278,6 +285,41 @@ export default function AjustadorSiniestros() {
     setPaso(0);
     setVista("detalle");
   }, []);
+
+  // Alarma → abrir directo ese siniestro. Si hay otro abierto se pregunta
+  // primero, porque al cambiar se pierde lo que no se haya guardado.
+  const abiertoRef = useRef(null);
+  useEffect(() => { abiertoRef.current = vista === "detalle" ? siniestro : null; }, [vista, siniestro]);
+  useEffect(() => {
+    if (!abrir) return;
+    let vigente = true;
+    let reintento;
+    const intentar = async (quedan) => {
+      try {
+        const lista = await fetchSiniestrosAjustador(getState().usuario?.id);
+        const nuevo = lista.find((s) => s.id === abrir.id);
+        const abierto = abiertoRef.current;
+        if (!vigente || !nuevo || abierto?.id === nuevo.id) return;
+        if (abierto) {
+          const { isConfirmed } = await Swal.fire({
+            title: `Nuevo siniestro ${nuevo.numero_siniestro}`,
+            text: "Si lo abres ahora, se pierde lo que no hayas guardado en el siniestro actual.",
+            showCancelButton: true,
+            confirmButtonText: "Abrir el nuevo",
+            cancelButtonText: "Seguir en este",
+            confirmButtonColor: "#13193a",
+          });
+          if (!isConfirmed || !vigente) return;
+        }
+        abrirSiniestro(nuevo);
+      } catch {
+        // Sin señal al desbloquear el celular: se insiste un momento.
+        if (vigente && quedan > 0) reintento = setTimeout(() => intentar(quedan - 1), 3000);
+      }
+    };
+    intentar(10);
+    return () => { vigente = false; clearTimeout(reintento); };
+  }, [abrir, abrirSiniestro]);
 
   // El Hub (paso 1) maneja su propia navegación interna — el botón
   // "atrás" que expone hacia aquí (onVolverALista) siempre sale al
@@ -295,7 +337,7 @@ export default function AjustadorSiniestros() {
   return (
     <div className={ROOT_CLS}>
       {/* ══ DESKTOP: split layout ══════════════════════════════ */}
-      <div className="hidden md:flex h-full overflow-hidden bg-gray-50">
+      {!enApp && <div className="hidden md:flex h-full overflow-hidden bg-gray-50">
         {/* Columna lista */}
         <div className="flex flex-col w-80 lg:w-96 shrink-0 bg-white border-r border-gray-100 overflow-hidden">
           <ListaSiniestros onAtender={abrirSiniestro} />
@@ -330,6 +372,7 @@ export default function AjustadorSiniestros() {
           )}
           {vista === "detalle" && siniestro && (
             <PanelDetalle
+              key={siniestro.id}
               siniestro={siniestro}
               paso={paso}
               onVolver={handleVolver}
@@ -350,16 +393,17 @@ export default function AjustadorSiniestros() {
             </div>
           )}
         </div>
-      </div>
+      </div>}
 
       {/* ══ MOBILE: una sola columna, mismo patrón flex-col ═══ */}
-      <div className="flex flex-col h-full overflow-hidden md:hidden bg-white">
+      <div className={`flex flex-col h-full overflow-hidden bg-white ${enApp ? "" : "md:hidden"}`}>
         {vista === "lista" && (
           // Lista: header fijo (título+métricas+tabs) + cards scrolleables
           <ListaSiniestros onAtender={abrirSiniestro} />
         )}
         {vista === "detalle" && siniestro && (
           <PanelDetalle
+            key={siniestro.id}
             siniestro={siniestro}
             paso={paso}
             onVolver={handleVolver}

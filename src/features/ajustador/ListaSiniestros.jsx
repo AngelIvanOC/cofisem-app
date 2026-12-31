@@ -25,10 +25,16 @@ export default function ListaSiniestros({ onAtender }) {
     const uid = getState().usuario?.id;
     if (!uid) { setLoading(false); return; }
 
-    fetchSiniestrosAjustador(uid)
-      .then(setSiniestros)
+    const cargar = () => fetchSiniestrosAjustador(uid)
+      .then((lista) => { setSiniestros(lista); setError(null); })
       .catch((e) => setError(e.message ?? "Error al cargar siniestros"))
       .finally(() => setLoading(false));
+    cargar();
+
+    // Al volver a la app (o a la pestaña) se actualiza sola.
+    const alVolver = () => { if (document.visibilityState === "visible") cargar(); };
+    document.addEventListener("visibilitychange", alVolver);
+    return () => document.removeEventListener("visibilitychange", alVolver);
   }, []);
 
   const activos   = useMemo(() => siniestros.filter((s) => !esCerrado(s)), [siniestros]);

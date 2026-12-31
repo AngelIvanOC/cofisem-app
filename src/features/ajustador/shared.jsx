@@ -2,6 +2,7 @@
 // src/features/ajustador/shared.jsx
 // ============================================================
 import { useState } from "react";
+import { useAtras } from "../../shared/useAtras";
 
 // Junta lo que captura DireccionCascada (estado/municipio/colonia/cp) +
 // calle/número libres en un solo texto — domicilio del conductor y de
@@ -474,6 +475,7 @@ export function Tile({ titulo, subtitulo, icon, completo, onClick, accion }) {
 // para navegación dentro del hub, que ya no depende del `paso`
 // numérico de index.jsx).
 export function PanelHeader({ titulo, subtitulo, onVolver, accion }) {
+  useAtras(onVolver);
   return (
     <div className="shrink-0 flex items-center gap-3 px-4 py-4 border-b border-gray-100 bg-white">
       <button

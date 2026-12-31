@@ -16,6 +16,7 @@ import { useState, useRef, useEffect, useCallback } from "react";
 import { X, PenLine, Eraser } from "lucide-react";
 import CroquisEditor from "./CroquisEditor";
 import { useTamanoFisico } from "../useTamanoFisico";
+import { useAtras } from "../../../shared/useAtras";
 
 const MARGEN = 14; // aire de seguridad alrededor del contenido, en px
 
@@ -37,6 +38,7 @@ export default function CroquisSection({ croquisDataUrl, onDataUrlChange, croqui
 
   const abrir = () => setModalAbierto(true);
   const cerrar = () => setModalAbierto(false);
+  useAtras(cerrar, modalAbierto);
 
   const guardarCambios = useCallback(async () => {
     const uri = await editorRef.current.exportPNG();
