@@ -194,10 +194,13 @@ export default function AdminDashboard({ usuario }) {
 
         supabase.from("oficinas").select("id, nombre").order("nombre"),
 
-        // Solicitudes de liberación de No. Serie — pendientes de autorizar por admin
+        // Solicitudes de liberación de No. Serie — pendientes de autorizar por admin.
+        // Solo VIGENTE / POR VENCER: son las que bloquean la serie en el cotizador
+        // (checkSerie); si la póliza ya venció o se canceló, no hay nada que liberar.
         supabase.from("polizas")
           .select("id, constancia, numero_poliza, num_serie, fecha_fin, clientes(nombre, apellido), oficinas(nombre), polizas_historial(cambiado_at)")
           .eq("estado_serie", "SOLICITADA")
+          .in("estatus", ["VIGENTE", "POR VENCER"])
           .eq("polizas_historial.estatus_nuevo", "SOLICITUD_LIBERACION_SERIE")
           .order("cambiado_at", { referencedTable: "polizas_historial", ascending: false })
           .limit(1, { referencedTable: "polizas_historial" })

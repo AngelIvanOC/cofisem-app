@@ -57,7 +57,22 @@ export async function fetchLiberacionesAdeudoPendientes() {
     .eq("estatus", "SOLICITADA")
     .order("solicitado_at", { ascending: false });
   if (error) throw error;
-  return data ?? [];
+  // Se recalcula lo que debe hoy: si ya no debe nada, la solicitud no bloquea y
+  // no se muestra. Mientras deba algo hay que mostrarla, aunque sea de otra
+  // póliza: solicitar_liberacion_adeudo reutiliza la solicitud abierta.
+  // Si la consulta falla, se deja visible con los datos guardados.
+  const alDia = await Promise.all(
+    (data ?? []).map(async (l) => {
+      try {
+        const adeudos = await fetchAdeudosPrevios({ serie: l.num_serie, clienteId: l.cliente_id });
+        if (!adeudos.length) return null;
+        return { ...l, monto_adeudo: totalAdeudo(adeudos), polizas_adeudo: adeudos.map((a) => a.poliza_id) };
+      } catch {
+        return l;
+      }
+    }),
+  );
+  return alDia.filter(Boolean);
 }
 
 export const fmtMoneda = (n) =>
