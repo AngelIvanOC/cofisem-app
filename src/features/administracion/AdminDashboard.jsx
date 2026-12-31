@@ -64,6 +64,26 @@ function fmtHora(str) {
     : "—";
 }
 
+const fmtFecha = (fecha) =>
+  fecha.toLocaleDateString("es-MX", {
+    day: "numeric", month: "short", year: "numeric", timeZone: "America/Mexico_City",
+  });
+// Columnas date (YYYY-MM-DD): mediodía para que la zona horaria no mueva el día.
+const fmtDia = (str) => (str ? fmtFecha(new Date(`${str}T12:00:00${TZ_OFFSET}`)) : "—");
+const fmtMomento = (str) => (str ? fmtFecha(new Date(str)) : "—");
+
+// Una liberación de serie se pide cuando el vehículo ya tiene una póliza y se
+// quiere emitir otra. El motivo sale de comparar el día en que se solicitó con
+// el fin de vigencia de esa póliza (30 días = mismo criterio de "Por vencer").
+function motivoLiberacionSerie(p) {
+  if (!p.fecha_fin) return "Serie ya asegurada";
+  const solicitada = p.polizas_historial?.[0]?.cambiado_at;
+  const dia = new Date(solicitada ?? Date.now()).toLocaleDateString("en-CA", { timeZone: "America/Mexico_City" });
+  const dias = Math.round((new Date(p.fecha_fin) - new Date(dia)) / 86400000);
+  if (dias > 30) return "Serie ya asegurada";
+  return dias > 0 ? "Renovación anticipada" : "Renovación por vencimiento";
+}
+
 // Donut multi-segmento — desglose de pólizas del mes por estado.
 function Donut({ segmentos, size = 108, stroke = 20 }) {
   const total = segmentos.reduce((s, x) => s + x.value, 0);
@@ -176,8 +196,11 @@ export default function AdminDashboard({ usuario }) {
 
         // Solicitudes de liberación de No. Serie — pendientes de autorizar por admin
         supabase.from("polizas")
-          .select("id, constancia, numero_poliza, num_serie, clientes(nombre, apellido), oficinas(nombre)")
+          .select("id, constancia, numero_poliza, num_serie, fecha_fin, clientes(nombre, apellido), oficinas(nombre), polizas_historial(cambiado_at)")
           .eq("estado_serie", "SOLICITADA")
+          .eq("polizas_historial.estatus_nuevo", "SOLICITUD_LIBERACION_SERIE")
+          .order("cambiado_at", { referencedTable: "polizas_historial", ascending: false })
+          .limit(1, { referencedTable: "polizas_historial" })
           .order("id", { ascending: false }),
 
         // Resumen de cartera completa (no solo lo emitido este mes) — mismo criterio
@@ -273,7 +296,7 @@ export default function AdminDashboard({ usuario }) {
     const { isConfirmed } = await Swal.fire({
       icon: "question",
       title: "Liberar No. Serie",
-      text: `¿Autorizas liberar el No. Serie de la póliza ${p.constancia || p.numero_poliza} para permitir una nueva póliza con el mismo número?`,
+      text: `${motivoLiberacionSerie(p)}. ¿Autorizas liberar el No. Serie ${p.num_serie || ""} de la póliza ${p.constancia || p.numero_poliza} para permitir una nueva póliza con el mismo número?`,
       showCancelButton: true,
       confirmButtonColor: "#13193a",
       confirmButtonText: "Sí, liberar",
@@ -559,9 +582,10 @@ export default function AdminDashboard({ usuario }) {
                     <div className="flex-1 min-w-0">
                       <p className="text-xs font-semibold text-[#13193a] truncate">{asegurado || l.num_serie || "—"}</p>
                       <p className="text-[10px] text-gray-400 truncate">
-                        <span className="font-semibold text-red-600">Adeudo {fmtMoneda(l.monto_adeudo)}</span>
+                        <span className="font-semibold text-red-600">Liberación por adeudo · {fmtMoneda(l.monto_adeudo)}</span>
                         {l.oficinas?.nombre ? ` · ${l.oficinas.nombre}` : ""}
                       </p>
+                      <p className="text-[10px] text-gray-400 truncate">Solicitada {fmtMomento(l.solicitado_at)}</p>
                     </div>
                     <button
                       onClick={() => resolverAdeudo(l)}
@@ -579,8 +603,12 @@ export default function AdminDashboard({ usuario }) {
                   <div key={p.id} className="flex items-center gap-3 px-5 py-2">
                     <div className="flex-1 min-w-0">
                       <p className="text-xs font-semibold text-[#13193a] truncate">{asegurado || "—"}</p>
-                      <p className="text-[10px] font-mono text-gray-400 truncate">
-                        {p.constancia || p.numero_poliza} · {p.num_serie || "—"}
+                      <p className="text-[10px] text-gray-400 truncate">
+                        <span className="font-semibold text-[#13193a]">{motivoLiberacionSerie(p)}</span>
+                        {" · "}<span className="font-mono">{p.constancia || p.numero_poliza}</span>
+                      </p>
+                      <p className="text-[10px] text-gray-400 truncate">
+                        Solicitada {fmtMomento(p.polizas_historial?.[0]?.cambiado_at)} · Fin de vigencia {fmtDia(p.fecha_fin)}
                       </p>
                     </div>
                     <button
